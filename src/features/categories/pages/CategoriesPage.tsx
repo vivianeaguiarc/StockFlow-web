@@ -1,0 +1,124 @@
+"use client";
+
+import { useState } from "react";
+
+import { Button } from "@/components/ui";
+import { CategoryFilters } from "@/features/categories/components/CategoryFilters";
+import { CategoryPagination } from "@/features/categories/components/CategoryPagination";
+import { CategoryTableCard } from "@/features/categories/components/CategoryTable";
+import { CreateCategoryDialog } from "@/features/categories/components/CreateCategoryDialog";
+import { DeleteCategoryDialog } from "@/features/categories/components/DeleteCategoryDialog";
+import { EditCategoryDialog } from "@/features/categories/components/EditCategoryDialog";
+import { useCategories } from "@/features/categories/hooks/use-categories";
+import { useCategoryFilters } from "@/features/categories/hooks/use-category-filters";
+import type { Category } from "@/features/categories/types/category";
+import { getTotalPages } from "@/features/categories/utils/category-list";
+
+export function CategoriesPage() {
+  const {
+    filters,
+    searchInput,
+    setSearchInput,
+    setPage,
+    setLimit,
+    setStatus,
+    resetFilters,
+    hasActiveFilters,
+  } = useCategoryFilters();
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useCategories(filters);
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
+
+  const categories = data?.data ?? [];
+  const total = data?.total ?? 0;
+  const page = data?.page ?? filters.page;
+  const limit = data?.limit ?? filters.limit;
+  const totalPages = getTotalPages(total, limit, data?.totalPages);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
+        <header className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-primary">Catálogo</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Categorias
+          </h1>
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Organize o catálogo agrupando produtos em categorias com status e descrição.
+          </p>
+        </header>
+
+        <Button
+          onClick={() => setIsCreateOpen(true)}
+          leftIcon={
+            <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 5v14M5 12h14"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+          }
+        >
+          Nova categoria
+        </Button>
+      </div>
+
+      <CategoryFilters
+        search={searchInput}
+        status={filters.status}
+        hasActiveFilters={hasActiveFilters}
+        isFetching={isFetching}
+        onSearchChange={setSearchInput}
+        onStatusChange={setStatus}
+        onReset={resetFilters}
+      />
+
+      <CategoryTableCard
+        categories={categories}
+        total={total}
+        isLoading={isLoading}
+        isFetching={isFetching}
+        isError={isError}
+        error={error}
+        hasActiveFilters={hasActiveFilters}
+        onRetry={() => void refetch()}
+        onResetFilters={resetFilters}
+        onEdit={setEditingCategory}
+        onDelete={setDeletingCategory}
+        footer={
+          <CategoryPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            isFetching={isFetching}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+          />
+        }
+      />
+
+      <CreateCategoryDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+
+      <EditCategoryDialog
+        category={editingCategory}
+        open={Boolean(editingCategory)}
+        onOpenChange={(open) => {
+          if (!open) setEditingCategory(null);
+        }}
+      />
+
+      <DeleteCategoryDialog
+        category={deletingCategory}
+        open={Boolean(deletingCategory)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingCategory(null);
+        }}
+      />
+    </div>
+  );
+}
