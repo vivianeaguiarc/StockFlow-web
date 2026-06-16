@@ -6,17 +6,17 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 ## Stack tecnológica
 
-| Camada       | Tecnologia                          |
-| ------------ | ----------------------------------- |
-| Framework    | Next.js 16 (App Router)             |
-| UI           | React 19, Tailwind CSS v4           |
-| Linguagem    | TypeScript                          |
-| Server state | TanStack React Query v5             |
-| Tabelas      | TanStack Table v8                   |
-| Gráficos     | Recharts                            |
-| Formulários  | React Hook Form + Zod               |
-| HTTP         | Axios                               |
-| Qualidade    | ESLint, Prettier, Husky, Commitlint |
+| Camada       | Tecnologia                                  |
+| ------------ | ------------------------------------------- |
+| Framework    | Next.js 16 (App Router)                     |
+| UI           | React 19, Tailwind CSS v4                   |
+| Linguagem    | TypeScript                                  |
+| Server state | TanStack React Query v5                     |
+| Tabelas      | TanStack Table v8                           |
+| Gráficos     | Recharts                                    |
+| Formulários  | React Hook Form + Zod                       |
+| HTTP         | Axios                                       |
+| Qualidade    | ESLint, Prettier, Husky, Commitlint, Vitest |
 
 ---
 
@@ -165,6 +165,42 @@ O projeto utiliza um sistema global de notificações para feedbacks de ações 
 | Hooks de mutation (`use-login`, `use-logout`, CRUD) | Feedback automático em `onSuccess` / `onError`                                |
 
 Erros exibidos via toast passam por `sanitize-api-error` (direta ou indiretamente via `normalizeApiError`). Resolvers de domínio (`getLoginErrorMessage`, `getProductErrorMessage`, etc.) enriquecem mensagens quando necessário.
+
+---
+
+## Frontend Testing
+
+### Tools
+
+- Vitest
+- React Testing Library
+- Jest DOM
+- User Event
+
+### Test Coverage
+
+- UI Components
+- Auth Flow
+- Forms
+- Tables
+- Hooks
+
+### Estrutura
+
+| Arquivo                   | Responsabilidade                              |
+| ------------------------- | --------------------------------------------- |
+| `vitest.config.ts`        | Configuração do runner, alias `@/` e coverage |
+| `src/test/setup.ts`       | `jest-dom`, cleanup e mocks de ambiente       |
+| `src/test/test-utils.tsx` | `renderWithProviders` (React Query + Theme)   |
+| `src/test/mocks/`         | Mocks de navegação e sessão                   |
+
+Comandos:
+
+```bash
+npm run test
+npm run test:watch
+npm run test:coverage
+```
 
 ---
 
