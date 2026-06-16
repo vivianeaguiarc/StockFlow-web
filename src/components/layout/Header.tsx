@@ -49,10 +49,10 @@ export function Header({ className, onMenuClick }: HeaderProps) {
       <div className="flex items-center gap-3">
         {isDemoMode ? (
           <span
-            className="hidden rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning sm:inline"
-            title="Sessão local sem validação na API — apenas desenvolvimento"
+            className="rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-xs font-semibold text-warning"
+            title="Dados simulados para demonstração — sem dependência da API"
           >
-            Modo demo
+            Demo Mode
           </span>
         ) : null}
 

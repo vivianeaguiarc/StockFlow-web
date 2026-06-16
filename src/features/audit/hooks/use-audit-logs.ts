@@ -2,16 +2,27 @@
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { getDemoAuditLogs } from "@/demo";
+import { shouldUseDemoData } from "@/demo/is-demo-enabled";
 import { auditKeys } from "@/features/audit/constants/query-keys";
 import { auditService } from "@/features/audit/services/audit-service";
 import type { AuditLogResponse } from "@/features/audit/types/audit";
 import type { AuditFilters } from "@/features/audit/types/audit-filters";
+import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useAuditLogs(filters: AuditFilters) {
+  const isDemoAuthEnabled = useIsDemoAuthEnabled();
+
   return useQuery<AuditLogResponse, NormalizedApiError>({
     queryKey: auditKeys.list(filters),
-    queryFn: () => auditService.findAll(filters),
+    queryFn: () => {
+      if (shouldUseDemoData(isDemoAuthEnabled)) {
+        return Promise.resolve(getDemoAuditLogs(filters));
+      }
+
+      return auditService.findAll(filters);
+    },
     placeholderData: keepPreviousData,
   });
 }

@@ -41,6 +41,21 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 ---
 
+## Demo Mode
+
+O projeto possui **modo demonstração** com dados simulados para avaliação sem dependência da API.
+
+| Recurso             | Descrição                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------ |
+| **Ativação**        | Botão "Entrar em modo demo" em `/login` (requer `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`) |
+| **Dados simulados** | Produtos, categorias, estoque, auditoria e dashboard em `src/demo/`                  |
+| **Badge**           | "Demo Mode" no header quando a sessão demo está ativa                                |
+| **Login real**      | Continua disponível — integração com API Render inalterada                           |
+
+Após entrar em modo demo, os hooks React Query servem fixtures locais (paginação e filtros funcionam). Mutations reais da API não são substituídas — o foco é visualização para recrutadores.
+
+---
+
 ## Visual Tour
 
 Screenshots e GIFs deste repositório demonstram **funcionalidades reais** do StockFlow — não são mockups estáticos. Cada imagem reflete telas implementadas no frontend, integradas à API REST (ou ao modo demo para apresentações offline).
