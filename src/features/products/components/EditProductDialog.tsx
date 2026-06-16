@@ -87,6 +87,7 @@ export function EditProductDialog({ product, open, onOpenChange }: EditProductDi
             key={product.id}
             formId={FORM_ID}
             initialData={initialData}
+            selectedCategoryLabel={product.category !== "—" ? product.category : undefined}
             isSubmitting={isPending}
             onSubmit={handleSubmit}
           />

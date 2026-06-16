@@ -25,6 +25,7 @@ export {
   type ModalProps,
   ModalTitle,
 } from "./modal";
+export { Select, type SelectOption, type SelectProps, type SelectSize } from "./select";
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from "./skeleton";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./spinner";
 export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";

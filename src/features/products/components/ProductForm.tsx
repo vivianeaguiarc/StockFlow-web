@@ -1,10 +1,12 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo } from "react";
+import { Controller, useForm } from "react-hook-form";
 
-import { Input, Label } from "@/components/ui";
+import { Input, Label, Select } from "@/components/ui";
+import { useCategories } from "@/features/categories/hooks/use-categories";
+import { ACTIVE_CATEGORIES_SELECT_FILTERS } from "@/features/products/constants/category-select-filters";
 import {
   productFormDefaultValues,
   type ProductFormValues,
@@ -34,6 +36,7 @@ const fieldErrorClassName = "border-destructive focus-visible:ring-destructive";
 export type ProductFormProps = {
   formId: string;
   initialData?: Partial<ProductFormValues>;
+  selectedCategoryLabel?: string;
   isSubmitting?: boolean;
   onSubmit: (values: ProductFormValues) => void;
 };
@@ -48,14 +51,20 @@ function FieldError({ id, message }: { id: string; message?: string }) {
   );
 }
 
+function FieldHint({ message }: { message: string }) {
+  return <p className="text-xs text-muted-foreground">{message}</p>;
+}
+
 export function ProductForm({
   formId,
   initialData,
+  selectedCategoryLabel,
   isSubmitting = false,
   onSubmit,
 }: ProductFormProps) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -66,6 +75,36 @@ export function ProductForm({
       ...initialData,
     },
   });
+
+  const {
+    data: categoriesData,
+    isLoading: isCategoriesLoading,
+    isError: isCategoriesError,
+    error: categoriesError,
+  } = useCategories(ACTIVE_CATEGORIES_SELECT_FILTERS);
+
+  const categoryOptions = useMemo(() => {
+    const options =
+      categoriesData?.data.map((category) => ({
+        value: category.id,
+        label: category.name,
+      })) ?? [];
+
+    const selectedCategoryId = initialData?.categoryId?.trim();
+
+    if (selectedCategoryId && !options.some((option) => option.value === selectedCategoryId)) {
+      options.unshift({
+        value: selectedCategoryId,
+        label: selectedCategoryLabel?.trim() || `Categoria (${selectedCategoryId})`,
+      });
+    }
+
+    return options;
+  }, [categoriesData?.data, initialData?.categoryId, selectedCategoryLabel]);
+
+  const isCategoryFieldDisabled = isSubmitting || isCategoriesLoading;
+  const hasNoCategories =
+    !isCategoriesLoading && !isCategoriesError && categoryOptions.length === 0;
 
   useEffect(() => {
     reset({
@@ -108,18 +147,37 @@ export function ProductForm({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor={`${formId}-categoryId`} required hint="ID da categoria no sistema">
-            Categoria
-          </Label>
-          <Input
-            id={`${formId}-categoryId`}
-            placeholder="Ex.: cat-001"
-            hasError={Boolean(errors.categoryId)}
-            disabled={isSubmitting}
-            aria-describedby={errors.categoryId ? `${formId}-categoryId-error` : undefined}
-            {...register("categoryId")}
+          <Controller
+            name="categoryId"
+            control={control}
+            render={({ field }) => (
+              <Select
+                {...field}
+                id={`${formId}-categoryId`}
+                label="Categoria"
+                required
+                placeholder="Selecione uma categoria"
+                options={categoryOptions}
+                hasError={Boolean(errors.categoryId) || isCategoriesError}
+                error={
+                  errors.categoryId?.message ??
+                  (isCategoriesError
+                    ? (categoriesError?.message ??
+                      "Não foi possível carregar as categorias. Tente novamente.")
+                    : undefined)
+                }
+                isLoading={isCategoriesLoading}
+                loadingMessage="Carregando categorias..."
+                emptyMessage="Nenhuma categoria ativa disponível"
+                disabled={isCategoryFieldDisabled || hasNoCategories}
+                value={field.value ?? ""}
+                onChange={(event) => field.onChange(event.target.value)}
+              />
+            )}
           />
-          <FieldError id={`${formId}-categoryId-error`} message={errors.categoryId?.message} />
+          {hasNoCategories ? (
+            <FieldHint message="Cadastre uma categoria ativa antes de vincular o produto." />
+          ) : null}
         </div>
 
         <div className="flex flex-col gap-2 sm:col-span-2">

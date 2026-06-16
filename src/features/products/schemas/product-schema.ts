@@ -21,7 +21,7 @@ export const productSchema = z.object({
     .min(1, "SKU é obrigatório")
     .max(80, "SKU deve ter no máximo 80 caracteres"),
   description: z.string().trim().max(1000, "Descrição deve ter no máximo 1000 caracteres"),
-  categoryId: z.string().trim().min(1, "Categoria é obrigatória"),
+  categoryId: z.string().trim().min(1, "Selecione uma categoria"),
   quantity: z
     .number({ error: "Informe uma quantidade válida" })
     .int("Quantidade deve ser um número inteiro")
