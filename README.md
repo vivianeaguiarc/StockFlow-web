@@ -68,6 +68,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 - Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
 - Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
 - Alternância de tema claro/escuro no header e na tela de login (`ThemeToggle`)
+- Notificações globais (toasts) para sucesso, erro, aviso e informação nas ações principais
 - Banner de consentimento de cookies e páginas legais (`/privacy-policy`, `/terms-of-use`)
 
 ### Relatórios e Configurações
@@ -126,6 +127,39 @@ A preferência é salva em `localStorage` (`stockflow-theme`). Sem valor salvo, 
 
 ---
 
+## Global Notifications
+
+O projeto utiliza um sistema global de notificações para feedbacks de ações do usuário.
+
+### Recursos
+
+- Toasts de sucesso
+- Toasts de erro
+- Toasts de aviso
+- Toasts informativos
+- Integração com mutations
+- Compatibilidade com Dark Mode
+
+### Conceitos aplicados
+
+- Toast Notification Pattern
+- UX Feedback
+- Centralized Error Handling
+
+### Implementação
+
+| Arquivo                                             | Responsabilidade                                                              |
+| --------------------------------------------------- | ----------------------------------------------------------------------------- |
+| `src/providers/toast-provider.tsx`                  | `Toaster` do Sonner integrado ao tema                                         |
+| `src/components/feedback/toast.ts`                  | Helpers `showSuccess`, `showError`, `showWarning`, `showInfo`, `showApiError` |
+| `src/components/feedback/toast-messages.ts`         | Mensagens amigáveis padronizadas                                              |
+| `src/components/feedback/SafeErrorMessage.tsx`      | Erros inline em formulários e modais                                          |
+| Hooks de mutation (`use-login`, `use-logout`, CRUD) | Feedback automático em `onSuccess` / `onError`                                |
+
+Erros exibidos via toast passam por `sanitize-api-error` (direta ou indiretamente via `normalizeApiError`). Resolvers de domínio (`getLoginErrorMessage`, `getProductErrorMessage`, etc.) enriquecem mensagens quando necessário.
+
+---
+
 ## Arquitetura
 
 O projeto segue **Feature-Based Architecture**: cada domínio de negócio vive em `src/features/<domínio>/` com responsabilidades separadas.
@@ -145,7 +179,7 @@ src/
 │   ├── categories/
 │   └── inventory/
 ├── hooks/                  # Hooks compartilhados (ex.: useDebounce, useTheme)
-├── providers/              # React Query, Auth, Theme
+├── providers/              # React Query, Auth, Theme, Toast
 ├── services/
 │   ├── api/                # Cliente Axios
 │   └── auth/               # Armazenamento de token

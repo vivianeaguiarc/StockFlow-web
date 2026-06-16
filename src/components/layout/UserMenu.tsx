@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { Button } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useLogout } from "@/features/auth/hooks/use-logout";
 import { cn } from "@/utils/cn";
 
 export interface UserMenuProps {
@@ -29,7 +30,8 @@ function getUserInitials(name?: string, email?: string): string {
 
 export function UserMenu({ className }: UserMenuProps) {
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
+  const { mutateAsync: logout, isPending: isLoggingOut } = useLogout();
 
   const displayName = getUserDisplayName(user?.name, user?.email);
   const initials = getUserInitials(user?.name, user?.email);
@@ -60,8 +62,8 @@ export function UserMenu({ className }: UserMenuProps) {
         {initials}
       </div>
 
-      <Button variant="ghost" size="sm" onClick={handleLogout}>
-        Sair
+      <Button variant="ghost" size="sm" onClick={handleLogout} disabled={isLoggingOut}>
+        {isLoggingOut ? "Saindo..." : "Sair"}
       </Button>
     </div>
   );

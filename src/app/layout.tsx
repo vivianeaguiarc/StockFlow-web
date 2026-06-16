@@ -7,6 +7,7 @@ import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { AuthProvider } from "@/providers/auth-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
 import { ThemeProvider, ThemeScript } from "@/providers/theme-provider";
+import { ToastProvider } from "@/providers/toast-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -43,6 +44,7 @@ export default function RootLayout({
             <AuthProvider>
               {children}
               <CookieConsentBanner />
+              <ToastProvider />
             </AuthProvider>
           </ReactQueryProvider>
         </ThemeProvider>

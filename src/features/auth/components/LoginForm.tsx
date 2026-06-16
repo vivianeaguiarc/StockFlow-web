@@ -6,6 +6,7 @@ import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
 import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
+import { showInfo, TOAST_MESSAGES } from "@/components/feedback/toast";
 import { DataPrivacyNotice } from "@/components/privacy/DataPrivacyNotice";
 import { Button, Input, Label } from "@/components/ui";
 import { env } from "@/constants/env";
@@ -55,6 +56,7 @@ export function LoginForm() {
     flushSync(() => {
       enterDemoMode();
     });
+    showInfo(TOAST_MESSAGES.auth.demoEntered);
     router.replace(resolveRedirectPath(searchParams.get("redirect")));
   };
 
