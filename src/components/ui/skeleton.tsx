@@ -30,7 +30,11 @@ export function Skeleton({
       role="status"
       aria-busy="true"
       aria-label={ariaLabel}
-      className={cn("animate-pulse bg-muted", variantStyles[variant], className)}
+      className={cn(
+        "animate-pulse bg-gradient-to-r from-muted via-muted/50 to-muted",
+        variantStyles[variant],
+        className,
+      )}
       style={{
         width: typeof width === "number" ? `${width}px` : width,
         height: typeof height === "number" ? `${height}px` : height,

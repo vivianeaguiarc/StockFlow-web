@@ -15,7 +15,7 @@ export function AppShell({ children }: AppShellProps) {
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-muted/30">
+    <div className="flex min-h-screen bg-background">
       <Sidebar className="hidden lg:flex" />
 
       <MobileSidebar open={mobileSidebarOpen} onOpenChange={setMobileSidebarOpen} />

@@ -1,6 +1,7 @@
 import {
   Alert,
   Badge,
+  Button,
   Card,
   CardContent,
   CardDescription,
@@ -41,6 +42,19 @@ const statusConfig: Record<
 const TABLE_COLUMNS = 5;
 const SKELETON_ROWS = 6;
 
+function ProductEmptyIcon() {
+  return (
+    <svg className="size-7" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M21 8l-9-5-9 5v8l9 5 9-5V8zm-9 10L6 14.5V9.5l6 3.3 6-3.3v5l-6 3.5z"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function ProductTableSkeleton() {
   return (
     <Table>
@@ -49,7 +63,7 @@ function ProductTableSkeleton() {
           <TableHead>Nome</TableHead>
           <TableHead>SKU</TableHead>
           <TableHead>Categoria</TableHead>
-          <TableHead>Quantidade</TableHead>
+          <TableHead className="text-right">Quantidade</TableHead>
           <TableHead>Status</TableHead>
         </TableRow>
       </TableHeader>
@@ -73,6 +87,7 @@ export function ProductTable({
   isLoading = false,
   isError = false,
   error,
+  onRetry,
   className,
 }: ProductTableProps) {
   if (isLoading) {
@@ -89,6 +104,13 @@ export function ProductTable({
         <Alert variant="error" title="Erro ao carregar produtos">
           {error?.message ?? "Não foi possível carregar a listagem de produtos."}
         </Alert>
+        {onRetry ? (
+          <div className="flex justify-end">
+            <Button variant="outline" size="sm" onClick={onRetry}>
+              Tentar novamente
+            </Button>
+          </div>
+        ) : null}
       </div>
     );
   }
@@ -96,9 +118,10 @@ export function ProductTable({
   if (products.length === 0) {
     return (
       <EmptyState
-        className={cn("py-12", className)}
+        className={cn("py-14", className)}
+        icon={<ProductEmptyIcon />}
         title="Nenhum produto cadastrado"
-        description="Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem."
+        description="Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem com status e quantidade em estoque."
       />
     );
   }
@@ -111,7 +134,7 @@ export function ProductTable({
             <TableHead>Nome</TableHead>
             <TableHead>SKU</TableHead>
             <TableHead>Categoria</TableHead>
-            <TableHead>Quantidade</TableHead>
+            <TableHead className="text-right">Quantidade</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -121,14 +144,24 @@ export function ProductTable({
 
             return (
               <TableRow key={product.id}>
-                <TableCell className="font-medium">{product.name}</TableCell>
-                <TableCell className="font-mono text-sm text-muted-foreground">
-                  {product.sku}
-                </TableCell>
-                <TableCell>{product.category}</TableCell>
-                <TableCell>{product.quantity.toLocaleString("pt-BR")}</TableCell>
                 <TableCell>
-                  <Badge variant={status.variant}>{status.label}</Badge>
+                  <div className="flex flex-col gap-0.5">
+                    <span className="font-medium text-foreground">{product.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <code className="rounded-md bg-muted px-2 py-1 font-mono text-xs text-muted-foreground">
+                    {product.sku}
+                  </code>
+                </TableCell>
+                <TableCell className="text-muted-foreground">{product.category}</TableCell>
+                <TableCell className="text-right font-medium tabular-nums">
+                  {product.quantity.toLocaleString("pt-BR")}
+                </TableCell>
+                <TableCell>
+                  <Badge variant={status.variant} dot>
+                    {status.label}
+                  </Badge>
                 </TableCell>
               </TableRow>
             );
@@ -148,7 +181,7 @@ export function ProductTableCard({
   total,
 }: ProductTableProps & { total?: number }) {
   return (
-    <Card>
+    <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
           <CardTitle>Listagem de produtos</CardTitle>
@@ -160,6 +193,11 @@ export function ProductTableCard({
                 : `${total ?? products?.length ?? 0} produto(s) encontrado(s)`}
           </CardDescription>
         </div>
+        {!isLoading && !isError ? (
+          <Badge variant="outline" size="md">
+            {total ?? products?.length ?? 0} itens
+          </Badge>
+        ) : null}
       </CardHeader>
       <CardContent>
         <ProductTable
@@ -169,17 +207,6 @@ export function ProductTableCard({
           error={error}
           onRetry={onRetry}
         />
-        {isError && onRetry ? (
-          <div className="mt-4 flex justify-end">
-            <button
-              type="button"
-              onClick={onRetry}
-              className="text-sm font-medium text-primary hover:underline"
-            >
-              Tentar novamente
-            </button>
-          </div>
-        ) : null}
       </CardContent>
     </Card>
   );

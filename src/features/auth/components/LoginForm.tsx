@@ -45,57 +45,61 @@ export function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
       {error ? (
         <Alert variant="error" title="Não foi possível entrar">
           {getLoginErrorMessage(error)}
         </Alert>
       ) : null}
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="email" required>
-          E-mail
-        </Label>
-        <Input
-          id="email"
-          type="email"
-          autoComplete="email"
-          placeholder="voce@empresa.com"
-          hasError={Boolean(errors.email)}
-          disabled={isPending}
-          aria-describedby={errors.email ? "email-error" : undefined}
-          {...register("email")}
-        />
-        {errors.email ? (
-          <p id="email-error" className="text-sm text-destructive" role="alert">
-            {errors.email.message}
-          </p>
-        ) : null}
+      <div className="flex flex-col gap-5">
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="email" required>
+            E-mail
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            autoComplete="email"
+            placeholder="voce@empresa.com"
+            inputSize="lg"
+            hasError={Boolean(errors.email)}
+            disabled={isPending}
+            aria-describedby={errors.email ? "email-error" : undefined}
+            {...register("email")}
+          />
+          {errors.email ? (
+            <p id="email-error" className="text-sm text-destructive" role="alert">
+              {errors.email.message}
+            </p>
+          ) : null}
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="password" required>
+            Senha
+          </Label>
+          <Input
+            id="password"
+            type="password"
+            autoComplete="current-password"
+            placeholder="••••••••"
+            inputSize="lg"
+            hasError={Boolean(errors.password)}
+            disabled={isPending}
+            aria-describedby={errors.password ? "password-error" : undefined}
+            {...register("password")}
+          />
+          {errors.password ? (
+            <p id="password-error" className="text-sm text-destructive" role="alert">
+              {errors.password.message}
+            </p>
+          ) : null}
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor="password" required>
-          Senha
-        </Label>
-        <Input
-          id="password"
-          type="password"
-          autoComplete="current-password"
-          placeholder="••••••••"
-          hasError={Boolean(errors.password)}
-          disabled={isPending}
-          aria-describedby={errors.password ? "password-error" : undefined}
-          {...register("password")}
-        />
-        {errors.password ? (
-          <p id="password-error" className="text-sm text-destructive" role="alert">
-            {errors.password.message}
-          </p>
-        ) : null}
-      </div>
-
-      <Button type="submit" fullWidth isLoading={isPending} disabled={isPending}>
-        Entrar
+      <Button type="submit" size="lg" fullWidth isLoading={isPending} disabled={isPending}>
+        {isPending ? "Entrando..." : "Entrar"}
       </Button>
     </form>
   );

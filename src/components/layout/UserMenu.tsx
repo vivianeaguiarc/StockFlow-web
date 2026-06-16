@@ -40,20 +40,27 @@ export function UserMenu({ className }: UserMenuProps) {
   };
 
   return (
-    <div className={cn("flex items-center gap-3", className)}>
+    <div
+      className={cn(
+        "flex items-center gap-2 rounded-xl border border-border/70 bg-surface px-2 py-1.5 shadow-sm sm:gap-3 sm:px-3",
+        className,
+      )}
+    >
       <div className="hidden text-right sm:block">
         <p className="text-sm font-medium leading-none text-foreground">{displayName}</p>
-        {user?.email ? <p className="mt-1 text-xs text-muted-foreground">{user.email}</p> : null}
+        {user?.email ? (
+          <p className="mt-1 max-w-[12rem] truncate text-xs text-muted-foreground">{user.email}</p>
+        ) : null}
       </div>
 
       <div
-        className="flex size-9 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground"
+        className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-2 ring-primary/15"
         aria-hidden="true"
       >
         {initials}
       </div>
 
-      <Button variant="outline" size="sm" onClick={handleLogout}>
+      <Button variant="ghost" size="sm" onClick={handleLogout}>
         Sair
       </Button>
     </div>

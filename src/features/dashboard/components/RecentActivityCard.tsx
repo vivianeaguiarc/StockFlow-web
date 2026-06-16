@@ -3,6 +3,7 @@ import {
   Badge,
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
   EmptyState,
@@ -42,18 +43,22 @@ export function RecentActivityCard({
   className,
 }: RecentActivityCardProps) {
   return (
-    <Card className={cn("h-full", className)}>
+    <Card elevated className={cn("h-full", className)}>
       <CardHeader>
         <CardTitle>Atividades recentes</CardTitle>
+        <CardDescription>Últimas movimentações registradas no estoque.</CardDescription>
       </CardHeader>
       <CardContent>
         {isLoading ? (
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-5">
             {Array.from({ length: 4 }).map((_, index) => (
-              <div key={index} className="flex flex-col gap-2">
-                <Skeleton variant="text" width="30%" />
-                <Skeleton variant="text" />
-                <Skeleton variant="text" width="50%" />
+              <div key={index} className="flex gap-3">
+                <Skeleton variant="circular" width={10} height={10} className="mt-1.5" />
+                <div className="flex flex-1 flex-col gap-2">
+                  <Skeleton variant="text" width="30%" />
+                  <Skeleton variant="text" />
+                  <Skeleton variant="text" width="50%" />
+                </div>
               </div>
             ))}
           </div>
@@ -63,30 +68,48 @@ export function RecentActivityCard({
           </Alert>
         ) : activities.length === 0 ? (
           <EmptyState
+            compact
             className="py-8"
+            icon={<span className="text-xl">📋</span>}
             title="Nenhuma atividade recente"
             description="As movimentações de estoque aparecerão aqui quando forem registradas."
           />
         ) : (
-          <ul className="flex flex-col gap-4">
-            {activities.map((activity) => {
+          <ul className="flex flex-col">
+            {activities.map((activity, index) => {
               const config = activityTypeConfig[activity.type];
 
               return (
-                <li
-                  key={activity.id}
-                  className="flex flex-col gap-2 border-b border-border pb-4 last:border-0 last:pb-0"
-                >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <Badge variant={config.variant}>{config.label}</Badge>
-                    <time className="text-xs text-muted-foreground" dateTime={activity.occurredAt}>
-                      {formatActivityDate(activity.occurredAt)}
-                    </time>
+                <li key={activity.id} className="relative flex gap-4 pb-6 last:pb-0">
+                  {index < activities.length - 1 ? (
+                    <span
+                      className="absolute left-[4px] top-3 h-[calc(100%-4px)] w-px bg-border"
+                      aria-hidden="true"
+                    />
+                  ) : null}
+                  <span
+                    className="relative z-10 mt-1.5 size-2.5 shrink-0 rounded-full bg-primary ring-4 ring-primary/15"
+                    aria-hidden="true"
+                  />
+                  <div className="flex min-w-0 flex-1 flex-col gap-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <Badge variant={config.variant} dot size="sm">
+                        {config.label}
+                      </Badge>
+                      <time
+                        className="text-xs text-muted-foreground"
+                        dateTime={activity.occurredAt}
+                      >
+                        {formatActivityDate(activity.occurredAt)}
+                      </time>
+                    </div>
+                    <p className="text-sm leading-relaxed text-foreground">
+                      {activity.description}
+                    </p>
+                    <p className="text-xs font-medium text-muted-foreground">
+                      {activity.quantity.toLocaleString("pt-BR")} unidades
+                    </p>
                   </div>
-                  <p className="text-sm text-foreground">{activity.description}</p>
-                  <p className="text-xs text-muted-foreground">
-                    Quantidade: {activity.quantity.toLocaleString("pt-BR")} un.
-                  </p>
                 </li>
               );
             })}

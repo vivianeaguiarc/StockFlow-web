@@ -1,6 +1,6 @@
 "use client";
 
-import { Alert, Button, EmptyState } from "@/components/ui";
+import { Button, EmptyState } from "@/components/ui";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
 import { MetricCardGrid } from "@/features/dashboard/components/MetricCard";
 import { RecentActivityCard } from "@/features/dashboard/components/RecentActivityCard";
@@ -22,16 +22,10 @@ export function DashboardSummary() {
     <div className="flex flex-col gap-8">
       <DashboardHeader />
 
-      {isError ? (
-        <Alert variant="error" title="Falha ao carregar o dashboard">
-          {state.message}
-        </Alert>
-      ) : null}
-
-      {isError ? (
+      {isError && state.status === "error" ? (
         <EmptyState
           title="Dashboard indisponível"
-          description="Não conseguimos carregar as informações agora. Verifique sua conexão e tente novamente."
+          description={`${state.message} Verifique sua conexão e tente novamente.`}
           action={
             <Button variant="outline" onClick={retry}>
               Tentar novamente
@@ -42,7 +36,7 @@ export function DashboardSummary() {
         <>
           <MetricCardGrid metrics={displayData?.metrics} isLoading={isLoading} />
 
-          <div className="grid gap-6 lg:grid-cols-2">
+          <section className="grid gap-6 xl:grid-cols-2">
             <StockAlertCard
               alerts={displayData?.stockAlerts}
               isLoading={isLoading}
@@ -53,7 +47,7 @@ export function DashboardSummary() {
               isLoading={isLoading}
               hasError={isError}
             />
-          </div>
+          </section>
         </>
       )}
     </div>

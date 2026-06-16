@@ -12,11 +12,13 @@ export interface AlertProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 const variantStyles: Record<AlertVariant, string> = {
-  info: "border-info/30 bg-info/10 text-foreground [&_[data-alert-icon]]:text-info",
-  success: "border-success/30 bg-success/10 text-foreground [&_[data-alert-icon]]:text-success",
-  warning: "border-warning/30 bg-warning/10 text-foreground [&_[data-alert-icon]]:text-warning",
+  info: "border-info/25 bg-info/8 text-foreground [&_[data-alert-icon-wrap]]:bg-info/15 [&_[data-alert-icon-wrap]]:text-info",
+  success:
+    "border-success/25 bg-success/8 text-foreground [&_[data-alert-icon-wrap]]:bg-success/15 [&_[data-alert-icon-wrap]]:text-success",
+  warning:
+    "border-warning/25 bg-warning/8 text-foreground [&_[data-alert-icon-wrap]]:bg-warning/15 [&_[data-alert-icon-wrap]]:text-warning",
   error:
-    "border-destructive/30 bg-destructive/10 text-foreground [&_[data-alert-icon]]:text-destructive",
+    "border-destructive/25 bg-destructive/8 text-foreground [&_[data-alert-icon-wrap]]:bg-destructive/15 [&_[data-alert-icon-wrap]]:text-destructive",
 };
 
 const defaultIcons: Record<AlertVariant, string> = {
@@ -42,19 +44,25 @@ export function Alert({
       role={role}
       aria-live={role === "alert" ? "assertive" : "polite"}
       className={cn(
-        "relative flex gap-3 rounded-lg border p-4 text-sm",
+        "relative flex gap-3 rounded-xl border p-4 text-sm shadow-sm",
         variantStyles[variant],
         className,
       )}
       {...props}
     >
-      <span data-alert-icon className="mt-0.5 shrink-0 text-base leading-none" aria-hidden="true">
+      <span
+        data-alert-icon-wrap
+        className="flex size-8 shrink-0 items-center justify-center rounded-lg text-sm font-semibold"
+        aria-hidden="true"
+      >
         {icon ?? defaultIcons[variant]}
       </span>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {title ? <p className="font-medium leading-none">{title}</p> : null}
-        {children ? <div className="text-muted-foreground">{children}</div> : null}
+      <div className="flex min-w-0 flex-1 flex-col gap-1 pr-6">
+        {title ? <p className="font-semibold leading-snug text-foreground">{title}</p> : null}
+        {children ? (
+          <div className="text-sm leading-relaxed text-muted-foreground">{children}</div>
+        ) : null}
       </div>
 
       {onDismiss ? (
@@ -62,7 +70,7 @@ export function Alert({
           type="button"
           onClick={onDismiss}
           className={cn(
-            "absolute right-2 top-2 rounded-md p-1",
+            "absolute right-3 top-3 rounded-md p-1",
             "text-muted-foreground transition-colors hover:bg-background/60 hover:text-foreground",
             "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
           )}
