@@ -1,609 +1,471 @@
-# StockFlow Web
+# StockFlow
 
-Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produtos. Interface administrativa construída com Next.js, React e TypeScript, consumindo uma API REST com autenticação JWT.
+> Plataforma SaaS de **gestão de estoque** e catálogo de produtos — do cadastro ao rastreamento de movimentações, com dashboard analítico, auditoria e práticas de segurança alinhadas à LGPD.
 
----
-
-## Stack tecnológica
-
-| Camada       | Tecnologia                                             |
-| ------------ | ------------------------------------------------------ |
-| Framework    | Next.js 16 (App Router)                                |
-| UI           | React 19, Tailwind CSS v4                              |
-| Linguagem    | TypeScript                                             |
-| Server state | TanStack React Query v5                                |
-| Tabelas      | TanStack Table v8                                      |
-| Gráficos     | Recharts                                               |
-| Formulários  | React Hook Form + Zod                                  |
-| HTTP         | Axios                                                  |
-| Qualidade    | ESLint, Prettier, Husky, Commitlint, Vitest, Storybook |
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Vitest](https://img.shields.io/badge/Vitest-4.x-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
+[![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)](https://storybook.js.org/)
 
 ---
 
-## Funcionalidades implementadas
+## Visão Geral
 
-### Autenticação
+### Problema resolvido
 
-- Login com e-mail e senha (`/login`)
-- Proteção de rotas privadas (`AuthGuard`) e redirecionamento de visitantes autenticados (`GuestGuard`)
-- Sessão via JWT (`accessToken`) com interceptor no cliente HTTP
-- Limpeza de sessão no logout e em respostas 401 (exceto tentativa de login)
-- Mensagens de erro sanitizadas antes de exibir na UI
-- Redirecionamento de `/` para `/login` ou `/dashboard`
+Pequenas e médias empresas frequentemente controlam estoque em planilhas ou sistemas fragmentados, o que gera inconsistências, falta de visibilidade operacional e dificuldade para auditar alterações. O **StockFlow** centraliza produtos, categorias e movimentações em uma interface web moderna, conectada a uma API REST segura.
+
+### Público-alvo
+
+- Equipes de operações e estoque
+- Gestores que precisam de métricas e alertas em tempo real
+- Desenvolvedores que buscam referência de arquitetura frontend escalável
+
+### Objetivo do sistema
+
+Oferecer um painel administrativo completo para **cadastrar produtos**, **organizar categorias**, **registrar entradas, saídas e ajustes de estoque**, **acompanhar indicadores no dashboard** e **consultar logs de auditoria** — com autenticação JWT, UX responsiva e suporte a tema claro/escuro.
+
+---
+
+## Demo
+
+| Ambiente         | Link                                                                                                 | Status        |
+| ---------------- | ---------------------------------------------------------------------------------------------------- | ------------- |
+| 🌐 Frontend      | _[Adicionar URL de deploy — ex.: Vercel]_                                                            | 🔜 Em breve   |
+| ⚙️ Backend (API) | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           | ✅ Publicado  |
+| 📖 Swagger       | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
+| 🎨 Storybook     | _[Adicionar URL — ex.: Chromatic ou GitHub Pages]_                                                   | 🔜 Em breve   |
+
+> **Modo demo:** com `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`, é possível explorar a interface localmente sem depender da API — ideal para apresentações e desenvolvimento.
+
+---
+
+## Screenshots
+
+> Adicione capturas de tela em `docs/screenshots/` e referencie abaixo.
+
+### Login
+
+<!-- ![Tela de login](docs/screenshots/login.png) -->
+
+_Placeholder — substituir por screenshot da tela `/login`_
 
 ### Dashboard
 
-- Visão geral com métricas, alertas de estoque baixo e atividades recentes
-- Gráficos analíticos com Recharts (estoque por categoria, movimentações, baixo estoque)
-- Dados reais via React Query (`useDashboardMetrics` + `dashboardService.getMetrics()`)
-- Agregação temporária no frontend a partir de produtos, categorias e movimentações quando `GET /v1/dashboard/summary` retorna 404
+<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
 
-### Produtos (`/products`)
+_Placeholder — substituir por screenshot de `/dashboard` com métricas e gráficos_
 
-- Listagem paginada com busca, filtros (status, categoria, faixa de estoque) e sincronização com URL
-- CRUD completo: criar, editar e excluir
-- Formulário com validação Zod (nome, SKU, descrição, categoria, quantidade, estoque mínimo, preço, status)
-- Select de categorias carregado da API de categorias ativas
+### Produtos
 
-### Categorias (`/categories`)
+<!-- ![Produtos](docs/screenshots/products.png) -->
 
-- Listagem paginada com busca e filtro por status
-- CRUD completo: criar, editar e excluir
-- Campos: nome, descrição, status (ativa/inativa)
+_Placeholder — substituir por screenshot de `/products` com tabela e filtros_
 
-### Movimentação de estoque (`/inventory`)
+### Categorias
 
-- Histórico de movimentações com filtros, busca e paginação
-- Registro de novas movimentações via modal
-- Tipos suportados:
-  - **ENTRY** — entrada de estoque
-  - **EXIT** — saída de estoque
-  - **ADJUSTMENT** — ajuste para quantidade final
-- Formulário condicional por tipo (labels, validação, saldo previsto, alerta de estoque insuficiente)
-- Integração com produtos ativos no select do formulário
-- Invalidação de cache de produtos após movimentação (quantidade atualizada)
+<!-- ![Categorias](docs/screenshots/categories.png) -->
 
-### Layout e navegação
+_Placeholder — substituir por screenshot de `/categories`_
 
-- Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
-- Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
-- Alternância de tema claro/escuro no header e na tela de login (`ThemeToggle`)
-- Notificações globais (toasts) para sucesso, erro, aviso e informação nas ações principais
-- Banner de consentimento de cookies e páginas legais (`/privacy-policy`, `/terms-of-use`)
+### Estoque
 
-### Relatórios e Configurações
+<!-- ![Estoque](docs/screenshots/inventory.png) -->
 
-- Páginas placeholder (`/relatorios`, `/configuracoes`) — em desenvolvimento
+_Placeholder — substituir por screenshot de `/inventory` com histórico de movimentações_
 
-### Auditoria (`/audit`)
+### Auditoria
 
-- Listagem paginada de logs de auditoria com filtros (ação, entidade, usuário, período)
-- Tabela com ação, entidade, usuário, data e botão de detalhes
-- Modal com metadados formatados, IP, user agent e entidade afetada
-- Sincronização de filtros com URL e preparação para RBAC visual (ADMIN)
+<!-- ![Auditoria](docs/screenshots/audit.png) -->
+
+_Placeholder — substituir por screenshot de `/audit` com filtros e detalhes_
 
 ---
 
-## Rotas
+## Funcionalidades
 
-| Rota              | Acesso  | Descrição                      |
-| ----------------- | ------- | ------------------------------ |
-| `/`               | Público | Redireciona conforme sessão    |
-| `/login`          | Público | Tela de login                  |
-| `/dashboard`      | Privado | Painel inicial                 |
-| `/products`       | Privado | Catálogo de produtos           |
-| `/categories`     | Privado | Categorias                     |
-| `/inventory`      | Privado | Movimentação de estoque        |
-| `/audit`          | Privado | Logs de auditoria              |
-| `/privacy-policy` | Público | Política de Privacidade (LGPD) |
-| `/terms-of-use`   | Público | Termos de Uso                  |
+### Authentication
 
-Route groups `(public)` e `(private)` organizam layouts; **não entram na URL**.
+- JWT Authentication com interceptor Axios (`Bearer` token)
+- Protected Routes via `AuthGuard` e redirecionamento com `GuestGuard`
+- Session Management — login, logout, persistência de token e limpeza em 401
+- Modo demo para navegação offline da UI
 
----
+### Dashboard
 
-## Theme System
+- Métricas operacionais (produtos, categorias, movimentações, valor em estoque)
+- Alertas de estoque baixo com cards dedicados
+- Analytics com gráficos Recharts (estoque por categoria, movimentações, produtos críticos)
 
-O projeto possui suporte a tema claro e escuro com `ThemeProvider`.
+### Products
 
-### Recursos
+- CRUD completo (criar, editar, excluir)
+- Busca com debounce
+- Paginação server-side
+- Filtros por status, categoria e faixa de estoque (sincronizados com URL)
 
-- Dark Mode
-- Persistência da preferência
-- CSS Variables
-- Design Tokens
-- Acessibilidade visual
+### Categories
 
-### Conceitos aplicados
+- CRUD completo
+- Busca e filtro por status
+- Paginação com query params na URL
 
-- Context API
-- Theme Provider
-- CSS Variables
-- Responsive UI
+### Inventory
 
-### Implementação
+- **Entrada** (`ENTRY`) — incremento de quantidade
+- **Saída** (`EXIT`) — decremento com validação de saldo
+- **Ajustes** (`ADJUSTMENT`) — correção para quantidade final
+- Histórico paginado, filtros e invalidação automática de cache de produtos
 
-| Arquivo                                 | Responsabilidade                                                     |
-| --------------------------------------- | -------------------------------------------------------------------- |
-| `src/providers/theme-provider.tsx`      | Contexto, persistência e classe `.dark` no `<html>`                  |
-| `src/hooks/use-theme.ts`                | Hook `useTheme()` (`theme`, `setTheme`, `toggleTheme`, `isDarkMode`) |
-| `src/components/layout/ThemeToggle.tsx` | Botão acessível para alternar tema                                   |
-| `src/app/globals.css`                   | Tokens em `:root` (light) e `.dark` (dark)                           |
-| `src/constants/theme.ts`                | Chave de storage e script anti-flash                                 |
+### Audit Trail
 
-A preferência é salva em `localStorage` (`stockflow-theme`). Sem valor salvo, o tema segue `prefers-color-scheme` do sistema operacional.
+- Logs de operações com listagem paginada
+- Rastreabilidade — ação, entidade, usuário, IP, user agent e metadados
+- Filtros por ação, entidade, usuário e período
+- Preparação para RBAC visual (restrito a ADMIN)
 
----
+### User Profile
 
-## Global Notifications
+- Exibição de dados do usuário autenticado no header (`GET /v1/me`)
+- Menu do usuário com logout e limpeza de sessão
+- Página de configurações (perfil e alteração de senha) — _em desenvolvimento_
 
-O projeto utiliza um sistema global de notificações para feedbacks de ações do usuário.
+### Security & Privacy
 
-### Recursos
+- LGPD — Política de Privacidade (`/privacy-policy`) e Termos de Uso (`/terms-of-use`)
+- Consentimento — banner de cookies com armazenamento local
+- Sanitização de erros — mensagens seguras via `sanitize-api-error` e `SafeErrorMessage`
 
-- Toasts de sucesso
-- Toasts de erro
-- Toasts de aviso
-- Toasts informativos
-- Integração com mutations
-- Compatibilidade com Dark Mode
+### UI/UX
 
-### Conceitos aplicados
-
-- Toast Notification Pattern
-- UX Feedback
-- Centralized Error Handling
-
-### Implementação
-
-| Arquivo                                             | Responsabilidade                                                              |
-| --------------------------------------------------- | ----------------------------------------------------------------------------- |
-| `src/providers/toast-provider.tsx`                  | `Toaster` do Sonner integrado ao tema                                         |
-| `src/components/feedback/toast.ts`                  | Helpers `showSuccess`, `showError`, `showWarning`, `showInfo`, `showApiError` |
-| `src/components/feedback/toast-messages.ts`         | Mensagens amigáveis padronizadas                                              |
-| `src/components/feedback/SafeErrorMessage.tsx`      | Erros inline em formulários e modais                                          |
-| Hooks de mutation (`use-login`, `use-logout`, CRUD) | Feedback automático em `onSuccess` / `onError`                                |
-
-Erros exibidos via toast passam por `sanitize-api-error` (direta ou indiretamente via `normalizeApiError`). Resolvers de domínio (`getLoginErrorMessage`, `getProductErrorMessage`, etc.) enriquecem mensagens quando necessário.
-
----
-
-## Frontend Testing
-
-### Tools
-
-- Vitest
-- React Testing Library
-- Jest DOM
-- User Event
-
-### Test Coverage
-
-- UI Components
-- Auth Flow
-- Forms
-- Tables
-- Hooks
-
-### Estrutura
-
-| Arquivo                   | Responsabilidade                              |
-| ------------------------- | --------------------------------------------- |
-| `vitest.config.ts`        | Configuração do runner, alias `@/` e coverage |
-| `src/test/setup.ts`       | `jest-dom`, cleanup e mocks de ambiente       |
-| `src/test/test-utils.tsx` | `renderWithProviders` (React Query + Theme)   |
-| `src/test/mocks/`         | Mocks de navegação e sessão                   |
-
-Comandos:
-
-```bash
-npm run test
-npm run test:watch
-npm run test:coverage
-```
-
----
-
-## Storybook
-
-O projeto utiliza Storybook para documentação visual dos componentes.
-
-### Recursos
-
-- Catálogo de componentes
-- Teste visual manual
-- Suporte a ThemeProvider
-- Stories para Design System
-- Stories para layout e feedback
-
-### Conceitos aplicados
-
-- Component Driven Development
-- Design System Documentation
-- UI Playground
-
-### Estrutura
-
-| Caminho                  | Descrição                                         |
-| ------------------------ | ------------------------------------------------- |
-| `.storybook/main.ts`     | Configuração do framework Next.js + Vite          |
-| `.storybook/preview.tsx` | Decorators (Theme, Toast, globals.css, dark mode) |
-| `src/**/*.stories.tsx`   | Stories dos componentes UI, feedback e layout     |
-
-Comandos:
-
-```bash
-npm run storybook
-npm run build-storybook
-```
-
----
-
-## Audit Trail
-
-O projeto possui interface para visualização de logs de auditoria.
-
-### Recursos
-
-- Listagem de operações
-- Filtros por ação, entidade e período
-- Visualização de metadados
-- Preparação para RBAC visual
-
-### Conceitos aplicados
-
-- Audit Trail
-- Compliance UX
-- Observability Frontend
-- Security Transparency
-
-### Implementação
-
-| Arquivo                                                | Responsabilidade                            |
-| ------------------------------------------------------ | ------------------------------------------- |
-| `src/features/audit/services/audit-service.ts`         | `GET /v1/audit-logs` com normalização       |
-| `src/features/audit/hooks/use-audit-logs.ts`           | React Query para listagem                   |
-| `src/features/audit/components/AuditTable.tsx`         | Tabela, loading, empty e `SafeErrorMessage` |
-| `src/features/audit/components/AuditDetailsDialog.tsx` | Metadados, IP, user agent                   |
-| `src/app/(private)/audit/page.tsx`                     | Rota privada `/audit`                       |
+- Dark Mode com persistência e tokens CSS
+- Design System — Button, Input, Card, Badge, Alert, Modal, DataTable, Skeleton e mais
+- Storybook — catálogo visual com suporte a tema claro/escuro
+- Toasts globais (Sonner) para feedback de ações
+- Layout responsivo com sidebar, header e estados loading/empty/error
 
 ---
 
 ## Arquitetura
 
-O projeto segue **Feature-Based Architecture**: cada domínio de negócio vive em `src/features/<domínio>/` com responsabilidades separadas.
-
 ```
-src/
-├── app/                    # Rotas Next.js (App Router)
-│   ├── (public)/           # Login e páginas públicas
-│   └── (private)/          # Páginas autenticadas
-├── components/
-│   ├── ui/                 # Design System
-│   └── layout/             # AppShell, Sidebar, Header, etc.
-├── features/
-│   ├── auth/
-│   ├── dashboard/
-│   ├── products/
-│   ├── categories/
-│   ├── inventory/
-│   └── audit/
-├── hooks/                  # Hooks compartilhados (ex.: useDebounce, useTheme)
-├── providers/              # React Query, Auth, Theme, Toast
-├── services/
-│   ├── api/                # Cliente Axios
-│   └── auth/               # Armazenamento de token
-├── styles/                 # Tokens de design
-└── constants/              # Navegação, env
+┌─────────────────────────────────────────────────────────────┐
+│  Frontend (Next.js 16 · React 19 · TypeScript)              │
+│  App Router · React Query · Feature-Based Architecture      │
+└─────────────────────────────┬───────────────────────────────┘
+                              │ HTTPS · JSON · JWT Bearer
+                              ▼
+┌─────────────────────────────────────────────────────────────┐
+│  API REST (NestJS · TypeScript)                             │
+│  Swagger · Validação · Autenticação · Audit Middleware      │
+└─────────────────────────────┬───────────────────────────────┘
+                              │
+              ┌───────────────┴───────────────┐
+              ▼                               ▼
+┌─────────────────────────┐     ┌─────────────────────────┐
+│  PostgreSQL (Prisma)    │     │  Redis                  │
+│  Dados persistentes     │     │  Cache · Sessões        │
+└─────────────────────────┘     └─────────────────────────┘
 ```
 
-### Padrão por feature
+**Fluxo resumido:** o frontend consome endpoints versionados (`/v1/...`) via Axios e React Query. O backend persiste entidades relacionais no PostgreSQL e utiliza Redis para cache e sessões. Logs de auditoria registram operações sensíveis para compliance e observabilidade.
 
-| Pasta         | Responsabilidade                      |
-| ------------- | ------------------------------------- |
-| `types/`      | Entidades, DTOs e filtros             |
-| `services/`   | Chamadas HTTP e normalização da API   |
-| `hooks/`      | React Query (queries e mutations)     |
-| `schemas/`    | Validação Zod dos formulários         |
-| `components/` | UI específica do domínio              |
-| `pages/`      | Container da página (composição)      |
-| `constants/`  | Query keys e constantes de integração |
-
-As rotas em `src/app/` são finas: importam a página da feature e aplicam `Suspense` quando necessário.
+Documentação detalhada de integração: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
 
 ---
 
-## Frontend ↔ Backend Integration
+## Tecnologias
 
-Documentação detalhada: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
+### Frontend
 
-### API Base URL
+| Categoria       | Stack                                          |
+| --------------- | ---------------------------------------------- |
+| Framework       | Next.js 16 (App Router), React 19              |
+| Linguagem       | TypeScript                                     |
+| Estilo          | Tailwind CSS v4, CSS Variables (Design Tokens) |
+| Server State    | TanStack React Query v5                        |
+| Formulários     | React Hook Form + Zod                          |
+| Tabelas         | TanStack Table v8                              |
+| Gráficos        | Recharts                                       |
+| HTTP            | Axios                                          |
+| Documentação UI | Storybook 10                                   |
+| Testes          | Vitest, React Testing Library, Jest DOM        |
+| Qualidade       | ESLint, Prettier, Husky, Commitlint            |
 
-| Ambiente  | Variável              | Exemplo                                                                                              |
-| --------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
-| Produção  | `NEXT_PUBLIC_API_URL` | `https://stockflow-api-l4x4.onrender.com/api`                                                        |
-| Local API | `NEXT_PUBLIC_API_URL` | `http://localhost:8080/api`                                                                          |
-| Swagger   | —                     | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) |
+### Backend
 
-Rotas canônicas em `src/constants/api-paths.ts`. A base **já inclui** `/api` — os services usam paths relativos (`/v1/products`), evitando `/api/api/...`.
+| Categoria    | Stack             |
+| ------------ | ----------------- |
+| Runtime      | Node.js           |
+| Framework    | NestJS            |
+| Linguagem    | TypeScript        |
+| ORM          | Prisma            |
+| Banco        | PostgreSQL        |
+| Cache        | Redis             |
+| Documentação | Swagger (OpenAPI) |
 
-```env
-# .env.local
-NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
-NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
-```
+### Infraestrutura
 
-### Integrated Modules
-
-| Módulo         | Endpoints principais                                           |
-| -------------- | -------------------------------------------------------------- |
-| Authentication | `POST /v1/auth/login`, `POST /v1/auth/logout`, `GET /v1/me`    |
-| Products       | `GET\|POST /v1/products`, `PATCH\|DELETE /v1/products/:id`     |
-| Categories     | `GET\|POST /v1/categories`, `PATCH\|DELETE /v1/categories/:id` |
-| Inventory      | `GET\|POST /v1/inventory/movements`                            |
-| Dashboard      | `GET /v1/dashboard/summary` (+ agregação frontend)             |
-| Audit          | `GET /v1/audit-logs`                                           |
-
-- **JWT Bearer** — interceptor Axios em `api-client.ts`
-- **React Query** — queries, mutations e invalidação entre módulos
-- **Response mapping** — normalizers em cada `*-service.ts` e `api-response.ts`
-
-### Demo Mode
-
-O modo demo (`NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`) permite navegar pela interface **sem depender da API** durante desenvolvimento ou apresentação. Use o botão **"Entrar em modo demo"** na tela de login.
-
-| Modo | Como ativar                 | API necessária? |
-| ---- | --------------------------- | --------------- |
-| Real | Login com e-mail/senha      | Sim             |
-| Demo | Botão "Entrar em modo demo" | Não             |
-
-Para desativar o demo: `NEXT_PUBLIC_ENABLE_DEMO_AUTH=false` e reinicie o servidor.
-
-### Validation
-
-- [ ] Login real com credenciais do backend
-- [ ] JWT Bearer nas rotas privadas
-- [ ] Listagem e CRUD de produtos e categorias
-- [ ] Movimentações de estoque
-- [ ] Dashboard com métricas da API
-- [ ] Modo demo como fallback local
-
-Comandos:
-
-```bash
-npm run lint
-npm run typecheck
-npm run dev
-```
+| Ferramenta     | Uso                            |
+| -------------- | ------------------------------ |
+| Docker         | Containerização local e CI     |
+| GitHub Actions | Pipeline de qualidade e deploy |
+| Render         | Hospedagem da API em produção  |
 
 ---
 
-## Como rodar
+## Conceitos Aplicados
+
+| Conceito                       | Aplicação no StockFlow                                                |
+| ------------------------------ | --------------------------------------------------------------------- |
+| **SOLID**                      | Serviços desacoplados, hooks e componentes com responsabilidade única |
+| **Clean Architecture**         | Camadas separadas: UI → hooks → services → API                        |
+| **Separation of Concerns**     | Features isoladas, providers globais, Design System independente      |
+| **React Query**                | Cache, mutations, invalidação cruzada entre módulos                   |
+| **Feature-Based Architecture** | Domínios em `src/features/<módulo>/`                                  |
+| **Domain-Driven Frontend**     | Formulários condicionais por regra de negócio (ex.: movimentação)     |
+| **Design System**              | Componentes reutilizáveis em `src/components/ui/`                     |
+| **Storybook**                  | Component Driven Development e documentação visual                    |
+| **LGPD**                       | Consentimento, políticas legais e minimização de dados                |
+| **JWT**                        | Autenticação stateless com interceptors                               |
+| **Audit Trail**                | Rastreabilidade de operações para compliance                          |
+
+---
+
+## Estrutura do Projeto
+
+Este repositório contém o **frontend** (`stockflow-web`). Estrutura simplificada:
+
+```
+stockflow-web/
+├── .storybook/                 # Configuração Storybook
+├── docs/                       # Documentação técnica
+├── public/                     # Assets estáticos
+├── src/
+│   ├── app/                    # Rotas Next.js (App Router)
+│   │   ├── (public)/           # Login, políticas legais
+│   │   └── (private)/          # Dashboard, produtos, estoque…
+│   ├── components/
+│   │   ├── ui/                 # Design System + stories
+│   │   ├── layout/             # Shell, Sidebar, Header
+│   │   └── feedback/           # Toasts, erros seguros
+│   ├── features/               # Módulos de negócio
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── products/
+│   │   ├── categories/
+│   │   ├── inventory/
+│   │   └── audit/
+│   ├── hooks/                  # Hooks compartilhados
+│   ├── providers/              # Theme, Auth, Query, Toast
+│   ├── services/               # Cliente HTTP e sessão
+│   └── test/                   # Setup Vitest e utilitários
+├── vitest.config.ts
+└── package.json
+```
+
+**Padrão por feature:** `types/` · `services/` · `hooks/` · `schemas/` · `components/` · `pages/`
+
+---
+
+## Como Executar
 
 ### Pré-requisitos
 
 - Node.js 20+
 - npm
-- API StockFlow em execução (variável `NEXT_PUBLIC_API_URL`)
+- API StockFlow acessível (produção ou local)
 
-### Instalação
+### Frontend
 
 ```bash
+# Clonar e instalar
+git clone <url-do-repositorio>
+cd stockflow-web
 npm install
-```
 
-### Desenvolvimento
+# Configurar ambiente
+cp .env.example .env.local   # ou crie manualmente (ver seção abaixo)
 
-```bash
+# Desenvolvimento
 npm run dev
 ```
 
 Abra [http://localhost:3000](http://localhost:3000).
 
-Se houver erro de cache, **Internal Server Error (500)** ou mensagens do Turbopack como `Unable to open static sorted file` / `Compaction failed`:
+Se houver erro de cache do Turbopack no Windows:
 
 ```bash
 npm run dev:clean
 ```
 
-O script encerra processos Node órfãos nas portas 3000–3005, remove `.next` e reinicia o servidor. Para apenas limpar o cache sem subir o dev:
-
-```bash
-npm run clean:cache
-```
-
-> **Importante:** não rode mais de um `npm run dev` no mesmo projeto ao mesmo tempo — isso corrompe o cache do Turbopack no Windows.
-
-> **Importante:** use **apenas** `src/app/` como App Router. Não crie `app/` na raiz do projeto — o Next.js prioriza essa pasta e ignora `src/app/`, causando 404/500. O script `ensure-app-router.mjs` bloqueia esse conflito no `npm run dev`.
-
-### Build e produção
+**Build de produção:**
 
 ```bash
 npm run build
 npm run start
 ```
 
-### Qualidade de código
+### Backend
+
+O backend é um serviço separado (NestJS + Prisma). Para desenvolvimento local:
 
 ```bash
-npm run lint          # ESLint
-npm run lint:fix      # ESLint com correção automática
-npm run typecheck     # TypeScript (tsc --noEmit)
-npm run format        # Prettier
-npm run format:check  # Verificar formatação
+# No repositório da API
+git clone <url-do-repositorio-backend>
+cd stockflow-api
+npm install
+cp .env.example .env
+
+# Subir PostgreSQL e Redis (Docker)
+docker compose up -d
+
+# Migrar banco e iniciar
+npx prisma migrate dev
+npm run start:dev
 ```
 
----
+API local padrão: `http://localhost:8080/api` · Swagger: `http://localhost:8080/api/docs`
 
-## Conceitos aplicados
-
-- **Feature-Based Architecture** — domínios isolados e escaláveis
-- **Server State** — TanStack React Query para cache, mutations e invalidação
-- **Form Validation** — React Hook Form + Zod
-- **URL State** — filtros e paginação sincronizados com query params
-- **Debounce** — busca com atraso de 300ms
-- **CRUD Pattern** — dialogs de criação, edição e exclusão
-- **Domain Driven Frontend** — formulários condicionais por regra de negócio (movimentação de estoque)
-- **Data Table Pattern** — TanStack Table com colunas por feature e `DataTable` reutilizável
+> Em produção, utilize a API publicada: [stockflow-api-l4x4.onrender.com](https://stockflow-api-l4x4.onrender.com/api/docs)
 
 ---
 
-## Dashboard
+## Variáveis de Ambiente
 
-O dashboard consome dados reais da API usando **React Query**.
+### Frontend (`.env.local`)
 
-### Métricas exibidas
+| Variável                       | Obrigatória | Descrição                                     |
+| ------------------------------ | ----------- | --------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final           |
+| `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` habilita o botão "Entrar em modo demo" |
 
-- Total de produtos
-- Produtos com baixo estoque
-- Categorias cadastradas
-- Movimentações recentes
-- Valor estimado em estoque (quando produtos possuem preço)
-- Alertas operacionais
+```env
+# Produção (API Render)
+NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
+NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 
-### Conceitos aplicados
-
-- Server State
-- Aggregated Data
-- React Query Cache
-- Loading/Error/Empty States
-
-### Fluxo de dados
-
-1. `useDashboardMetrics` dispara `dashboardService.getMetrics()`
-2. O service tenta `GET /dashboard`; se retornar 404, agrega dados de `/products`, `/categories` e `/stock-movements`
-3. `dashboard-mappers` transforma a resposta em cards, alertas e atividades
-4. `DashboardSummary` renderiza métricas, gráficos, `StockAlertCard` e `RecentActivityCard`
-
----
-
-## Analytics & Charts
-
-O dashboard utiliza **Recharts** para visualização de dados operacionais.
-
-### Gráficos implementados
-
-- Estoque por categoria
-- Movimentações de entrada e saída
-- Produtos com baixo estoque
-
-### Componentes
-
-| Arquivo                                                             | Gráfico                            |
-| ------------------------------------------------------------------- | ---------------------------------- |
-| `src/features/dashboard/components/charts/StockByCategoryChart.tsx` | Produtos por categoria             |
-| `src/features/dashboard/components/charts/StockMovementChart.tsx`   | Entradas, saídas e ajustes         |
-| `src/features/dashboard/components/charts/LowStockChart.tsx`        | Estoque atual vs. mínimo           |
-| `src/features/dashboard/utils/dashboard-chart-mappers.ts`           | Transformação de dados para séries |
-
-### Conceitos aplicados
-
-- Data Visualization
-- Responsive Charts
-- Data Transformation
-- Dashboard Analytics
-
-### Future Improvements
-
-- Endpoint agregado para analytics
-- Filtros por período
-- Exportação de relatórios
-
----
-
-## Data Tables
-
-O projeto utiliza **TanStack Table** para criação de tabelas reutilizáveis, performáticas e desacopladas das regras de negócio.
-
-### Recursos implementados
-
-- Colunas tipadas
-- Ordenação client-side por coluna
-- Estados de loading, vazio e erro
-- Ações por linha
-- Reuso em múltiplas features
-
-### Componentes
-
-| Arquivo                                       | Responsabilidade                                 |
-| --------------------------------------------- | ------------------------------------------------ |
-| `src/components/ui/DataTable.tsx`             | Tabela genérica (headless + UI do Design System) |
-| `src/components/ui/DataTableColumnHeader.tsx` | Cabeçalho sortable com indicador visual          |
-
-### Definição de colunas por feature
-
-| Arquivo                                                        | Módulo                   |
-| -------------------------------------------------------------- | ------------------------ |
-| `src/features/products/components/product-columns.tsx`         | Produtos                 |
-| `src/features/categories/components/category-columns.tsx`      | Categorias               |
-| `src/features/inventory/components/stock-movement-columns.tsx` | Movimentações de estoque |
-
-### Módulos que utilizam DataTable
-
-- Produtos
-- Categorias
-- Movimentações de estoque
-
----
-
-## Security & Privacy
-
-### Security Practices
-
-- JWT Authentication
-- Protected Routes
-- Session cleanup on logout
-- 401 handling
-- Sanitized API errors
-- Safe UI error messages
-
-### LGPD Practices
-
-- Privacy Policy page
-- Terms of Use page
-- Cookie consent banner
-- Data minimization
-- Privacy notice components
-
-### Future Improvements
-
-- Move tokens to HttpOnly cookies
-- Add role-based access control in UI
-- Add security headers review
-- Exportação de logs de auditoria (CSV/PDF)
-
----
-
-## Relacionamento entre entidades
-
-```
-Categorias ──< Produtos ──< Movimentações de estoque
-                  │
-                  └── quantity (atualizada via API ao registrar movimentação)
+# Local (backend na máquina)
+# NEXT_PUBLIC_API_URL=http://localhost:8080/api
 ```
 
-- Produtos referenciam categorias via `categoryId`
-- Movimentações referenciam produtos via `productId`
-- O formulário de produtos consome categorias ativas da API de categorias
-- O formulário de movimentação consome produtos ativos da API de produtos
+### Backend (`.env` — repositório da API)
+
+| Variável         | Descrição                          |
+| ---------------- | ---------------------------------- |
+| `DATABASE_URL`   | Connection string PostgreSQL       |
+| `REDIS_URL`      | Connection string Redis            |
+| `JWT_SECRET`     | Chave para assinatura dos tokens   |
+| `JWT_EXPIRES_IN` | Tempo de expiração do access token |
+| `PORT`           | Porta do servidor (ex.: `8080`)    |
+| `NODE_ENV`       | `development` · `production`       |
+
+> Consulte o `.env.example` do repositório backend para a lista completa.
+
+---
+
+## Testes
+
+O frontend possui suíte automatizada com **Vitest** e **React Testing Library** (38 testes).
+
+```bash
+npm run lint           # ESLint
+npm run typecheck      # TypeScript (tsc --noEmit)
+npm run test           # Vitest (run once)
+npm run test:watch     # Vitest (watch mode)
+npm run test:coverage  # Relatório de cobertura
+```
+
+**Cobertura atual:** componentes UI, fluxo de autenticação, formulários, tabelas e hooks de mutation.
+
+---
+
+## Storybook
+
+Catálogo visual do Design System, componentes de feedback e layout.
+
+```bash
+npm run storybook          # http://localhost:6006
+npm run build-storybook    # Build estático em storybook-static/
+```
+
+**Stories disponíveis:** Button, Input, Card, Badge, Alert, Modal, Spinner, Skeleton, EmptyState, DataTable, SafeErrorMessage, CookieConsentBanner, Header, Sidebar, ThemeToggle.
+
+Decorators globais: `ThemeProvider`, `ToastProvider`, CSS global e alternância light/dark.
+
+---
+
+## Roadmap
+
+Funcionalidades planejadas para próximas versões:
+
+- [ ] **RBAC visual** — controle de acesso por perfil na UI
+- [ ] **Exportação CSV** — produtos, movimentações e logs de auditoria
+- [ ] **Relatórios avançados** — filtros por período e dashboards customizáveis
+- [ ] **Multi-language** — internacionalização (i18n)
+- [ ] **WebSockets** — atualizações em tempo real de estoque
+- [ ] **PWA** — instalação offline e notificações push
+- [ ] **Perfil completo** — edição de dados e alteração de senha na UI
+- [ ] **Deploy Storybook** — documentação hospedada (Chromatic / GitHub Pages)
+
+---
+
+## Changelog
+
+Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
+
+### [Unreleased]
+
+#### Added
+
+- Storybook com stories do Design System, feedback e layout
+- Suíte de testes Vitest + React Testing Library
+- Módulo de Auditoria (`/audit`) com filtros e detalhes
+- Dark Mode com ThemeProvider e persistência
+- Notificações globais (Sonner)
+
+#### Changed
+
+- README reestruturado para portfólio profissional
+
+---
+
+### [0.1.0] — 2026-06-XX
+
+#### Added
+
+- Autenticação JWT e rotas protegidas
+- Dashboard com métricas e gráficos Recharts
+- CRUD de Produtos e Categorias
+- Movimentação de estoque (entrada, saída, ajuste)
+- Design System com TanStack Table
+- Integração com API REST publicada no Render
+- Práticas LGPD (políticas, consentimento, sanitização de erros)
 
 ---
 
 ## Documentação adicional
 
-- [`src/README.md`](src/README.md) — visão da arquitetura frontend
-- [`src/app/README.md`](src/app/README.md) — convenções do App Router
-- [`src/features/*/README.md`](src/features/) — detalhes por módulo
-- [`prompt/`](prompt/) — especificações e prompts de implementação do projeto
+| Recurso                                                                        | Descrição                                  |
+| ------------------------------------------------------------------------------ | ------------------------------------------ |
+| [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md) | Endpoints, JWT, payloads e troubleshooting |
+| [`src/README.md`](src/README.md)                                               | Visão da arquitetura frontend              |
+| [`src/features/*/README.md`](src/features/)                                    | Detalhes por módulo de negócio             |
 
 ---
 
-## Autora
+## Autor
 
-**Viviane Aguiar** — [LinkedIn](https://www.linkedin.com/in/vivianeaguiarc/)
+**Viviane Aguiar**
+
+Desenvolvedora Fullstack com foco em React, Next.js, TypeScript e arquitetura de software escalável.
+
+- 💼 [LinkedIn](https://www.linkedin.com/in/vivianeaguiarc/)
+- 🐙 [GitHub](https://github.com/vivianeaguiarc)
 
 ---
 
 ## Licença
 
-Projeto privado (`private: true` no `package.json`).
+Projeto privado — uso restrito (`private: true`).
