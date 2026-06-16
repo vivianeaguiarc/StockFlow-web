@@ -38,6 +38,34 @@ export type DashboardResponse = {
   metrics: DashboardMetrics;
   stockAlerts: StockAlert[];
   recentActivities: RecentActivity[];
+  charts: DashboardChartsData;
+};
+
+export type CategoryStockChartPoint = {
+  category: string;
+  productCount: number;
+  totalQuantity: number;
+};
+
+export type MovementFlowChartPoint = {
+  type: "ENTRY" | "EXIT" | "ADJUSTMENT";
+  label: string;
+  totalQuantity: number;
+  movementCount: number;
+};
+
+export type LowStockChartPoint = {
+  id: string;
+  productName: string;
+  currentStock: number;
+  minimumStock: number;
+  severity: StockAlertSeverity;
+};
+
+export type DashboardChartsData = {
+  stockByCategory: CategoryStockChartPoint[];
+  movementFlow: MovementFlowChartPoint[];
+  lowStock: LowStockChartPoint[];
 };
 
 /** Representação visual de uma métrica nos cards do dashboard. */

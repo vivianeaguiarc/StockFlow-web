@@ -13,6 +13,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 | Linguagem    | TypeScript                          |
 | Server state | TanStack React Query v5             |
 | Tabelas      | TanStack Table v8                   |
+| Gráficos     | Recharts                            |
 | Formulários  | React Hook Form + Zod               |
 | HTTP         | Axios                               |
 | Qualidade    | ESLint, Prettier, Husky, Commitlint |
@@ -33,6 +34,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 ### Dashboard
 
 - Visão geral com métricas, alertas de estoque baixo e atividades recentes
+- Gráficos analíticos com Recharts (estoque por categoria, movimentações, baixo estoque)
 - Dados reais via React Query (`useDashboardMetrics` + `dashboardService.getMetrics()`)
 - Agregação temporária no frontend a partir de produtos, categorias e movimentações (até existir `GET /dashboard` no backend)
 
@@ -270,7 +272,41 @@ O dashboard consome dados reais da API usando **React Query**.
 1. `useDashboardMetrics` dispara `dashboardService.getMetrics()`
 2. O service tenta `GET /dashboard`; se retornar 404, agrega dados de `/products`, `/categories` e `/stock-movements`
 3. `dashboard-mappers` transforma a resposta em cards, alertas e atividades
-4. `DashboardSummary` renderiza métricas, `StockAlertCard` e `RecentActivityCard`
+4. `DashboardSummary` renderiza métricas, gráficos, `StockAlertCard` e `RecentActivityCard`
+
+---
+
+## Analytics & Charts
+
+O dashboard utiliza **Recharts** para visualização de dados operacionais.
+
+### Gráficos implementados
+
+- Estoque por categoria
+- Movimentações de entrada e saída
+- Produtos com baixo estoque
+
+### Componentes
+
+| Arquivo                                                             | Gráfico                            |
+| ------------------------------------------------------------------- | ---------------------------------- |
+| `src/features/dashboard/components/charts/StockByCategoryChart.tsx` | Produtos por categoria             |
+| `src/features/dashboard/components/charts/StockMovementChart.tsx`   | Entradas, saídas e ajustes         |
+| `src/features/dashboard/components/charts/LowStockChart.tsx`        | Estoque atual vs. mínimo           |
+| `src/features/dashboard/utils/dashboard-chart-mappers.ts`           | Transformação de dados para séries |
+
+### Conceitos aplicados
+
+- Data Visualization
+- Responsive Charts
+- Data Transformation
+- Dashboard Analytics
+
+### Future Improvements
+
+- Endpoint agregado para analytics
+- Filtros por período
+- Exportação de relatórios
 
 ---
 

@@ -3,6 +3,9 @@ import { sanitizeApiError } from "./sanitize-api-error";
 export type NormalizedApiError = {
   message: string;
   statusCode?: number;
+  code?: string;
+  isCorsError?: boolean;
+  isNetworkError?: boolean;
 };
 
 /**

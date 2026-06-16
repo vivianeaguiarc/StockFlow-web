@@ -1,3 +1,4 @@
+import { AUTH_API_PATHS } from "@/features/auth/constants/auth-api";
 import { apiClient } from "@/services/api";
 import type { AuthUser, LoginRequest, LoginResponse } from "@/types";
 
@@ -7,73 +8,106 @@ import type { AuthUser, LoginRequest, LoginResponse } from "@/types";
  */
 export const authService = {
   async login(request: LoginRequest): Promise<LoginResponse> {
-    // Endpoints podem variar no backend. Ajuste quando o contrato estiver fechado.
-    const { data } = await apiClient.post("/auth/login", request);
+    const { data } = await apiClient.post(AUTH_API_PATHS.login, request);
     return normalizeLoginResponse(data);
   },
 
   async logout(): Promise<void> {
     try {
-      await apiClient.post("/auth/logout");
+      await apiClient.post(AUTH_API_PATHS.logout);
     } catch {
       // logout do lado do cliente deve limpar sessão mesmo se o backend falhar.
     }
   },
 
   async getMe(): Promise<AuthUser> {
-    const { data } = await apiClient.get("/auth/me");
+    const { data } = await apiClient.get(AUTH_API_PATHS.me);
     return normalizeMeResponse(data);
   },
 };
 
+function unwrapPayload(data: unknown): Record<string, unknown> | null {
+  if (!data || typeof data !== "object") return null;
+
+  const record = data as Record<string, unknown>;
+
+  if (record.data && typeof record.data === "object" && !Array.isArray(record.data)) {
+    return record.data as Record<string, unknown>;
+  }
+
+  return record;
+}
+
+function normalizeAuthUser(value: unknown): AuthUser | null {
+  if (!value || typeof value !== "object") return null;
+
+  const maybe = value as Record<string, unknown>;
+  const nestedUser = maybe.user;
+
+  const candidate =
+    nestedUser && typeof nestedUser === "object" ? (nestedUser as Record<string, unknown>) : maybe;
+
+  const id = candidate.id;
+
+  if (typeof id !== "string" && typeof id !== "number") {
+    return null;
+  }
+
+  return {
+    id: String(id),
+    email: typeof candidate.email === "string" ? candidate.email : undefined,
+    name:
+      typeof candidate.name === "string"
+        ? candidate.name
+        : typeof candidate.fullName === "string"
+          ? candidate.fullName
+          : undefined,
+  };
+}
+
 function normalizeLoginResponse(data: unknown): LoginResponse {
-  if (!data || typeof data !== "object") {
+  const payload = unwrapPayload(data);
+
+  if (!payload) {
     throw new Error("Resposta inválida do servidor ao realizar login.");
   }
 
-  const maybe = data as {
-    user?: AuthUser;
-    tokens?: { accessToken?: unknown; refreshToken?: unknown };
-    accessToken?: unknown;
-    refreshToken?: unknown;
-  };
+  const user = normalizeAuthUser(payload);
 
-  const user = maybe.user;
+  const tokensPayload =
+    payload.tokens && typeof payload.tokens === "object"
+      ? (payload.tokens as Record<string, unknown>)
+      : payload;
 
-  const tokens =
-    maybe.tokens ??
-    ({
-      accessToken: maybe.accessToken,
-      refreshToken: maybe.refreshToken,
-    } as LoginResponse["tokens"]);
+  const accessToken = tokensPayload.accessToken;
+  const refreshToken = tokensPayload.refreshToken;
 
   if (!user) {
     throw new Error("Não foi possível obter o usuário retornado pelo login.");
   }
 
-  if (typeof tokens.accessToken !== "string" || typeof tokens.refreshToken !== "string") {
+  if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
     throw new Error("Não foi possível obter tokens válidos após login.");
   }
 
-  return { user, tokens: { accessToken: tokens.accessToken, refreshToken: tokens.refreshToken } };
+  return {
+    user,
+    tokens: { accessToken, refreshToken },
+  };
 }
 
 function normalizeMeResponse(data: unknown): AuthUser {
-  if (!data || typeof data !== "object") {
+  const payload = unwrapPayload(data);
+
+  if (!payload) {
     throw new Error("Resposta inválida do servidor ao consultar sessão.");
   }
 
-  const maybe = data as { user?: AuthUser; id?: unknown; email?: unknown };
+  const user = normalizeAuthUser(payload);
 
-  const user = maybe.user ?? (maybe as AuthUser);
-
-  if (!user || typeof user !== "object") {
+  if (!user) {
     throw new Error("Não foi possível obter o usuário autenticado.");
   }
 
-  if (typeof (user as AuthUser).id !== "string") {
-    throw new Error("Usuário autenticado sem id válido.");
-  }
-
-  return user as AuthUser;
+  return user;
 }

@@ -1,17 +1,21 @@
 import { categoryService } from "@/features/categories/services/category-service";
 import {
   DASHBOARD_API_PATH,
+  DASHBOARD_CHART_MOVEMENTS_LIMIT,
   DASHBOARD_PRODUCT_FETCH_LIMIT,
   DASHBOARD_RECENT_MOVEMENTS_LIMIT,
 } from "@/features/dashboard/constants/dashboard";
 import type { DashboardMetrics, DashboardResponse } from "@/features/dashboard/types/dashboard";
+import { buildDashboardChartData } from "@/features/dashboard/utils/dashboard-chart-mappers";
 import {
   buildStockAlerts,
   calculateEstimatedStockValue,
   mapMovementsToRecentActivities,
 } from "@/features/dashboard/utils/dashboard-mappers";
 import { stockMovementService } from "@/features/inventory/services/stock-movement-service";
+import type { StockMovement } from "@/features/inventory/types/stock-movement";
 import { productService } from "@/features/products/services/product-service";
+import type { Product } from "@/features/products/types/product";
 import { apiClient } from "@/services/api";
 import { normalizeApiError } from "@/services/api";
 
@@ -62,18 +66,19 @@ function normalizeDashboardResponse(data: unknown): DashboardResponse {
   const stockAlertsRaw = root.stockAlerts ?? root.stock_alerts ?? root.alerts;
   const recentActivitiesRaw = root.recentActivities ?? root.recent_activities ?? root.activities;
 
-  if (Array.isArray(stockAlertsRaw) && Array.isArray(recentActivitiesRaw)) {
-    return {
-      metrics,
-      stockAlerts: stockAlertsRaw as DashboardResponse["stockAlerts"],
-      recentActivities: recentActivitiesRaw as DashboardResponse["recentActivities"],
-    };
-  }
+  const stockAlerts = Array.isArray(stockAlertsRaw)
+    ? (stockAlertsRaw as DashboardResponse["stockAlerts"])
+    : [];
+
+  const recentActivities = Array.isArray(recentActivitiesRaw)
+    ? (recentActivitiesRaw as DashboardResponse["recentActivities"])
+    : [];
 
   return {
     metrics,
-    stockAlerts: [],
-    recentActivities: [],
+    stockAlerts,
+    recentActivities,
+    charts: buildDashboardChartData([], [], stockAlerts),
   };
 }
 
@@ -92,47 +97,82 @@ async function tryFetchDedicatedDashboard(): Promise<DashboardResponse | null> {
   }
 }
 
+type DashboardDomainData = {
+  products: Product[];
+  productsTotal: number;
+  categoriesTotal: number;
+  movements: StockMovement[];
+  movementsTotal: number;
+};
+
 /**
- * Agrega métricas a partir dos endpoints existentes de produtos, categorias e movimentações.
- *
- * Migração futura: substituir por `GET /dashboard` no backend para evitar múltiplas
- * requisições, reduzir payload e centralizar regras de negócio (contagens, alertas, valor).
+ * Busca dados de domínio usados para métricas e gráficos.
+ * Agregação temporária no frontend — migrar para endpoint dedicado no backend.
  */
-async function aggregateMetricsFromDomainEndpoints(): Promise<DashboardResponse> {
+async function fetchDashboardDomainData(): Promise<DashboardDomainData> {
+  const movementsLimit = Math.max(
+    DASHBOARD_RECENT_MOVEMENTS_LIMIT,
+    DASHBOARD_CHART_MOVEMENTS_LIMIT,
+  );
+
   const [productsResponse, categoriesResponse, movementsResponse] = await Promise.all([
     productService.findAll({ page: 1, limit: DASHBOARD_PRODUCT_FETCH_LIMIT }),
     categoryService.findAll({ page: 1, limit: 1 }),
-    stockMovementService.findAll({ page: 1, limit: DASHBOARD_RECENT_MOVEMENTS_LIMIT }),
+    stockMovementService.findAll({ page: 1, limit: movementsLimit }),
   ]);
 
-  const products = productsResponse.data;
-  const stockAlerts = buildStockAlerts(products);
+  return {
+    products: productsResponse.data,
+    productsTotal: productsResponse.total ?? productsResponse.data.length,
+    categoriesTotal: categoriesResponse.total ?? categoriesResponse.data.length,
+    movements: movementsResponse.data,
+    movementsTotal: movementsResponse.total ?? movementsResponse.data.length,
+  };
+}
+
+function buildDashboardResponseFromDomain(domain: DashboardDomainData): DashboardResponse {
+  const stockAlerts = buildStockAlerts(domain.products);
   const criticalAlertsCount = stockAlerts.filter((alert) => alert.severity === "critical").length;
 
   const metrics: DashboardMetrics = {
-    totalProducts: productsResponse.total ?? products.length,
+    totalProducts: domain.productsTotal,
     lowStockProducts: stockAlerts.length,
     criticalAlertsCount,
-    totalCategories: categoriesResponse.total ?? categoriesResponse.data.length,
-    recentMovementsCount: movementsResponse.total ?? movementsResponse.data.length,
-    estimatedStockValue: calculateEstimatedStockValue(products),
+    totalCategories: domain.categoriesTotal,
+    recentMovementsCount: domain.movementsTotal,
+    estimatedStockValue: calculateEstimatedStockValue(domain.products),
   };
 
   return {
     metrics,
     stockAlerts,
-    recentActivities: mapMovementsToRecentActivities(movementsResponse.data),
+    recentActivities: mapMovementsToRecentActivities(
+      domain.movements.slice(0, DASHBOARD_RECENT_MOVEMENTS_LIMIT),
+    ),
+    charts: buildDashboardChartData(domain.products, domain.movements, stockAlerts),
   };
 }
 
 export const dashboardService = {
   async getMetrics(): Promise<DashboardResponse> {
+    const domain = await fetchDashboardDomainData();
+    const aggregated = buildDashboardResponseFromDomain(domain);
+
     const dedicatedEndpoint = await tryFetchDedicatedDashboard();
 
     if (dedicatedEndpoint) {
-      return dedicatedEndpoint;
+      return {
+        ...dedicatedEndpoint,
+        stockAlerts: aggregated.stockAlerts.length
+          ? aggregated.stockAlerts
+          : dedicatedEndpoint.stockAlerts,
+        recentActivities: aggregated.recentActivities.length
+          ? aggregated.recentActivities
+          : dedicatedEndpoint.recentActivities,
+        charts: aggregated.charts,
+      };
     }
 
-    return aggregateMetricsFromDomainEndpoints();
+    return aggregated;
   },
 };

@@ -118,6 +118,18 @@ function getNetworkErrorMessage(): string {
   return "Falha de conexão. Verifique sua internet e tente novamente.";
 }
 
+function isLikelyCorsError(error: AxiosError): boolean {
+  if (error.response) return false;
+
+  const message = error.message.toLowerCase();
+
+  return (
+    error.code === "ERR_NETWORK" ||
+    message.includes("network error") ||
+    message.includes("failed to fetch")
+  );
+}
+
 /**
  * Remove detalhes internos de erros da API e retorna mensagens seguras para exibição na UI.
  */
@@ -126,16 +138,44 @@ export function sanitizeApiError(error: unknown): NormalizedApiError {
   const statusCode = maybeAxiosError?.response?.status;
   const payload = maybeAxiosError?.response?.data;
   const rawMessage = extractRawMessage(payload);
+  const code = maybeAxiosError?.code;
+  const isCorsError = maybeAxiosError ? isLikelyCorsError(maybeAxiosError) : false;
 
   if (typeof statusCode === "number") {
     return {
       message: getSafeMessageForStatus(statusCode, rawMessage),
       statusCode,
+      code,
+      isCorsError: false,
+      isNetworkError: false,
     };
   }
 
   if (maybeAxiosError?.code === "ECONNABORTED") {
-    return { message: getNetworkErrorMessage() };
+    return {
+      message: getNetworkErrorMessage(),
+      code,
+      isCorsError: false,
+      isNetworkError: true,
+    };
+  }
+
+  if (isCorsError) {
+    return {
+      message: getNetworkErrorMessage(),
+      code,
+      isCorsError: true,
+      isNetworkError: true,
+    };
+  }
+
+  if (maybeAxiosError?.code === "ERR_NETWORK") {
+    return {
+      message: getNetworkErrorMessage(),
+      code,
+      isCorsError: false,
+      isNetworkError: true,
+    };
   }
 
   if (error instanceof Error) {

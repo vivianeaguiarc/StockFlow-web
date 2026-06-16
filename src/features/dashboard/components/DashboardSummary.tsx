@@ -2,6 +2,7 @@
 
 import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import { Button, EmptyState } from "@/components/ui";
+import { DashboardChartsGrid } from "@/features/dashboard/components/charts/DashboardChartsGrid";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
 import { MetricCardGrid } from "@/features/dashboard/components/MetricCard";
 import { RecentActivityCard } from "@/features/dashboard/components/RecentActivityCard";
@@ -52,6 +53,8 @@ export function DashboardSummary() {
             isLoading={isLoading}
             isFetching={isFetching && !isLoading}
           />
+
+          <DashboardChartsGrid charts={data?.charts} isLoading={isLoading} />
 
           <section className="grid gap-6 xl:grid-cols-2">
             <StockAlertCard alerts={data?.stockAlerts} isLoading={isLoading} />

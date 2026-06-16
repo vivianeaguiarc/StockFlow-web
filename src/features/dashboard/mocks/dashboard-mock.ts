@@ -32,4 +32,24 @@ export const dashboardDevMock: DashboardResponse = {
       occurredAt: "2026-06-16T09:15:00.000Z",
     },
   ],
+  charts: {
+    stockByCategory: [
+      { category: "Ferragens", productCount: 42, totalQuantity: 1280 },
+      { category: "Elétrica", productCount: 35, totalQuantity: 890 },
+    ],
+    movementFlow: [
+      { type: "ENTRY", label: "Entradas", totalQuantity: 320, movementCount: 18 },
+      { type: "EXIT", label: "Saídas", totalQuantity: 145, movementCount: 12 },
+      { type: "ADJUSTMENT", label: "Ajustes", totalQuantity: 24, movementCount: 3 },
+    ],
+    lowStock: [
+      {
+        id: "alert-1",
+        productName: "Parafuso Sextavado M8",
+        currentStock: 4,
+        minimumStock: 20,
+        severity: "critical",
+      },
+    ],
+  },
 };
