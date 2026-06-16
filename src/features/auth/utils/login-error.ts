@@ -36,7 +36,7 @@ export function getLoginErrorMessage(error: NormalizedApiError): string {
   }
 
   if (error.statusCode === 404) {
-    return "Endpoint de autenticação não encontrado. Confira se NEXT_PUBLIC_API_URL termina em /api e se o login usa POST /auth/login.";
+    return "Endpoint de autenticação não encontrado. Confira se NEXT_PUBLIC_API_URL termina em /api e se o login usa POST /v1/auth/login.";
   }
 
   if (error.statusCode === 429) {

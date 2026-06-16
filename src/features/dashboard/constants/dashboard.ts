@@ -10,5 +10,5 @@ export const DASHBOARD_CHART_MOVEMENTS_LIMIT = 100;
 /** Máximo de produtos exibidos no gráfico de baixo estoque. */
 export const DASHBOARD_LOW_STOCK_CHART_LIMIT = 8;
 
-/** Path do endpoint agregado de dashboard (quando disponível no backend). */
-export const DASHBOARD_API_PATH = "/dashboard";
+/** Path do endpoint agregado de dashboard no backend. */
+export const DASHBOARD_API_PATH = "/v1/dashboard/summary";

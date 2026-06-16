@@ -1,3 +1,4 @@
+import { API_PATHS } from "@/constants/api-paths";
 import type {
   CreateStockMovementDTO,
   StockMovement,
@@ -6,9 +7,7 @@ import type {
   StockMovementType,
 } from "@/features/inventory/types/stock-movement";
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
-import { apiClient } from "@/services/api";
-
-const STOCK_MOVEMENTS_BASE_PATH = "/stock-movements";
+import { apiClient, normalizePaginatedList } from "@/services/api";
 
 function normalizeMovementType(value: unknown): StockMovementType {
   if (typeof value !== "string") return "ENTRY";
@@ -134,79 +133,11 @@ function normalizeStockMovementList(
   data: unknown,
   filters?: StockMovementFilters,
 ): StockMovementListResponse {
-  if (Array.isArray(data)) {
-    return {
-      data: data.map(normalizeStockMovement),
-      total: data.length,
-      page: filters?.page ?? 1,
-      limit: filters?.limit,
-    };
-  }
-
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de listagem de movimentações inválido.");
-  }
-
-  const payload = data as {
-    data?: unknown;
-    items?: unknown;
-    content?: unknown;
-    movements?: unknown;
-    stockMovements?: unknown;
-    total?: unknown;
-    totalElements?: unknown;
-    page?: unknown;
-    currentPage?: unknown;
-    limit?: unknown;
-    pageSize?: unknown;
-    size?: unknown;
-    totalPages?: unknown;
-  };
-
-  const list =
-    payload.data ?? payload.items ?? payload.content ?? payload.movements ?? payload.stockMovements;
-
-  if (!Array.isArray(list)) {
-    throw new Error("Não foi possível obter a lista de movimentações da API.");
-  }
-
-  const total =
-    typeof payload.total === "number"
-      ? payload.total
-      : typeof payload.totalElements === "number"
-        ? payload.totalElements
-        : list.length;
-
-  const page =
-    typeof payload.page === "number"
-      ? payload.page
-      : typeof payload.currentPage === "number"
-        ? payload.currentPage
-        : filters?.page;
-
-  const limit =
-    typeof payload.limit === "number"
-      ? payload.limit
-      : typeof payload.pageSize === "number"
-        ? payload.pageSize
-        : typeof payload.size === "number"
-          ? payload.size
-          : filters?.limit;
-
-  const totalPages =
-    typeof payload.totalPages === "number"
-      ? payload.totalPages
-      : limit && limit > 0
-        ? Math.max(1, Math.ceil(total / limit))
-        : undefined;
-
-  return {
-    data: list.map(normalizeStockMovement),
-    total,
-    page,
-    limit,
-    totalPages,
-  };
+  return normalizePaginatedList(data, normalizeStockMovement, {
+    filters,
+    listKeys: ["data", "items", "content", "movements", "stockMovements"],
+    errorLabel: "movimentações",
+  });
 }
 
 function normalizeStockMovementResponse(data: unknown): StockMovementResponse {
@@ -231,22 +162,39 @@ function buildStockMovementQueryParams(
   };
 
   if (filters.search?.trim()) params.search = filters.search.trim();
-  if (filters.movementType) params.movementType = filters.movementType;
+  if (filters.movementType) {
+    params.type = filters.movementType;
+    params.movementType = filters.movementType;
+  }
   if (filters.productId?.trim()) params.productId = filters.productId.trim();
 
   return params;
 }
 
+function mapCreateMovementPayload(payload: CreateStockMovementDTO) {
+  return {
+    productId: payload.productId,
+    movementType: payload.movementType,
+    type: payload.movementType,
+    quantity: payload.quantity,
+    reason: payload.reason,
+    notes: payload.notes,
+  };
+}
+
 export const stockMovementService = {
   async findAll(filters?: StockMovementFilters): Promise<StockMovementListResponse> {
-    const { data } = await apiClient.get(STOCK_MOVEMENTS_BASE_PATH, {
+    const { data } = await apiClient.get(API_PATHS.inventory.movements, {
       params: buildStockMovementQueryParams(filters),
     });
     return normalizeStockMovementList(data, filters);
   },
 
   async create(payload: CreateStockMovementDTO): Promise<StockMovementResponse> {
-    const { data } = await apiClient.post(STOCK_MOVEMENTS_BASE_PATH, payload);
+    const { data } = await apiClient.post(
+      API_PATHS.inventory.movements,
+      mapCreateMovementPayload(payload),
+    );
     return normalizeStockMovementResponse(data);
   },
 };

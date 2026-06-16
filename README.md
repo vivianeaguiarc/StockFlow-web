@@ -36,7 +36,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 - Visão geral com métricas, alertas de estoque baixo e atividades recentes
 - Gráficos analíticos com Recharts (estoque por categoria, movimentações, baixo estoque)
 - Dados reais via React Query (`useDashboardMetrics` + `dashboardService.getMetrics()`)
-- Agregação temporária no frontend a partir de produtos, categorias e movimentações (até existir `GET /dashboard` no backend)
+- Agregação temporária no frontend a partir de produtos, categorias e movimentações quando `GET /v1/dashboard/summary` retorna 404
 
 ### Produtos (`/products`)
 
@@ -136,44 +136,62 @@ As rotas em `src/app/` são finas: importam a página da feature e aplicam `Susp
 
 ---
 
-## Integração com a API
+## API Integration
+
+Base URL configurada em `NEXT_PUBLIC_API_URL` (ex.: `https://stockflow-api-l4x4.onrender.com/api`).
+
+Documentação completa: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
+
+### Authentication
+
+- **Login** — `POST /v1/auth/login` com `{ email, password }`
+- **JWT** — `accessToken` + `refreshToken` em `localStorage`; interceptor Axios adiciona `Authorization: Bearer`
+- **Protected Routes** — `AuthGuard` nas rotas `(private)`; `GuestGuard` no login; redirect em 401
+
+### Products
+
+- **CRUD** — `GET|POST /v1/products`, `GET|PATCH|DELETE /v1/products/:id`
+- Filtros: `page`, `limit`, `search`, `status`, `categoryId`, `minStock`, `maxStock`
+- Mutations invalidam cache de produtos e dashboard
+
+### Categories
+
+- **CRUD** — `GET|POST /v1/categories`, `GET|PATCH|DELETE /v1/categories/:id`
+- Filtros: `page`, `limit`, `search`, `status`
+
+### Inventory
+
+- **Stock Movements** — `GET|POST /v1/inventory/movements`
+- Tipos: `ENTRY`, `EXIT`, `ADJUSTMENT`
+- Criação invalida cache de movimentações, produtos e dashboard
+
+### Dashboard
+
+- **Real Metrics** — `GET /v1/dashboard/summary` com fallback por agregação de produtos, categorias e movimentações
+- Gráficos Recharts derivados dos dados reais da API
+
+### React Query & erros
+
+- Query keys hierárquicas por feature; `keepPreviousData` nas listagens
+- Erros normalizados em `sanitize-api-error.ts`; login com mensagens específicas (CORS, rede, credenciais, 404)
+
+---
+
+## Integração com a API (configuração)
 
 Configure a URL base no ambiente:
 
 ```env
-NEXT_PUBLIC_API_URL=http://localhost:8080
+NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
 ```
 
-### Endpoints consumidos
+Para desenvolvimento local com backend NestJS:
 
-| Domínio    | Métodos          | Path                          |
-| ---------- | ---------------- | ----------------------------- |
-| Auth       | POST             | `/auth/login`, `/auth/logout` |
-| Auth       | GET              | `/auth/me`                    |
-| Produtos   | GET, POST        | `/products`                   |
-| Produtos   | GET, PUT, DELETE | `/products/:id`               |
-| Categorias | GET, POST        | `/categories`                 |
-| Categorias | GET, PUT, DELETE | `/categories/:id`             |
-| Estoque    | GET, POST        | `/stock-movements`            |
-| Dashboard  | GET (opcional)   | `/dashboard`                  |
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080/api
+```
 
-### Query params comuns (listagens)
-
-**Produtos:** `page`, `limit`, `search`, `status`, `categoryId`, `minStock`, `maxStock`
-
-**Categorias:** `page`, `limit`, `search`, `status`
-
-**Movimentações:** `page`, `limit`, `search`, `movementType`, `productId`
-
-Os services normalizam respostas da API (formatos alternativos de payload, nomes de campos, etc.).
-
-### Cache (React Query)
-
-- Query keys hierárquicas por feature (ex.: `['products', filtros]`)
-- Mutations invalidam o cache do domínio afetado
-- Movimentações de estoque também invalidam `products` para refletir quantidade atualizada
-- Mutations de produtos, categorias e estoque invalidam `dashboard` para atualizar métricas
-- Listagens usam `keepPreviousData` para transição suave na paginação
+Rotas canônicas centralizadas em `src/constants/api-paths.ts`.
 
 ---
 

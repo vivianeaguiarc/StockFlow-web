@@ -1,3 +1,4 @@
+import { API_PATHS } from "@/constants/api-paths";
 import type {
   CreateProductDTO,
   Product,
@@ -7,9 +8,7 @@ import type {
   UpdateProductDTO,
 } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
-import { apiClient } from "@/services/api";
-
-const PRODUCTS_BASE_PATH = "/products";
+import { apiClient, normalizePaginatedList } from "@/services/api";
 
 function normalizeStatus(value: unknown): ProductStatus {
   if (typeof value !== "string") return "active";
@@ -107,8 +106,14 @@ function normalizeProduct(data: unknown): Product {
       ? raw.description.trim()
       : undefined;
 
-  const minQuantity = getNumericField(raw, ["minQuantity", "min_quantity", "minimumQuantity"]);
-  const price = getNumericField(raw, ["price", "unitPrice", "salePrice"]);
+  const minQuantity = getNumericField(raw, [
+    "minQuantity",
+    "min_quantity",
+    "minimumQuantity",
+    "minimumStock",
+    "minimum_stock",
+  ]);
+  const price = getNumericField(raw, ["price", "unitPrice", "salePrice", "unit_price"]);
 
   return {
     id: String(id),
@@ -127,77 +132,11 @@ function normalizeProduct(data: unknown): Product {
 }
 
 function normalizeProductList(data: unknown, filters?: ProductFilters): ProductListResponse {
-  if (Array.isArray(data)) {
-    return {
-      data: data.map(normalizeProduct),
-      total: data.length,
-      page: filters?.page ?? 1,
-      limit: filters?.limit,
-    };
-  }
-
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de listagem de produtos inválido.");
-  }
-
-  const payload = data as {
-    data?: unknown;
-    items?: unknown;
-    content?: unknown;
-    products?: unknown;
-    total?: unknown;
-    totalElements?: unknown;
-    page?: unknown;
-    currentPage?: unknown;
-    limit?: unknown;
-    pageSize?: unknown;
-    size?: unknown;
-    totalPages?: unknown;
-  };
-
-  const list = payload.data ?? payload.items ?? payload.content ?? payload.products;
-
-  if (!Array.isArray(list)) {
-    throw new Error("Não foi possível obter a lista de produtos da API.");
-  }
-
-  const total =
-    typeof payload.total === "number"
-      ? payload.total
-      : typeof payload.totalElements === "number"
-        ? payload.totalElements
-        : list.length;
-
-  const page =
-    typeof payload.page === "number"
-      ? payload.page
-      : typeof payload.currentPage === "number"
-        ? payload.currentPage
-        : filters?.page;
-
-  const limit =
-    typeof payload.limit === "number"
-      ? payload.limit
-      : typeof payload.pageSize === "number"
-        ? payload.pageSize
-        : typeof payload.size === "number"
-          ? payload.size
-          : filters?.limit;
-
-  const totalPages =
-    typeof payload.totalPages === "number"
-      ? payload.totalPages
-      : limit && limit > 0
-        ? Math.max(1, Math.ceil(total / limit))
-        : undefined;
-
-  return {
-    data: list.map(normalizeProduct),
-    total,
-    page,
-    limit,
-    totalPages,
-  };
+  return normalizePaginatedList(data, normalizeProduct, {
+    filters,
+    listKeys: ["data", "items", "content", "products"],
+    errorLabel: "produtos",
+  });
 }
 
 function normalizeProductResponse(data: unknown): ProductResponse {
@@ -228,30 +167,43 @@ function buildProductQueryParams(filters?: ProductFilters): Record<string, strin
   return params;
 }
 
+function mapProductWritePayload<T extends CreateProductDTO | UpdateProductDTO>(payload: T) {
+  const mapped: Record<string, unknown> = { ...payload };
+
+  if (payload.quantity !== undefined) mapped.stockQuantity = payload.quantity;
+  if (payload.minQuantity !== undefined) mapped.minimumStock = payload.minQuantity;
+  if (payload.price !== undefined) mapped.unitPrice = payload.price;
+
+  return mapped;
+}
+
 export const productService = {
   async findAll(filters?: ProductFilters): Promise<ProductListResponse> {
-    const { data } = await apiClient.get(PRODUCTS_BASE_PATH, {
+    const { data } = await apiClient.get(API_PATHS.products, {
       params: buildProductQueryParams(filters),
     });
     return normalizeProductList(data, filters);
   },
 
   async findById(id: string): Promise<ProductResponse> {
-    const { data } = await apiClient.get(`${PRODUCTS_BASE_PATH}/${id}`);
+    const { data } = await apiClient.get(`${API_PATHS.products}/${id}`);
     return normalizeProductResponse(data);
   },
 
   async create(payload: CreateProductDTO): Promise<ProductResponse> {
-    const { data } = await apiClient.post(PRODUCTS_BASE_PATH, payload);
+    const { data } = await apiClient.post(API_PATHS.products, mapProductWritePayload(payload));
     return normalizeProductResponse(data);
   },
 
   async update(id: string, payload: UpdateProductDTO): Promise<ProductResponse> {
-    const { data } = await apiClient.put(`${PRODUCTS_BASE_PATH}/${id}`, payload);
+    const { data } = await apiClient.patch(
+      `${API_PATHS.products}/${id}`,
+      mapProductWritePayload(payload),
+    );
     return normalizeProductResponse(data);
   },
 
   async delete(id: string): Promise<void> {
-    await apiClient.delete(`${PRODUCTS_BASE_PATH}/${id}`);
+    await apiClient.delete(`${API_PATHS.products}/${id}`);
   },
 };
