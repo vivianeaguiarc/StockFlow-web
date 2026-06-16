@@ -133,8 +133,8 @@ export function LoginForm() {
       {isDemoAuthEnabled ? (
         <div className="flex flex-col gap-2">
           <p className="text-center text-xs text-muted-foreground">
-            Sem API configurada? Use o modo demo para navegar pelo painel (dashboard, produtos,
-            categorias e estoque) sem login real.
+            Explore o painel completo (dashboard, produtos, categorias, estoque e auditoria) sem
+            login real — ideal para demonstração a recrutadores.
           </p>
           <Button
             type="button"

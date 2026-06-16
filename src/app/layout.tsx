@@ -8,7 +8,8 @@ import { resolveDemoAuthEnabled } from "@/constants/env.server";
 import { AuthProvider } from "@/providers/auth-provider";
 import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
-import { ThemeProvider, ThemeScript } from "@/providers/theme-provider";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { ThemeScript } from "@/providers/theme-script";
 import { ToastProvider } from "@/providers/toast-provider";
 
 const geistSans = Geist({

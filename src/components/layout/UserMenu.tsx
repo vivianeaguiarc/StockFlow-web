@@ -8,6 +8,8 @@ import { cn } from "@/utils/cn";
 
 export interface UserMenuProps {
   className?: string;
+  /** Rodapé da sidebar — largura total, sem margens internas do layout */
+  variant?: "default" | "sidebar";
 }
 
 function getUserDisplayName(name?: string, email?: string): string {
@@ -27,7 +29,7 @@ function getUserInitials(name?: string, email?: string): string {
   return display.slice(0, 2).toUpperCase();
 }
 
-export function UserMenu({ className }: UserMenuProps) {
+export function UserMenu({ className, variant = "default" }: UserMenuProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { mutateAsync: logout, isPending: isLoggingOut } = useLogout();
@@ -40,10 +42,15 @@ export function UserMenu({ className }: UserMenuProps) {
     router.replace("/login");
   };
 
+  const isSidebar = variant === "sidebar";
+
   return (
     <div
       className={cn(
-        "flex max-w-[11.5rem] items-start gap-2 rounded-lg border border-border/70 bg-surface px-2 py-1.5 shadow-sm sm:max-w-[12.5rem]",
+        "flex w-full items-start gap-3",
+        isSidebar
+          ? "border-t border-border bg-surface/90 px-4 py-3 backdrop-blur-sm"
+          : "rounded-lg border border-border/70 bg-surface px-2.5 py-2 shadow-sm",
         className,
       )}
     >
@@ -56,6 +63,11 @@ export function UserMenu({ className }: UserMenuProps) {
 
       <div className="min-w-0 flex-1 leading-none">
         <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+        {user?.role && isSidebar ? (
+          <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-wide text-primary">
+            {user.role}
+          </p>
+        ) : null}
         {user?.email ? (
           <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{user.email}</p>
         ) : null}

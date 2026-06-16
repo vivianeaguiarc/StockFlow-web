@@ -5,7 +5,6 @@ import { useSession } from "@/features/auth/hooks/use-session";
 import { cn } from "@/utils/cn";
 
 import { ThemeToggle } from "./ThemeToggle";
-import { UserMenu } from "./UserMenu";
 
 export interface HeaderProps {
   className?: string;
@@ -57,7 +56,6 @@ export function Header({ className, onMenuClick }: HeaderProps) {
         ) : null}
 
         <ThemeToggle />
-        <UserMenu />
       </div>
     </header>
   );

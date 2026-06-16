@@ -32,12 +32,12 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 | Ambiente         | URL                                                                                                  | Status        |
 | ---------------- | ---------------------------------------------------------------------------------------------------- | ------------- |
-| 🌐 **Frontend**  | _[URL_VERCEL — preencher após deploy na Vercel]_                                                     | 🔜 Pendente   |
+| 🌐 **Frontend**  | [https://stock-flow-web-six.vercel.app/dashboard](https://stock-flow-web-six.vercel.app/dashboard)   | ✅ Publicado  |
 | ⚙️ **Backend**   | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           | ✅ Publicado  |
 | 📖 **Swagger**   | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
 | 🎨 **Storybook** | _[URL_STORYBOOK — Chromatic, GitHub Pages ou Vercel]_                                                | 🔜 Pendente   |
 
-> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: [`docs/deployment.md`](docs/deployment.md)
+> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: [`docs/deployment.md`](docs/deployment.md) · Auditoria pós-deploy: [`docs/visual-audit-report.md`](docs/visual-audit-report.md)
 
 ---
 
@@ -576,6 +576,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| [`docs/visual-audit-report.md`](docs/visual-audit-report.md)                   | Auditoria visual pós-deploy para recrutadores     |
 | [`docs/deployment.md`](docs/deployment.md)                                     | Deploy Vercel + Render, env vars, troubleshooting |
 | [`docs/release-checklist.md`](docs/release-checklist.md)                       | Checklist antes de cada release                   |
 | [`docs/screenshots-guide.md`](docs/screenshots-guide.md)                       | Guia de capturas de tela                          |

@@ -3,7 +3,7 @@
 import type { PropsWithChildren } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { resolveTheme, type Theme, THEME_INIT_SCRIPT, THEME_STORAGE_KEY } from "@/constants/theme";
+import { resolveTheme, type Theme, THEME_STORAGE_KEY } from "@/constants/theme";
 
 export type ThemeContextValue = {
   theme: Theme;
@@ -29,12 +29,6 @@ function readStoredTheme(): Theme | null {
   }
 
   return null;
-}
-
-export function ThemeScript() {
-  return (
-    <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} suppressHydrationWarning />
-  );
 }
 
 export function ThemeProvider({ children }: PropsWithChildren) {

@@ -5,6 +5,7 @@ import { cn } from "@/utils/cn";
 
 import { SidebarNav } from "./Sidebar";
 import { StockFlowLogo } from "./StockFlowLogo";
+import { UserMenu } from "./UserMenu";
 
 export interface MobileSidebarProps {
   open: boolean;
@@ -38,6 +39,9 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
           </Button>
         </div>
         <SidebarNav onNavigate={handleClose} />
+        <div className="mt-auto w-full shrink-0">
+          <UserMenu variant="sidebar" />
+        </div>
       </aside>
     </div>
   );
