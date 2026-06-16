@@ -16,7 +16,7 @@ export const mainNavigation: NavigationItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
   { label: "Produtos", href: "/products", icon: "products" },
   { label: "Categorias", href: "/categories", icon: "categories" },
-  { label: "Estoque", href: "/estoque", icon: "inventory" },
+  { label: "Estoque", href: "/inventory", icon: "inventory" },
   { label: "Relatórios", href: "/relatorios", icon: "reports" },
   { label: "Configurações", href: "/configuracoes", icon: "settings" },
 ];

@@ -1,36 +1,263 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StockFlow Web
 
-## Getting Started
+Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produtos. Interface administrativa construída com Next.js, React e TypeScript, consumindo uma API REST com autenticação JWT.
 
-First, run the development server:
+---
+
+## Stack tecnológica
+
+| Camada       | Tecnologia                          |
+| ------------ | ----------------------------------- |
+| Framework    | Next.js 16 (App Router)             |
+| UI           | React 19, Tailwind CSS v4           |
+| Linguagem    | TypeScript                          |
+| Server state | TanStack React Query v5             |
+| Formulários  | React Hook Form + Zod               |
+| HTTP         | Axios                               |
+| Qualidade    | ESLint, Prettier, Husky, Commitlint |
+
+---
+
+## Funcionalidades implementadas
+
+### Autenticação
+
+- Login com e-mail e senha (`/login`)
+- Proteção de rotas privadas (`AuthGuard`) e redirecionamento de visitantes autenticados (`GuestGuard`)
+- Sessão via JWT (`accessToken`) com interceptor no cliente HTTP
+- Redirecionamento de `/` para `/login` ou `/dashboard`
+
+### Dashboard
+
+- Visão geral com métricas, alertas de estoque baixo e atividades recentes
+- **Dados mock** (ainda sem integração com API de resumo)
+
+### Produtos (`/products`)
+
+- Listagem paginada com busca, filtros (status, categoria, faixa de estoque) e sincronização com URL
+- CRUD completo: criar, editar e excluir
+- Formulário com validação Zod (nome, SKU, descrição, categoria, quantidade, estoque mínimo, preço, status)
+- Select de categorias carregado da API de categorias ativas
+
+### Categorias (`/categories`)
+
+- Listagem paginada com busca e filtro por status
+- CRUD completo: criar, editar e excluir
+- Campos: nome, descrição, status (ativa/inativa)
+
+### Movimentação de estoque (`/inventory`)
+
+- Histórico de movimentações com filtros, busca e paginação
+- Registro de novas movimentações via modal
+- Tipos suportados:
+  - **ENTRY** — entrada de estoque
+  - **EXIT** — saída de estoque
+  - **ADJUSTMENT** — ajuste para quantidade final
+- Formulário condicional por tipo (labels, validação, saldo previsto, alerta de estoque insuficiente)
+- Integração com produtos ativos no select do formulário
+- Invalidação de cache de produtos após movimentação (quantidade atualizada)
+
+### Layout e navegação
+
+- Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
+- Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, Modal, Alert, Badge, etc.)
+
+### Pendente (itens no menu, sem rota ainda)
+
+- Relatórios (`/relatorios`)
+- Configurações (`/configuracoes`)
+
+---
+
+## Rotas
+
+| Rota          | Acesso  | Descrição                   |
+| ------------- | ------- | --------------------------- |
+| `/`           | Público | Redireciona conforme sessão |
+| `/login`      | Público | Tela de login               |
+| `/dashboard`  | Privado | Painel inicial              |
+| `/products`   | Privado | Catálogo de produtos        |
+| `/categories` | Privado | Categorias                  |
+| `/inventory`  | Privado | Movimentação de estoque     |
+
+Route groups `(public)` e `(private)` organizam layouts; **não entram na URL**.
+
+---
+
+## Arquitetura
+
+O projeto segue **Feature-Based Architecture**: cada domínio de negócio vive em `src/features/<domínio>/` com responsabilidades separadas.
+
+```
+src/
+├── app/                    # Rotas Next.js (App Router)
+│   ├── (public)/           # Login e páginas públicas
+│   └── (private)/          # Páginas autenticadas
+├── components/
+│   ├── ui/                 # Design System
+│   └── layout/             # AppShell, Sidebar, Header, etc.
+├── features/
+│   ├── auth/
+│   ├── dashboard/
+│   ├── products/
+│   ├── categories/
+│   └── inventory/
+├── hooks/                  # Hooks compartilhados (ex.: useDebounce)
+├── providers/              # React Query, Auth
+├── services/
+│   ├── api/                # Cliente Axios
+│   └── auth/               # Armazenamento de token
+├── styles/                 # Tokens de design
+└── constants/              # Navegação, env
+```
+
+### Padrão por feature
+
+| Pasta         | Responsabilidade                      |
+| ------------- | ------------------------------------- |
+| `types/`      | Entidades, DTOs e filtros             |
+| `services/`   | Chamadas HTTP e normalização da API   |
+| `hooks/`      | React Query (queries e mutations)     |
+| `schemas/`    | Validação Zod dos formulários         |
+| `components/` | UI específica do domínio              |
+| `pages/`      | Container da página (composição)      |
+| `constants/`  | Query keys e constantes de integração |
+
+As rotas em `src/app/` são finas: importam a página da feature e aplicam `Suspense` quando necessário.
+
+---
+
+## Integração com a API
+
+Configure a URL base no ambiente:
+
+```env
+NEXT_PUBLIC_API_URL=http://localhost:8080
+```
+
+### Endpoints consumidos
+
+| Domínio    | Métodos          | Path                          |
+| ---------- | ---------------- | ----------------------------- |
+| Auth       | POST             | `/auth/login`, `/auth/logout` |
+| Auth       | GET              | `/auth/me`                    |
+| Produtos   | GET, POST        | `/products`                   |
+| Produtos   | GET, PUT, DELETE | `/products/:id`               |
+| Categorias | GET, POST        | `/categories`                 |
+| Categorias | GET, PUT, DELETE | `/categories/:id`             |
+| Estoque    | GET, POST        | `/stock-movements`            |
+
+### Query params comuns (listagens)
+
+**Produtos:** `page`, `limit`, `search`, `status`, `categoryId`, `minStock`, `maxStock`
+
+**Categorias:** `page`, `limit`, `search`, `status`
+
+**Movimentações:** `page`, `limit`, `search`, `movementType`, `productId`
+
+Os services normalizam respostas da API (formatos alternativos de payload, nomes de campos, etc.).
+
+### Cache (React Query)
+
+- Query keys hierárquicas por feature (ex.: `['products', filtros]`)
+- Mutations invalidam o cache do domínio afetado
+- Movimentações de estoque também invalidam `products` para refletir quantidade atualizada
+- Listagens usam `keepPreviousData` para transição suave na paginação
+
+---
+
+## Como rodar
+
+### Pré-requisitos
+
+- Node.js 20+
+- npm
+- API StockFlow em execução (variável `NEXT_PUBLIC_API_URL`)
+
+### Instalação
+
+```bash
+npm install
+```
+
+### Desenvolvimento
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [http://localhost:3000](http://localhost:3000).
 
-You can start editing pages under `src/app/`. This project uses **only** `src/app/` as the App Router directory — do not create a root `app/` folder, or routes will return 404.
+Se houver erro de cache ou rotas quebradas após mudanças estruturais:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run dev:clean
+```
 
-## Learn More
+> **Importante:** use **apenas** `src/app/` como App Router. Não crie `app/` na raiz do projeto — o Next.js prioriza essa pasta e ignora `src/app/`, causando 404/500. O script `ensure-app-router.mjs` bloqueia esse conflito no `npm run dev`.
 
-To learn more about Next.js, take a look at the following resources:
+### Build e produção
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+npm run build
+npm run start
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Qualidade de código
 
-## Deploy on Vercel
+```bash
+npm run lint          # ESLint
+npm run lint:fix      # ESLint com correção automática
+npm run typecheck     # TypeScript (tsc --noEmit)
+npm run format        # Prettier
+npm run format:check  # Verificar formatação
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Conceitos aplicados
+
+- **Feature-Based Architecture** — domínios isolados e escaláveis
+- **Server State** — TanStack React Query para cache, mutations e invalidação
+- **Form Validation** — React Hook Form + Zod
+- **URL State** — filtros e paginação sincronizados com query params
+- **Debounce** — busca com atraso de 300ms
+- **CRUD Pattern** — dialogs de criação, edição e exclusão
+- **Domain Driven Frontend** — formulários condicionais por regra de negócio (movimentação de estoque)
+- **Separation of Concerns** — rotas finas, lógica nas features, UI no Design System
+
+---
+
+## Relacionamento entre entidades
+
+```
+Categorias ──< Produtos ──< Movimentações de estoque
+                  │
+                  └── quantity (atualizada via API ao registrar movimentação)
+```
+
+- Produtos referenciam categorias via `categoryId`
+- Movimentações referenciam produtos via `productId`
+- O formulário de produtos consome categorias ativas da API de categorias
+- O formulário de movimentação consome produtos ativos da API de produtos
+
+---
+
+## Documentação adicional
+
+- [`src/README.md`](src/README.md) — visão da arquitetura frontend
+- [`src/app/README.md`](src/app/README.md) — convenções do App Router
+- [`src/features/*/README.md`](src/features/) — detalhes por módulo
+- [`prompt/`](prompt/) — especificações e prompts de implementação do projeto
+
+---
+
+## Autora
+
+**Viviane Aguiar** — [LinkedIn](https://www.linkedin.com/in/vivianeaguiarc/)
+
+---
+
+## Licença
+
+Projeto privado (`private: true` no `package.json`).
