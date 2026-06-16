@@ -1,0 +1,102 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useForm } from "react-hook-form";
+
+import { Alert, Button, Input, Label } from "@/components/ui";
+import { useLogin } from "@/features/auth/hooks/use-login";
+import { type LoginFormValues, loginSchema } from "@/features/auth/schemas/login-schema";
+import { getLoginErrorMessage } from "@/features/auth/utils/login-error";
+
+function resolveRedirectPath(redirect: string | null): string {
+  if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) {
+    return "/dashboard";
+  }
+
+  return redirect;
+}
+
+export function LoginForm() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { mutate, isPending, error, reset: resetMutation } = useLogin();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginFormValues>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: "",
+      password: "",
+    },
+  });
+
+  const onSubmit = (values: LoginFormValues) => {
+    resetMutation();
+
+    mutate(values, {
+      onSuccess: () => {
+        router.replace(resolveRedirectPath(searchParams.get("redirect")));
+      },
+    });
+  };
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-5" noValidate>
+      {error ? (
+        <Alert variant="error" title="Não foi possível entrar">
+          {getLoginErrorMessage(error)}
+        </Alert>
+      ) : null}
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="email" required>
+          E-mail
+        </Label>
+        <Input
+          id="email"
+          type="email"
+          autoComplete="email"
+          placeholder="voce@empresa.com"
+          hasError={Boolean(errors.email)}
+          disabled={isPending}
+          aria-describedby={errors.email ? "email-error" : undefined}
+          {...register("email")}
+        />
+        {errors.email ? (
+          <p id="email-error" className="text-sm text-destructive" role="alert">
+            {errors.email.message}
+          </p>
+        ) : null}
+      </div>
+
+      <div className="flex flex-col gap-2">
+        <Label htmlFor="password" required>
+          Senha
+        </Label>
+        <Input
+          id="password"
+          type="password"
+          autoComplete="current-password"
+          placeholder="••••••••"
+          hasError={Boolean(errors.password)}
+          disabled={isPending}
+          aria-describedby={errors.password ? "password-error" : undefined}
+          {...register("password")}
+        />
+        {errors.password ? (
+          <p id="password-error" className="text-sm text-destructive" role="alert">
+            {errors.password.message}
+          </p>
+        ) : null}
+      </div>
+
+      <Button type="submit" fullWidth isLoading={isPending} disabled={isPending}>
+        Entrar
+      </Button>
+    </form>
+  );
+}

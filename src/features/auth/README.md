@@ -17,6 +17,15 @@ Módulo de autenticação e proteção de rotas.
 | `AuthGuard`  | Protege rotas privadas — redireciona para `/login` sem sessão       |
 | `GuestGuard` | Protege rotas públicas — redireciona autenticados para `/dashboard` |
 
+## Login
+
+| Arquivo                       | Responsabilidade               |
+| ----------------------------- | ------------------------------ |
+| `schemas/login-schema.ts`     | Validação Zod do formulário    |
+| `components/LoginForm.tsx`    | Formulário com React Hook Form |
+| `utils/login-error.ts`        | Mensagens de erro amigáveis    |
+| `app/(public)/login/page.tsx` | Página de login                |
+
 ## Uso nos layouts
 
 - `src/app/(private)/layout.tsx` → `AuthGuard`
