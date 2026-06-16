@@ -9,6 +9,10 @@ vi.mock("next/navigation", async () => {
   return mocks.createNextNavigationMocks();
 });
 
+vi.mock("@/providers/env-config-provider", () => ({
+  useIsDemoAuthEnabled: () => false,
+}));
+
 vi.mock("@/constants/env", () => ({
   env: {
     isDemoAuthEnabled: false,

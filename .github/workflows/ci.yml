@@ -17,7 +17,8 @@ jobs:
 
     env:
       NEXT_PUBLIC_API_URL: https://stockflow-api-l4x4.onrender.com/api
-      NEXT_PUBLIC_ENABLE_DEMO_AUTH: "false"
+      NEXT_PUBLIC_ENABLE_DEMO_AUTH: "true"
+      ENABLE_DEMO_AUTH: "true"
 
     steps:
       - name: Checkout

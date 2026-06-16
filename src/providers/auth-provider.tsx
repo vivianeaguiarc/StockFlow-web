@@ -4,9 +4,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { env } from "@/constants/env";
 import { DEMO_TOKENS, DEMO_USER } from "@/features/auth/constants/demo-auth";
 import { authService } from "@/features/auth/services/auth-service";
+import { useEnvConfig } from "@/providers/env-config-provider";
 import {
   activateDemoSession,
   clearDemoSession,
@@ -36,8 +36,8 @@ function getStoredTokens(): AuthTokens | null {
   return { accessToken, refreshToken };
 }
 
-function restoreDemoSession(): { user: AuthUser; tokens: AuthTokens } {
-  activateDemoSession();
+function restoreDemoSession(isDemoAuthEnabled: boolean): { user: AuthUser; tokens: AuthTokens } {
+  activateDemoSession(isDemoAuthEnabled);
   setTokens(DEMO_TOKENS);
 
   return { user: DEMO_USER, tokens: DEMO_TOKENS };
@@ -49,6 +49,7 @@ function isDemoTokenPair(tokens: AuthTokens): boolean {
 
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
+  const { isDemoAuthEnabled } = useEnvConfig();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [tokens, setStoredTokens] = useState<AuthTokens | null>(null);
   const [isDemoMode, setIsDemoMode] = useState(false);
@@ -66,8 +67,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
     let cancelled = false;
 
     async function initSession() {
-      if (env.isDemoAuthEnabled && isDemoSessionActive()) {
-        const demo = restoreDemoSession();
+      if (isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled)) {
+        const demo = restoreDemoSession(isDemoAuthEnabled);
 
         if (!cancelled) {
           setUser(demo.user);
@@ -92,7 +93,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       }
 
       if (isDemoTokenPair(stored)) {
-        if (env.isDemoAuthEnabled && isDemoSessionActive()) {
+        if (isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled)) {
           if (!cancelled) {
             setUser(DEMO_USER);
             setStoredTokens(stored);
@@ -134,7 +135,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => {
       cancelled = true;
     };
-  }, [resetLocalSession]);
+  }, [isDemoAuthEnabled, resetLocalSession]);
 
   const login = useCallback(
     async (request: LoginRequest): Promise<LoginResponse> => {
@@ -159,19 +160,19 @@ export function AuthProvider({ children }: PropsWithChildren) {
   );
 
   const enterDemoMode = useCallback(() => {
-    if (!env.isDemoAuthEnabled) return;
+    if (!isDemoAuthEnabled) return;
 
     setIsInitializing(true);
 
     try {
-      const demo = restoreDemoSession();
+      const demo = restoreDemoSession(isDemoAuthEnabled);
       setStoredTokens(demo.tokens);
       setUser(demo.user);
       setIsDemoMode(true);
     } finally {
       setIsInitializing(false);
     }
-  }, []);
+  }, [isDemoAuthEnabled]);
 
   const logout = useCallback(async (): Promise<void> => {
     setIsInitializing(true);

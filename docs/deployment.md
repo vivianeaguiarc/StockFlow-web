@@ -51,9 +51,11 @@ npm run lint && npm run typecheck && npm run test && npm run build
    | ------------------------------ | --------------------------------------------- | ------- | ----------- |
    | `NEXT_PUBLIC_API_URL`          | `https://stockflow-api-l4x4.onrender.com/api` | igual   | igual       |
    | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | `true` ou `false`                             | `true`  | `true`      |
+   | `ENABLE_DEMO_AUTH`             | `true` (runtime — recomendado)                | `true`  | `true`      |
 
-   > **Recrutadores:** use `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` para garantir demo mesmo com cold start da API Render.  
-   > **Produção estrita:** use `false` e credenciais reais via login JWT.
+   > **Modo demo na Vercel:** defina `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` **e/ou** `ENABLE_DEMO_AUTH=true` em **Production** e **Preview**.  
+   > O layout lê as variáveis em **runtime** (`force-dynamic`) — alterações em `ENABLE_DEMO_AUTH` refletem após redeploy (sem depender só do cache de build).  
+   > **Recrutadores:** mantenha demo `true`. **Produção estrita:** use `false` em ambas.
 
 4. **Deploy**
    - Clique em **Deploy**
@@ -99,10 +101,11 @@ O backend é um repositório separado (NestJS + Prisma). Já publicado em:
 
 ### Frontend
 
-| Variável                       | Obrigatória | Descrição                                  |
-| ------------------------------ | ----------- | ------------------------------------------ |
-| `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final        |
-| `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` habilita modo demo na tela de login |
+| Variável                       | Obrigatória | Descrição                                            |
+| ------------------------------ | ----------- | ---------------------------------------------------- |
+| `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final                  |
+| `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` ou `1` — embutida no build + lida no servidor |
+| `ENABLE_DEMO_AUTH`             | Não         | `true` ou `1` — **runtime** no servidor (Vercel)     |
 
 Arquivo de referência: [`.env.example`](../.env.example)
 
@@ -113,9 +116,10 @@ cp .env.example .env.local
 # Preencha os valores e reinicie: npm run dev
 ```
 
-**Vercel:** Settings → Environment Variables → aplicar em Production, Preview e Development.
+**Vercel:** Settings → Environment Variables → marque **Production**, **Preview** e **Development**.
 
-> Variáveis `NEXT_PUBLIC_*` são embutidas no bundle no **momento do build**. Após alterá-las na Vercel, faça **redeploy**.
+> O layout raiz usa `force-dynamic` e `EnvConfigProvider` para ler demo auth em **runtime** via `ENABLE_DEMO_AUTH` e `NEXT_PUBLIC_ENABLE_DEMO_AUTH`.  
+> Após alterar variáveis, faça **Redeploy** (desmarque "Use existing Build Cache" se o botão não aparecer).
 
 ### Backend (referência)
 
@@ -213,8 +217,14 @@ Execute após o primeiro deploy na Vercel:
 
 ### Modo demo não aparece
 
-- `NEXT_PUBLIC_ENABLE_DEMO_AUTH` deve ser exatamente `true`
-- Redeploy após alterar variável (rebuild necessário)
+1. Confirme na Vercel (**Production** + **Preview**):
+   - `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` (sem aspas extras, sem espaços)
+   - **ou** `ENABLE_DEMO_AUTH=true`
+2. Faça **Redeploy** após salvar variáveis
+3. Em `next dev` local, veja o indicador `Demo Auth: enabled/disabled` abaixo do botão Entrar
+4. Nomes **incorretos** que não funcionam: `NEXT_PUBLIC_DEMO_AUTH`, `ENABLE_DEMO_MODE`, `NEXT_PUBLIC_ENABLE_DEMO_MODE`
+5. Valores aceitos: `true` ou `1` (case-insensitive)
+6. Se ainda falhar: Deployments → ⋮ → Redeploy → desmarque **Use existing Build Cache**
 
 ### Dados não carregam após login
 

@@ -1,6 +1,6 @@
-import { env } from "@/constants/env";
 import { DEMO_USER } from "@/features/auth/constants/demo-auth";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import { isDemoSessionActive } from "@/services/auth/demo-session";
 import { getAccessToken, getRefreshToken } from "@/services/auth/token-storage";
 
@@ -10,9 +10,10 @@ function hasStoredSession(): boolean {
 
 export function useSession() {
   const { user, isInitializing, isDemoMode, logout, tokens } = useAuth();
+  const isDemoAuthEnabled = useIsDemoAuthEnabled();
 
   const hasAccessToken = Boolean(getAccessToken() ?? tokens?.accessToken);
-  const demoActive = env.isDemoAuthEnabled && isDemoSessionActive();
+  const demoActive = isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled);
 
   // Sessão demo persiste em localStorage — reconhecer antes do React re-renderizar o contexto.
   const isAuthenticated = demoActive ? hasAccessToken : Boolean(user) && hasAccessToken;

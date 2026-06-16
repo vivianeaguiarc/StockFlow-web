@@ -4,7 +4,9 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
+import { resolveDemoAuthEnabled } from "@/constants/env.server";
 import { AuthProvider } from "@/providers/auth-provider";
+import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
 import { ThemeProvider, ThemeScript } from "@/providers/theme-provider";
 import { ToastProvider } from "@/providers/toast-provider";
@@ -19,16 +21,20 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "StockFlow",
   description: "Gestão de estoque e produtos",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isDemoAuthEnabled = resolveDemoAuthEnabled();
+
   return (
     <html
       lang="pt-BR"
@@ -39,15 +45,17 @@ export default function RootLayout({
         <ThemeScript />
       </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        <ThemeProvider>
-          <ReactQueryProvider>
-            <AuthProvider>
-              {children}
-              <CookieConsentBanner />
-              <ToastProvider />
-            </AuthProvider>
-          </ReactQueryProvider>
-        </ThemeProvider>
+        <EnvConfigProvider isDemoAuthEnabled={isDemoAuthEnabled}>
+          <ThemeProvider>
+            <ReactQueryProvider>
+              <AuthProvider>
+                {children}
+                <CookieConsentBanner />
+                <ToastProvider />
+              </AuthProvider>
+            </ReactQueryProvider>
+          </ThemeProvider>
+        </EnvConfigProvider>
       </body>
     </html>
   );

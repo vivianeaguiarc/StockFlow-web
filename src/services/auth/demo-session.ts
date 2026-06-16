@@ -1,4 +1,3 @@
-import { env } from "@/constants/env";
 import { DEMO_SESSION_STORAGE_KEY } from "@/features/auth/constants/demo-auth";
 
 function getStorage(): Storage | null {
@@ -8,17 +7,22 @@ function getStorage(): Storage | null {
 
 /**
  * Persistência da sessão demo — separada do fluxo JWT real.
- * Usada somente quando `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`.
+ * `isDemoAuthEnabled` deve vir de `useEnvConfig()` (runtime) ou prop equivalente.
  */
-export function isDemoSessionActive(): boolean {
-  if (!env.isDemoAuthEnabled) return false;
+export function isDemoSessionActive(isDemoAuthEnabled: boolean): boolean {
+  if (!isDemoAuthEnabled) return false;
 
+  return hasDemoSessionMarker();
+}
+
+/** Verifica apenas o marcador em localStorage (útil fora de React, ex.: interceptor 401). */
+export function hasDemoSessionMarker(): boolean {
   const storage = getStorage();
   return storage?.getItem(DEMO_SESSION_STORAGE_KEY) === "true";
 }
 
-export function activateDemoSession(): void {
-  if (!env.isDemoAuthEnabled) return;
+export function activateDemoSession(isDemoAuthEnabled: boolean): void {
+  if (!isDemoAuthEnabled) return;
 
   const storage = getStorage();
   storage?.setItem(DEMO_SESSION_STORAGE_KEY, "true");
