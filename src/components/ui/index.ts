@@ -27,3 +27,4 @@ export {
 } from "./modal";
 export { Skeleton, type SkeletonProps, type SkeletonVariant } from "./skeleton";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./spinner";
+export { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./table";

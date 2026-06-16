@@ -1,0 +1,186 @@
+import {
+  Alert,
+  Badge,
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+  EmptyState,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui";
+import type { Product, ProductStatus } from "@/features/products/types/product";
+import type { NormalizedApiError } from "@/services/api";
+import { cn } from "@/utils/cn";
+
+export type ProductTableProps = {
+  products?: Product[];
+  isLoading?: boolean;
+  isError?: boolean;
+  error?: NormalizedApiError | null;
+  onRetry?: () => void;
+  className?: string;
+};
+
+const statusConfig: Record<
+  ProductStatus,
+  { label: string; variant: "success" | "secondary" | "warning" | "danger" }
+> = {
+  active: { label: "Ativo", variant: "success" },
+  inactive: { label: "Inativo", variant: "secondary" },
+  low_stock: { label: "Estoque baixo", variant: "warning" },
+  out_of_stock: { label: "Sem estoque", variant: "danger" },
+};
+
+const TABLE_COLUMNS = 5;
+const SKELETON_ROWS = 6;
+
+function ProductTableSkeleton() {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead>Nome</TableHead>
+          <TableHead>SKU</TableHead>
+          <TableHead>Categoria</TableHead>
+          <TableHead>Quantidade</TableHead>
+          <TableHead>Status</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {Array.from({ length: SKELETON_ROWS }).map((_, index) => (
+          <TableRow key={index}>
+            {Array.from({ length: TABLE_COLUMNS }).map((__, cellIndex) => (
+              <TableCell key={cellIndex}>
+                <Skeleton variant="text" />
+              </TableCell>
+            ))}
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
+  );
+}
+
+export function ProductTable({
+  products = [],
+  isLoading = false,
+  isError = false,
+  error,
+  className,
+}: ProductTableProps) {
+  if (isLoading) {
+    return (
+      <div className={cn("flex flex-col gap-4", className)} aria-busy="true" aria-live="polite">
+        <ProductTableSkeleton />
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className={cn("flex flex-col gap-4", className)}>
+        <Alert variant="error" title="Erro ao carregar produtos">
+          {error?.message ?? "Não foi possível carregar a listagem de produtos."}
+        </Alert>
+      </div>
+    );
+  }
+
+  if (products.length === 0) {
+    return (
+      <EmptyState
+        className={cn("py-12", className)}
+        title="Nenhum produto cadastrado"
+        description="Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem."
+      />
+    );
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-4", className)}>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Nome</TableHead>
+            <TableHead>SKU</TableHead>
+            <TableHead>Categoria</TableHead>
+            <TableHead>Quantidade</TableHead>
+            <TableHead>Status</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {products.map((product) => {
+            const status = statusConfig[product.status];
+
+            return (
+              <TableRow key={product.id}>
+                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell className="font-mono text-sm text-muted-foreground">
+                  {product.sku}
+                </TableCell>
+                <TableCell>{product.category}</TableCell>
+                <TableCell>{product.quantity.toLocaleString("pt-BR")}</TableCell>
+                <TableCell>
+                  <Badge variant={status.variant}>{status.label}</Badge>
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+export function ProductTableCard({
+  products,
+  isLoading,
+  isError,
+  error,
+  onRetry,
+  total,
+}: ProductTableProps & { total?: number }) {
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+        <div className="flex flex-col gap-1.5">
+          <CardTitle>Listagem de produtos</CardTitle>
+          <CardDescription>
+            {isLoading
+              ? "Carregando produtos..."
+              : isError
+                ? "Não foi possível obter os dados."
+                : `${total ?? products?.length ?? 0} produto(s) encontrado(s)`}
+          </CardDescription>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <ProductTable
+          products={products}
+          isLoading={isLoading}
+          isError={isError}
+          error={error}
+          onRetry={onRetry}
+        />
+        {isError && onRetry ? (
+          <div className="mt-4 flex justify-end">
+            <button
+              type="button"
+              onClick={onRetry}
+              className="text-sm font-medium text-primary hover:underline"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        ) : null}
+      </CardContent>
+    </Card>
+  );
+}

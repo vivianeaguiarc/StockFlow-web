@@ -14,7 +14,7 @@ export type NavigationItem = {
 
 export const mainNavigation: NavigationItem[] = [
   { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-  { label: "Produtos", href: "/produtos", icon: "products" },
+  { label: "Produtos", href: "/products", icon: "products" },
   { label: "Categorias", href: "/categorias", icon: "categories" },
   { label: "Estoque", href: "/estoque", icon: "inventory" },
   { label: "Relatórios", href: "/relatorios", icon: "reports" },
