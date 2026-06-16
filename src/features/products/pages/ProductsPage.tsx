@@ -1,8 +1,14 @@
 "use client";
 
+import { useState } from "react";
+
 import { Button, Input } from "@/components/ui";
+import { CreateProductDialog } from "@/features/products/components/CreateProductDialog";
+import { DeleteProductDialog } from "@/features/products/components/DeleteProductDialog";
+import { EditProductDialog } from "@/features/products/components/EditProductDialog";
 import { ProductTableCard } from "@/features/products/components/ProductTable";
 import { useProducts } from "@/features/products/hooks/use-products";
+import type { Product } from "@/features/products/types/product";
 
 function SearchIcon() {
   return (
@@ -19,6 +25,9 @@ function SearchIcon() {
 
 export function ProductsPage() {
   const { data, isLoading, isError, error, refetch } = useProducts();
+  const [isCreateOpen, setIsCreateOpen] = useState(false);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
+  const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
 
   return (
     <div className="flex flex-col gap-6">
@@ -29,13 +38,12 @@ export function ProductsPage() {
             Produtos
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Consulte, filtre e acompanhe o status do catálogo de produtos cadastrados no StockFlow.
+            Consulte, cadastre e gerencie o catálogo de produtos do StockFlow.
           </p>
         </header>
 
         <Button
-          disabled
-          title="Funcionalidade disponível em breve"
+          onClick={() => setIsCreateOpen(true)}
           leftIcon={
             <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -70,6 +78,26 @@ export function ProductsPage() {
         isError={isError}
         error={error}
         onRetry={() => void refetch()}
+        onEdit={setEditingProduct}
+        onDelete={setDeletingProduct}
+      />
+
+      <CreateProductDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />
+
+      <EditProductDialog
+        product={editingProduct}
+        open={Boolean(editingProduct)}
+        onOpenChange={(open) => {
+          if (!open) setEditingProduct(null);
+        }}
+      />
+
+      <DeleteProductDialog
+        product={deletingProduct}
+        open={Boolean(deletingProduct)}
+        onOpenChange={(open) => {
+          if (!open) setDeletingProduct(null);
+        }}
       />
     </div>
   );

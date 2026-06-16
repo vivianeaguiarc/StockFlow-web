@@ -26,6 +26,8 @@ export type ProductTableProps = {
   isError?: boolean;
   error?: NormalizedApiError | null;
   onRetry?: () => void;
+  onEdit?: (product: Product) => void;
+  onDelete?: (product: Product) => void;
   className?: string;
 };
 
@@ -39,7 +41,7 @@ const statusConfig: Record<
   out_of_stock: { label: "Sem estoque", variant: "danger" },
 };
 
-const TABLE_COLUMNS = 5;
+const TABLE_COLUMNS = 6;
 const SKELETON_ROWS = 6;
 
 function ProductEmptyIcon() {
@@ -65,6 +67,7 @@ function ProductTableSkeleton() {
           <TableHead>Categoria</TableHead>
           <TableHead className="text-right">Quantidade</TableHead>
           <TableHead>Status</TableHead>
+          <TableHead className="text-right">Ações</TableHead>
         </TableRow>
       </TableHeader>
       <TableBody>
@@ -88,6 +91,8 @@ export function ProductTable({
   isError = false,
   error,
   onRetry,
+  onEdit,
+  onDelete,
   className,
 }: ProductTableProps) {
   if (isLoading) {
@@ -136,6 +141,7 @@ export function ProductTable({
             <TableHead>Categoria</TableHead>
             <TableHead className="text-right">Quantidade</TableHead>
             <TableHead>Status</TableHead>
+            <TableHead className="text-right">Ações</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -163,6 +169,33 @@ export function ProductTable({
                     {status.label}
                   </Badge>
                 </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-1">
+                    {onEdit ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => onEdit(product)}
+                        aria-label={`Editar ${product.name}`}
+                      >
+                        Editar
+                      </Button>
+                    ) : null}
+                    {onDelete ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                        onClick={() => onDelete(product)}
+                        aria-label={`Excluir ${product.name}`}
+                      >
+                        Excluir
+                      </Button>
+                    ) : null}
+                  </div>
+                </TableCell>
               </TableRow>
             );
           })}
@@ -178,6 +211,8 @@ export function ProductTableCard({
   isError,
   error,
   onRetry,
+  onEdit,
+  onDelete,
   total,
 }: ProductTableProps & { total?: number }) {
   return (
@@ -206,6 +241,8 @@ export function ProductTableCard({
           isError={isError}
           error={error}
           onRetry={onRetry}
+          onEdit={onEdit}
+          onDelete={onDelete}
         />
       </CardContent>
     </Card>

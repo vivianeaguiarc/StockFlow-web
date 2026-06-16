@@ -4,8 +4,11 @@ export type Product = {
   id: string;
   name: string;
   sku: string;
+  description?: string;
   category: string;
   quantity: number;
+  minQuantity?: number;
+  price?: number;
   status: ProductStatus;
   categoryId?: string;
   createdAt?: string;
@@ -15,8 +18,11 @@ export type Product = {
 export type CreateProductDTO = {
   name: string;
   sku: string;
+  description?: string;
   categoryId: string;
   quantity: number;
+  minQuantity: number;
+  price: number;
   status?: ProductStatus;
 };
 

@@ -54,10 +54,10 @@ function getCategoryName(raw: Record<string, unknown>): string {
   return "—";
 }
 
-function getQuantity(raw: Record<string, unknown>): number {
-  const candidates = [raw.quantity, raw.stock, raw.stockQuantity, raw.amount];
+function getNumericField(raw: Record<string, unknown>, keys: string[]): number {
+  for (const key of keys) {
+    const value = raw[key];
 
-  for (const value of candidates) {
     if (typeof value === "number" && Number.isFinite(value)) return value;
     if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) {
       return Number(value);
@@ -65,6 +65,10 @@ function getQuantity(raw: Record<string, unknown>): number {
   }
 
   return 0;
+}
+
+function getQuantity(raw: Record<string, unknown>): number {
+  return getNumericField(raw, ["quantity", "stock", "stockQuantity", "amount"]);
 }
 
 function normalizeProduct(data: unknown): Product {
@@ -97,12 +101,23 @@ function normalizeProduct(data: unknown): Product {
         ? ((raw.category as { id?: unknown }).id as string | undefined)
         : undefined;
 
+  const description =
+    typeof raw.description === "string" && raw.description.trim()
+      ? raw.description.trim()
+      : undefined;
+
+  const minQuantity = getNumericField(raw, ["minQuantity", "min_quantity", "minimumQuantity"]);
+  const price = getNumericField(raw, ["price", "unitPrice", "salePrice"]);
+
   return {
     id: String(id),
     name: name.trim(),
     sku: sku.trim(),
+    description,
     category: getCategoryName(raw),
     quantity: getQuantity(raw),
+    minQuantity,
+    price,
     status: normalizeStatus(raw.status),
     categoryId,
     createdAt: typeof raw.createdAt === "string" ? raw.createdAt : undefined,
