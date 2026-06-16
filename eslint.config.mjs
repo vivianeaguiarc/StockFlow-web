@@ -21,6 +21,13 @@ const eslintConfig = defineConfig([
     // Prettier remains the single source of truth.
     rules: eslintConfigPrettier?.rules ?? {},
   },
+  {
+    files: ["e2e/**/*.ts"],
+    rules: {
+      // Playwright fixtures usam o parâmetro `use` — não é React Hook.
+      "react-hooks/rules-of-hooks": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

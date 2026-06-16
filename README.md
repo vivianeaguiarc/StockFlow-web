@@ -500,6 +500,47 @@ npm run test:coverage  # Relatório de cobertura
 
 ---
 
+## E2E Testing
+
+O projeto utiliza **Playwright** para testar fluxos críticos de ponta a ponta no navegador.
+
+### Fluxos cobertos
+
+- Login demo
+- Navegação interna
+- Produtos
+- Categorias
+- Estoque
+- Acessibilidade básica
+
+### Executar localmente
+
+Com o app em `http://localhost:3000` (o Playwright pode iniciar o dev server automaticamente):
+
+```bash
+npm run test:e2e           # headless (padrão)
+npm run test:e2e:headed    # navegador visível
+npm run test:e2e:ui        # modo interativo (UI do Playwright)
+```
+
+Variável `PLAYWRIGHT_BASE_URL` (padrão: `http://localhost:3000`).
+
+### Testar a versão publicada (Vercel)
+
+```bash
+# PowerShell
+$env:PLAYWRIGHT_BASE_URL="https://stock-flow-web-six.vercel.app"; npm run test:e2e
+
+# Bash
+PLAYWRIGHT_BASE_URL=https://stock-flow-web-six.vercel.app npm run test:e2e
+```
+
+> Requer `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para os testes de login demo.
+
+**Estrutura:** [`e2e/`](e2e/) · configuração em [`playwright.config.ts`](playwright.config.ts)
+
+---
+
 ## Storybook
 
 Catálogo visual do Design System, componentes de feedback e layout.
