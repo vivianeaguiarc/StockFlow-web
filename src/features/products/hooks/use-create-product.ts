@@ -13,7 +13,7 @@ export function useCreateProduct() {
   return useMutation<ProductResponse, NormalizedApiError, CreateProductDTO>({
     mutationFn: (payload) => productService.create(payload),
     onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: productKeys.all });
     },
     retry: false,
   });

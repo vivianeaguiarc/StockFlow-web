@@ -12,7 +12,7 @@ export function useDeleteProduct() {
   return useMutation<void, NormalizedApiError, string>({
     mutationFn: (id) => productService.delete(id),
     onSuccess: (_, id) => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: productKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
     },
     retry: false,

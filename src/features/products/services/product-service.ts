@@ -6,6 +6,7 @@ import type {
   ProductStatus,
   UpdateProductDTO,
 } from "@/features/products/types/product";
+import type { ProductFilters } from "@/features/products/types/product-filters";
 import { apiClient } from "@/services/api";
 
 const PRODUCTS_BASE_PATH = "/products";
@@ -125,11 +126,13 @@ function normalizeProduct(data: unknown): Product {
   };
 }
 
-function normalizeProductList(data: unknown): ProductListResponse {
+function normalizeProductList(data: unknown, filters?: ProductFilters): ProductListResponse {
   if (Array.isArray(data)) {
     return {
       data: data.map(normalizeProduct),
       total: data.length,
+      page: filters?.page ?? 1,
+      limit: filters?.limit,
     };
   }
 
@@ -144,6 +147,12 @@ function normalizeProductList(data: unknown): ProductListResponse {
     products?: unknown;
     total?: unknown;
     totalElements?: unknown;
+    page?: unknown;
+    currentPage?: unknown;
+    limit?: unknown;
+    pageSize?: unknown;
+    size?: unknown;
+    totalPages?: unknown;
   };
 
   const list = payload.data ?? payload.items ?? payload.content ?? payload.products;
@@ -159,9 +168,35 @@ function normalizeProductList(data: unknown): ProductListResponse {
         ? payload.totalElements
         : list.length;
 
+  const page =
+    typeof payload.page === "number"
+      ? payload.page
+      : typeof payload.currentPage === "number"
+        ? payload.currentPage
+        : filters?.page;
+
+  const limit =
+    typeof payload.limit === "number"
+      ? payload.limit
+      : typeof payload.pageSize === "number"
+        ? payload.pageSize
+        : typeof payload.size === "number"
+          ? payload.size
+          : filters?.limit;
+
+  const totalPages =
+    typeof payload.totalPages === "number"
+      ? payload.totalPages
+      : limit && limit > 0
+        ? Math.max(1, Math.ceil(total / limit))
+        : undefined;
+
   return {
     data: list.map(normalizeProduct),
     total,
+    page,
+    limit,
+    totalPages,
   };
 }
 
@@ -176,10 +211,29 @@ function normalizeProductResponse(data: unknown): ProductResponse {
   return normalizeProduct(product);
 }
 
+function buildProductQueryParams(filters?: ProductFilters): Record<string, string | number> {
+  if (!filters) return {};
+
+  const params: Record<string, string | number> = {
+    page: filters.page,
+    limit: filters.limit,
+  };
+
+  if (filters.search?.trim()) params.search = filters.search.trim();
+  if (filters.status) params.status = filters.status;
+  if (filters.categoryId?.trim()) params.categoryId = filters.categoryId.trim();
+  if (filters.minStock !== undefined) params.minStock = filters.minStock;
+  if (filters.maxStock !== undefined) params.maxStock = filters.maxStock;
+
+  return params;
+}
+
 export const productService = {
-  async findAll(): Promise<ProductListResponse> {
-    const { data } = await apiClient.get(PRODUCTS_BASE_PATH);
-    return normalizeProductList(data);
+  async findAll(filters?: ProductFilters): Promise<ProductListResponse> {
+    const { data } = await apiClient.get(PRODUCTS_BASE_PATH, {
+      params: buildProductQueryParams(filters),
+    });
+    return normalizeProductList(data, filters);
   },
 
   async findById(id: string): Promise<ProductResponse> {

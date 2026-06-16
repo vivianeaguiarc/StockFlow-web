@@ -1,33 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { Button, Input } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { CreateProductDialog } from "@/features/products/components/CreateProductDialog";
 import { DeleteProductDialog } from "@/features/products/components/DeleteProductDialog";
 import { EditProductDialog } from "@/features/products/components/EditProductDialog";
+import { ProductFilters } from "@/features/products/components/ProductFilters";
+import { ProductPagination } from "@/features/products/components/ProductPagination";
 import { ProductTableCard } from "@/features/products/components/ProductTable";
+import { useProductFilters } from "@/features/products/hooks/use-product-filters";
 import { useProducts } from "@/features/products/hooks/use-products";
 import type { Product } from "@/features/products/types/product";
-
-function SearchIcon() {
-  return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM16.5 16.5L21 21"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
+import { getCategoryFilterOptions, getTotalPages } from "@/features/products/utils/product-list";
 
 export function ProductsPage() {
-  const { data, isLoading, isError, error, refetch } = useProducts();
+  const {
+    filters,
+    searchInput,
+    setSearchInput,
+    setPage,
+    setLimit,
+    setStatus,
+    setCategoryId,
+    setMinStock,
+    setMaxStock,
+    resetFilters,
+    hasActiveFilters,
+  } = useProductFilters();
+
+  const { data, isLoading, isFetching, isError, error, refetch } = useProducts(filters);
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
+
+  const products = data?.data ?? [];
+  const total = data?.total ?? 0;
+  const page = data?.page ?? filters.page;
+  const limit = data?.limit ?? filters.limit;
+  const totalPages = getTotalPages(total, limit, data?.totalPages);
+
+  const categoryOptions = useMemo(() => getCategoryFilterOptions(products), [products]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +51,7 @@ export function ProductsPage() {
             Produtos
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Consulte, cadastre e gerencie o catálogo de produtos do StockFlow.
+            Consulte, filtre e gerencie o catálogo de produtos do StockFlow.
           </p>
         </header>
 
@@ -59,27 +72,46 @@ export function ProductsPage() {
         </Button>
       </div>
 
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="w-full sm:max-w-md">
-          <Input
-            disabled
-            placeholder="Buscar por nome ou SKU..."
-            aria-label="Buscar produtos"
-            leftIcon={<SearchIcon />}
-          />
-          <p className="mt-2 text-xs text-muted-foreground">Busca disponível em breve.</p>
-        </div>
-      </div>
+      <ProductFilters
+        search={searchInput}
+        status={filters.status}
+        categoryId={filters.categoryId}
+        minStock={filters.minStock}
+        maxStock={filters.maxStock}
+        categories={categoryOptions}
+        hasActiveFilters={hasActiveFilters}
+        isFetching={isFetching}
+        onSearchChange={setSearchInput}
+        onStatusChange={setStatus}
+        onCategoryChange={setCategoryId}
+        onMinStockChange={setMinStock}
+        onMaxStockChange={setMaxStock}
+        onReset={resetFilters}
+      />
 
       <ProductTableCard
-        products={data?.data}
-        total={data?.total}
+        products={products}
+        total={total}
         isLoading={isLoading}
+        isFetching={isFetching}
         isError={isError}
         error={error}
+        hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
+        onResetFilters={resetFilters}
         onEdit={setEditingProduct}
         onDelete={setDeletingProduct}
+        footer={
+          <ProductPagination
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            isFetching={isFetching}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+          />
+        }
       />
 
       <CreateProductDialog open={isCreateOpen} onOpenChange={setIsCreateOpen} />

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   Alert,
   Badge,
@@ -9,6 +11,7 @@ import {
   CardTitle,
   EmptyState,
   Skeleton,
+  Spinner,
   Table,
   TableBody,
   TableCell,
@@ -23,9 +26,12 @@ import { cn } from "@/utils/cn";
 export type ProductTableProps = {
   products?: Product[];
   isLoading?: boolean;
+  isFetching?: boolean;
   isError?: boolean;
   error?: NormalizedApiError | null;
+  hasActiveFilters?: boolean;
   onRetry?: () => void;
+  onResetFilters?: () => void;
   onEdit?: (product: Product) => void;
   onDelete?: (product: Product) => void;
   className?: string;
@@ -88,14 +94,19 @@ function ProductTableSkeleton() {
 export function ProductTable({
   products = [],
   isLoading = false,
+  isFetching = false,
   isError = false,
   error,
+  hasActiveFilters = false,
   onRetry,
+  onResetFilters,
   onEdit,
   onDelete,
   className,
 }: ProductTableProps) {
-  if (isLoading) {
+  const showInitialLoading = isLoading && products.length === 0;
+
+  if (showInitialLoading) {
     return (
       <div className={cn("flex flex-col gap-4", className)} aria-busy="true" aria-live="polite">
         <ProductTableSkeleton />
@@ -103,11 +114,11 @@ export function ProductTable({
     );
   }
 
-  if (isError) {
+  if (isError && products.length === 0) {
     return (
       <div className={cn("flex flex-col gap-4", className)}>
         <Alert variant="error" title="Erro ao carregar produtos">
-          {error?.message ?? "Não foi possível carregar a listagem de produtos."}
+          {error?.message ?? "Não foi possível carregar a listagem de produtos. Tente novamente."}
         </Alert>
         {onRetry ? (
           <div className="flex justify-end">
@@ -125,14 +136,33 @@ export function ProductTable({
       <EmptyState
         className={cn("py-14", className)}
         icon={<ProductEmptyIcon />}
-        title="Nenhum produto cadastrado"
-        description="Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem com status e quantidade em estoque."
+        title={hasActiveFilters ? "Nenhum produto encontrado" : "Nenhum produto cadastrado"}
+        description={
+          hasActiveFilters
+            ? "Nenhum resultado corresponde aos filtros aplicados. Ajuste a busca ou limpe os filtros."
+            : "Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem com status e quantidade em estoque."
+        }
+        action={
+          hasActiveFilters && onResetFilters ? (
+            <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
+              Limpar filtros
+            </Button>
+          ) : undefined
+        }
       />
     );
   }
 
   return (
-    <div className={cn("flex flex-col gap-4", className)}>
+    <div
+      className={cn("relative flex flex-col gap-4", className)}
+      aria-busy={isFetching || undefined}
+    >
+      {isFetching ? (
+        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/60 backdrop-blur-[1px]">
+          <Spinner size="md" label="Atualizando listagem" />
+        </div>
+      ) : null}
       <Table>
         <TableHeader>
           <TableRow>
@@ -208,42 +238,54 @@ export function ProductTable({
 export function ProductTableCard({
   products,
   isLoading,
+  isFetching,
   isError,
   error,
+  hasActiveFilters,
   onRetry,
+  onResetFilters,
   onEdit,
   onDelete,
   total,
-}: ProductTableProps & { total?: number }) {
+  footer,
+}: ProductTableProps & { total?: number; footer?: ReactNode }) {
+  const resolvedTotal = total ?? products?.length ?? 0;
+
   return (
     <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
           <CardTitle>Listagem de produtos</CardTitle>
           <CardDescription>
-            {isLoading
+            {isLoading && !products?.length
               ? "Carregando produtos..."
-              : isError
+              : isError && !products?.length
                 ? "Não foi possível obter os dados."
-                : `${total ?? products?.length ?? 0} produto(s) encontrado(s)`}
+                : isFetching
+                  ? "Atualizando resultados..."
+                  : `${resolvedTotal} produto(s) encontrado(s)`}
           </CardDescription>
         </div>
         {!isLoading && !isError ? (
           <Badge variant="outline" size="md">
-            {total ?? products?.length ?? 0} itens
+            {resolvedTotal} itens
           </Badge>
         ) : null}
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex flex-col gap-4">
         <ProductTable
           products={products}
           isLoading={isLoading}
+          isFetching={isFetching}
           isError={isError}
           error={error}
+          hasActiveFilters={hasActiveFilters}
           onRetry={onRetry}
+          onResetFilters={onResetFilters}
           onEdit={onEdit}
           onDelete={onDelete}
         />
+        {footer}
       </CardContent>
     </Card>
   );

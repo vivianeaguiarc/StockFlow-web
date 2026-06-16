@@ -33,4 +33,7 @@ export type ProductResponse = Product;
 export type ProductListResponse = {
   data: Product[];
   total?: number;
+  page?: number;
+  limit?: number;
+  totalPages?: number;
 };

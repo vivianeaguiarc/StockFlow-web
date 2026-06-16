@@ -18,7 +18,7 @@ export function useUpdateProduct() {
   return useMutation<ProductResponse, NormalizedApiError, UpdateProductVariables>({
     mutationFn: ({ id, payload }) => productService.update(id, payload),
     onSuccess: (_, { id }) => {
-      void queryClient.invalidateQueries({ queryKey: productKeys.lists() });
+      void queryClient.invalidateQueries({ queryKey: productKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
     },
     retry: false,
