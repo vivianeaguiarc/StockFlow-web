@@ -19,10 +19,20 @@ src/app/
 
 Pastas entre parênteses — `(public)` e `(private)` — **não afetam a URL**. Servem para organizar layouts distintos sem prefixar rotas.
 
-Exemplos futuros:
+Exemplos:
 
 - `(public)/login/page.tsx` → `/login`
 - `(private)/dashboard/page.tsx` → `/dashboard`
+- `(private)/products/page.tsx` → `/products`
+
+## Importante
+
+O App Router do Next.js usa **apenas um** diretório de rotas:
+
+- `src/app/` (este projeto), **ou**
+- `app/` na raiz do repositório
+
+Se existir `app/` na raiz (mesmo só com `favicon.ico`), o Next.js **ignora** `src/app/` e as rotas retornam 404. Mantenha todas as rotas em `src/app/`.
 
 ## Convenções
 
