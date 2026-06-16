@@ -1,11 +1,23 @@
 # `src/features/auth/`
 
-Módulo de autenticação.
+Módulo de autenticação e proteção de rotas.
 
-Responsabilidade futura (a ser implementada depois):
+## Hooks
 
-- fluxos de login/logout;
-- gerenciamento de sessão e tokens;
-- rotas/guards e experiência do usuário.
+| Hook         | Responsabilidade                                                   |
+| ------------ | ------------------------------------------------------------------ |
+| `useAuth`    | Acesso ao contexto completo (`AuthProvider`)                       |
+| `useSession` | API simplificada: `user`, `isAuthenticated`, `isLoading`, `logout` |
+| `useLogin`   | Mutation de login com React Query                                  |
 
-Por enquanto, apenas a estrutura para manter o crescimento organizado.
+## Guards
+
+| Componente   | Responsabilidade                                                    |
+| ------------ | ------------------------------------------------------------------- |
+| `AuthGuard`  | Protege rotas privadas — redireciona para `/login` sem sessão       |
+| `GuestGuard` | Protege rotas públicas — redireciona autenticados para `/dashboard` |
+
+## Uso nos layouts
+
+- `src/app/(private)/layout.tsx` → `AuthGuard`
+- `src/app/(public)/layout.tsx` → `GuestGuard`
