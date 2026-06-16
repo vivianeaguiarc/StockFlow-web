@@ -19,4 +19,7 @@ export const API_PATHS = {
     lowStockProducts: "/v1/dashboard/low-stock-products",
     recentMovements: "/v1/dashboard/recent-movements",
   },
+  audit: {
+    logs: "/v1/audit-logs",
+  },
 } as const;

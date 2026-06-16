@@ -75,6 +75,13 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 - Páginas placeholder (`/relatorios`, `/configuracoes`) — em desenvolvimento
 
+### Auditoria (`/audit`)
+
+- Listagem paginada de logs de auditoria com filtros (ação, entidade, usuário, período)
+- Tabela com ação, entidade, usuário, data e botão de detalhes
+- Modal com metadados formatados, IP, user agent e entidade afetada
+- Sincronização de filtros com URL e preparação para RBAC visual (ADMIN)
+
 ---
 
 ## Rotas
@@ -87,6 +94,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 | `/products`       | Privado | Catálogo de produtos           |
 | `/categories`     | Privado | Categorias                     |
 | `/inventory`      | Privado | Movimentação de estoque        |
+| `/audit`          | Privado | Logs de auditoria              |
 | `/privacy-policy` | Público | Política de Privacidade (LGPD) |
 | `/terms-of-use`   | Público | Termos de Uso                  |
 
@@ -160,6 +168,36 @@ Erros exibidos via toast passam por `sanitize-api-error` (direta ou indiretament
 
 ---
 
+## Audit Trail
+
+O projeto possui interface para visualização de logs de auditoria.
+
+### Recursos
+
+- Listagem de operações
+- Filtros por ação, entidade e período
+- Visualização de metadados
+- Preparação para RBAC visual
+
+### Conceitos aplicados
+
+- Audit Trail
+- Compliance UX
+- Observability Frontend
+- Security Transparency
+
+### Implementação
+
+| Arquivo                                                | Responsabilidade                            |
+| ------------------------------------------------------ | ------------------------------------------- |
+| `src/features/audit/services/audit-service.ts`         | `GET /v1/audit-logs` com normalização       |
+| `src/features/audit/hooks/use-audit-logs.ts`           | React Query para listagem                   |
+| `src/features/audit/components/AuditTable.tsx`         | Tabela, loading, empty e `SafeErrorMessage` |
+| `src/features/audit/components/AuditDetailsDialog.tsx` | Metadados, IP, user agent                   |
+| `src/app/(private)/audit/page.tsx`                     | Rota privada `/audit`                       |
+
+---
+
 ## Arquitetura
 
 O projeto segue **Feature-Based Architecture**: cada domínio de negócio vive em `src/features/<domínio>/` com responsabilidades separadas.
@@ -177,7 +215,8 @@ src/
 │   ├── dashboard/
 │   ├── products/
 │   ├── categories/
-│   └── inventory/
+│   ├── inventory/
+│   └── audit/
 ├── hooks/                  # Hooks compartilhados (ex.: useDebounce, useTheme)
 ├── providers/              # React Query, Auth, Theme, Toast
 ├── services/
@@ -232,6 +271,7 @@ NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 | Categories     | `GET\|POST /v1/categories`, `PATCH\|DELETE /v1/categories/:id` |
 | Inventory      | `GET\|POST /v1/inventory/movements`                            |
 | Dashboard      | `GET /v1/dashboard/summary` (+ agregação frontend)             |
+| Audit          | `GET /v1/audit-logs`                                           |
 
 - **JWT Bearer** — interceptor Axios em `api-client.ts`
 - **React Query** — queries, mutations e invalidação entre módulos
@@ -457,9 +497,9 @@ O projeto utiliza **TanStack Table** para criação de tabelas reutilizáveis, p
 ### Future Improvements
 
 - Move tokens to HttpOnly cookies
-- Add audit log visualization
 - Add role-based access control in UI
 - Add security headers review
+- Exportação de logs de auditoria (CSV/PDF)
 
 ---
 
