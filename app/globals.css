@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --sf-background: #ffffff;
+  --sf-foreground: #0f172a;
+  --sf-muted: #f1f5f9;
+  --sf-muted-foreground: #64748b;
+  --sf-border: #e2e8f0;
+  --sf-ring: #3b82f6;
+  --sf-primary: #2563eb;
+  --sf-primary-foreground: #ffffff;
+  --sf-secondary: #f1f5f9;
+  --sf-secondary-foreground: #0f172a;
+  --sf-destructive: #dc2626;
+  --sf-destructive-foreground: #ffffff;
+  --sf-success: #16a34a;
+  --sf-success-foreground: #ffffff;
+  --sf-warning: #d97706;
+  --sf-warning-foreground: #ffffff;
+  --sf-info: #0891b2;
+  --sf-info-foreground: #ffffff;
+  --sf-radius-sm: 0.25rem;
+  --sf-radius-md: 0.375rem;
+  --sf-radius-lg: 0.5rem;
+  --sf-radius-xl: 0.75rem;
+  --sf-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --sf-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --sf-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --sf-background: #020617;
+    --sf-foreground: #f8fafc;
+    --sf-muted: #0f172a;
+    --sf-muted-foreground: #94a3b8;
+    --sf-border: #1e293b;
+    --sf-ring: #60a5fa;
+    --sf-primary: #3b82f6;
+    --sf-primary-foreground: #ffffff;
+    --sf-secondary: #1e293b;
+    --sf-secondary-foreground: #f8fafc;
+    --sf-destructive: #ef4444;
+    --sf-destructive-foreground: #ffffff;
+    --sf-success: #22c55e;
+    --sf-success-foreground: #ffffff;
+    --sf-warning: #f59e0b;
+    --sf-warning-foreground: #020617;
+    --sf-info: #06b6d4;
+    --sf-info-foreground: #ffffff;
   }
 }
 
+@theme inline {
+  --color-background: var(--sf-background);
+  --color-foreground: var(--sf-foreground);
+  --color-muted: var(--sf-muted);
+  --color-muted-foreground: var(--sf-muted-foreground);
+  --color-border: var(--sf-border);
+  --color-ring: var(--sf-ring);
+  --color-primary: var(--sf-primary);
+  --color-primary-foreground: var(--sf-primary-foreground);
+  --color-secondary: var(--sf-secondary);
+  --color-secondary-foreground: var(--sf-secondary-foreground);
+  --color-destructive: var(--sf-destructive);
+  --color-destructive-foreground: var(--sf-destructive-foreground);
+  --color-success: var(--sf-success);
+  --color-success-foreground: var(--sf-success-foreground);
+  --color-warning: var(--sf-warning);
+  --color-warning-foreground: var(--sf-warning-foreground);
+  --color-info: var(--sf-info);
+  --color-info-foreground: var(--sf-info-foreground);
+  --radius-sm: var(--sf-radius-sm);
+  --radius-md: var(--sf-radius-md);
+  --radius-lg: var(--sf-radius-lg);
+  --radius-xl: var(--sf-radius-xl);
+  --shadow-sm: var(--sf-shadow-sm);
+  --shadow-md: var(--sf-shadow-md);
+  --shadow-lg: var(--sf-shadow-lg);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--sf-background);
+  color: var(--sf-foreground);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 }
