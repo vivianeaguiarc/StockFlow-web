@@ -28,16 +28,16 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 ---
 
-## Demo
+## Live Demo
 
-| Ambiente         | Link                                                                                                 | Status        |
+| Ambiente         | URL                                                                                                  | Status        |
 | ---------------- | ---------------------------------------------------------------------------------------------------- | ------------- |
-| 🌐 Frontend      | _[Adicionar URL de deploy — ex.: Vercel]_                                                            | 🔜 Em breve   |
-| ⚙️ Backend (API) | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           | ✅ Publicado  |
-| 📖 Swagger       | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
-| 🎨 Storybook     | _[Adicionar URL — ex.: Chromatic ou GitHub Pages]_                                                   | 🔜 Em breve   |
+| 🌐 **Frontend**  | _[URL_VERCEL — preencher após deploy na Vercel]_                                                     | 🔜 Pendente   |
+| ⚙️ **Backend**   | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           | ✅ Publicado  |
+| 📖 **Swagger**   | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
+| 🎨 **Storybook** | _[URL_STORYBOOK — Chromatic, GitHub Pages ou Vercel]_                                                | 🔜 Pendente   |
 
-> **Modo demo:** com `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`, é possível explorar a interface localmente sem depender da API — ideal para apresentações e desenvolvimento.
+> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: [`docs/deployment.md`](docs/deployment.md)
 
 ---
 
@@ -301,8 +301,11 @@ Este repositório contém o **frontend** (`stockflow-web`). Estrutura simplifica
 
 ```
 stockflow-web/
+├── .github/workflows/          # CI — lint, typecheck, test, build
 ├── .storybook/                 # Configuração Storybook
 ├── docs/                       # Documentação técnica e visual
+│   ├── deployment.md           # Deploy Vercel + Render
+│   ├── release-checklist.md    # Checklist de release
 │   ├── screenshots/            # Capturas estáticas (README, LinkedIn)
 │   ├── gifs/                   # Demonstrações animadas
 │   ├── assets/                 # Logos e material auxiliar
@@ -404,19 +407,25 @@ API local padrão: `http://localhost:8080/api` · Swagger: `http://localhost:808
 
 ### Frontend (`.env.local`)
 
+Template: [`.env.example`](.env.example)
+
 | Variável                       | Obrigatória | Descrição                                     |
 | ------------------------------ | ----------- | --------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final           |
 | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` habilita o botão "Entrar em modo demo" |
 
+```bash
+cp .env.example .env.local
+# Preencha NEXT_PUBLIC_API_URL e NEXT_PUBLIC_ENABLE_DEMO_AUTH
+```
+
 ```env
-# Produção (API Render)
+# Exemplo — produção (API Render)
 NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
 NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
-
-# Local (backend na máquina)
-# NEXT_PUBLIC_API_URL=http://localhost:8080/api
 ```
+
+> **Vercel:** configure as mesmas variáveis em Settings → Environment Variables. Alterações exigem **redeploy**. Ver [`docs/deployment.md`](docs/deployment.md).
 
 ### Backend (`.env` — repositório da API)
 
@@ -430,6 +439,33 @@ NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 | `NODE_ENV`       | `development` · `production`       |
 
 > Consulte o `.env.example` do repositório backend para a lista completa.
+
+---
+
+## Deployment
+
+| Camada       | Plataforma                   | Descrição                                                                |
+| ------------ | ---------------------------- | ------------------------------------------------------------------------ |
+| **Frontend** | [Vercel](https://vercel.com) | Next.js 16 — deploy automático via GitHub                                |
+| **Backend**  | [Render](https://render.com) | API NestJS — [Swagger](https://stockflow-api-l4x4.onrender.com/api/docs) |
+| **Database** | PostgreSQL                   | Persistência via Prisma ORM                                              |
+| **Cache**    | Redis                        | Cache e sessões no backend                                               |
+
+### Deploy rápido (Vercel)
+
+1. Importe o repositório em [vercel.com/new](https://vercel.com/new)
+2. Framework: **Next.js** · Node.js **20.x**
+3. Configure variáveis: `NEXT_PUBLIC_API_URL` e `NEXT_PUBLIC_ENABLE_DEMO_AUTH`
+4. Deploy → atualize a URL na seção **Live Demo**
+
+```bash
+# Validar localmente antes do deploy
+npm run lint && npm run typecheck && npm run test && npm run build
+```
+
+**Documentação completa:** [`docs/deployment.md`](docs/deployment.md) · **Checklist de release:** [`docs/release-checklist.md`](docs/release-checklist.md)
+
+**CI/CD:** GitHub Actions (lint, typecheck, test, build) em [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
 
 ---
 
@@ -495,13 +531,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 #### Added
 
-- Estrutura visual em `docs/screenshots/`, `docs/gifs/` e `docs/assets/`
-- Guias de captura, roteiro de demo e checklist para recrutadores
-- Seções Visual Tour e Demonstrações no README
+- Pipeline CI GitHub Actions (lint, typecheck, test, build)
+- Guia de deploy Vercel ([`docs/deployment.md`](docs/deployment.md))
+- Checklist de release ([`docs/release-checklist.md`](docs/release-checklist.md))
+- `.env.example` padronizado para Vercel e desenvolvimento local
+- Seções **Live Demo** e **Deployment** no README
 
 #### Changed
 
-- README reestruturado para portfólio profissional
+- `.gitignore` permite commit de `.env.example` (credenciais locais continuam ignoradas)
 
 ---
 
@@ -521,14 +559,16 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 ## Documentação adicional
 
-| Recurso                                                                        | Descrição                                  |
-| ------------------------------------------------------------------------------ | ------------------------------------------ |
-| [`docs/screenshots-guide.md`](docs/screenshots-guide.md)                       | Guia de capturas de tela                   |
-| [`docs/demo-script.md`](docs/demo-script.md)                                   | Roteiro de demonstração ao vivo            |
-| [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md)                   | Checklist antes de publicar no GitHub      |
-| [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md) | Endpoints, JWT, payloads e troubleshooting |
-| [`src/README.md`](src/README.md)                                               | Visão da arquitetura frontend              |
-| [`src/features/*/README.md`](src/features/)                                    | Detalhes por módulo de negócio             |
+| Recurso                                                                        | Descrição                                         |
+| ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| [`docs/deployment.md`](docs/deployment.md)                                     | Deploy Vercel + Render, env vars, troubleshooting |
+| [`docs/release-checklist.md`](docs/release-checklist.md)                       | Checklist antes de cada release                   |
+| [`docs/screenshots-guide.md`](docs/screenshots-guide.md)                       | Guia de capturas de tela                          |
+| [`docs/demo-script.md`](docs/demo-script.md)                                   | Roteiro de demonstração ao vivo                   |
+| [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md)                   | Checklist antes de publicar no GitHub             |
+| [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md) | Endpoints, JWT, payloads e troubleshooting        |
+| [`src/README.md`](src/README.md)                                               | Visão da arquitetura frontend                     |
+| [`src/features/*/README.md`](src/features/)                                    | Detalhes por módulo de negócio                    |
 
 ---
 

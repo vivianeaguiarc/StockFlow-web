@@ -2,7 +2,6 @@
 
 import { useRouter } from "next/navigation";
 
-import { Button } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { cn } from "@/utils/cn";
@@ -44,27 +43,31 @@ export function UserMenu({ className }: UserMenuProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-2 rounded-xl border border-border/70 bg-surface px-2 py-1.5 shadow-sm sm:gap-3 sm:px-3",
+        "flex max-w-[11.5rem] items-start gap-2 rounded-lg border border-border/70 bg-surface px-2 py-1.5 shadow-sm sm:max-w-[12.5rem]",
         className,
       )}
     >
-      <div className="hidden text-right sm:block">
-        <p className="text-sm font-medium leading-none text-foreground">{displayName}</p>
-        {user?.email ? (
-          <p className="mt-1 max-w-[12rem] truncate text-xs text-muted-foreground">{user.email}</p>
-        ) : null}
-      </div>
-
       <div
-        className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-sm font-semibold text-primary ring-2 ring-primary/15"
+        className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary"
         aria-hidden="true"
       >
         {initials}
       </div>
 
-      <Button variant="ghost" size="sm" onClick={handleLogout} disabled={isLoggingOut}>
-        {isLoggingOut ? "Saindo..." : "Sair"}
-      </Button>
+      <div className="min-w-0 flex-1 leading-none">
+        <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
+        {user?.email ? (
+          <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{user.email}</p>
+        ) : null}
+        <button
+          type="button"
+          className="mt-1 text-[11px] font-medium text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50"
+          onClick={handleLogout}
+          disabled={isLoggingOut}
+        >
+          {isLoggingOut ? "Saindo..." : "Sair"}
+        </button>
+      </div>
     </div>
   );
 }

@@ -36,7 +36,8 @@ Use esta lista antes de compartilhar o repositório, enviar o portfólio ou publ
 
 ## Deploy e acesso
 
-- [ ] **Deploy funcionando** — frontend acessível via URL pública
+- [ ] **Deploy funcionando** — frontend acessível via URL pública (Vercel)
+- [ ] **Release checklist** — [`release-checklist.md`](./release-checklist.md) concluído
 - [ ] **API respondendo** — [Swagger](https://stockflow-api-l4x4.onrender.com/api/docs) disponível
 - [ ] **Modo demo testado** — botão "Entrar em modo demo" funcional (se usado na apresentação)
 - [ ] **Variáveis de ambiente** documentadas — `.env.example` alinhado ao README
