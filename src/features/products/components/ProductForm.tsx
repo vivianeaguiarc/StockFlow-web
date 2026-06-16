@@ -122,6 +122,7 @@ export function ProductForm({
           </Label>
           <Input
             id={`${formId}-name`}
+            autoComplete="off"
             placeholder="Ex.: Notebook Pro 15"
             hasError={Boolean(errors.name)}
             disabled={isSubmitting}
@@ -137,6 +138,8 @@ export function ProductForm({
           </Label>
           <Input
             id={`${formId}-sku`}
+            autoComplete="off"
+            spellCheck={false}
             placeholder="Ex.: NB-PRO-15"
             hasError={Boolean(errors.sku)}
             disabled={isSubmitting}

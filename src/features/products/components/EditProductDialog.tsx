@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -76,11 +76,12 @@ export function EditProductDialog({ product, open, onOpenChange }: EditProductDi
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível salvar o produto" className="mb-4">
-            {getProductErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível salvar o produto"
+          className="mb-4"
+          resolveMessage={getProductErrorMessage}
+        />
 
         {product ? (
           <ProductForm

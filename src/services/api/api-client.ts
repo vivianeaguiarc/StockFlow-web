@@ -1,6 +1,7 @@
-import axios, { AxiosHeaders, type AxiosInstance } from "axios";
+import axios, { type AxiosError, AxiosHeaders, type AxiosInstance } from "axios";
 
 import { env } from "@/constants/env";
+import { handleUnauthorizedSession } from "@/services/auth/session-cleanup";
 import { getAccessToken } from "@/services/auth/token-storage";
 
 import { normalizeApiError } from "./api-error";
@@ -11,7 +12,7 @@ const DEFAULT_TIMEOUT_MS = 15_000;
  * Instância centralizada de HTTP para toda a camada de API.
  * - BaseURL vem de `NEXT_PUBLIC_API_URL`
  * - Timeout e headers padrão definidos aqui
- * - Estrutura pronta para interceptors (ex.: JWT, logging, etc.)
+ * - Interceptors para JWT, sanitização de erros e encerramento de sessão (401)
  */
 export const apiClient: AxiosInstance = axios.create({
   baseURL: env.apiUrl,
@@ -22,7 +23,6 @@ export const apiClient: AxiosInstance = axios.create({
   },
 });
 
-// Interceptors “prontos para evolução”.
 apiClient.interceptors.request.use((config) => {
   const accessToken = getAccessToken();
 
@@ -37,5 +37,11 @@ apiClient.interceptors.request.use((config) => {
 
 apiClient.interceptors.response.use(
   (response) => response,
-  (error) => Promise.reject(normalizeApiError(error)),
+  (error: AxiosError) => {
+    if (error.response?.status === 401) {
+      handleUnauthorizedSession(error.config?.url);
+    }
+
+    return Promise.reject(normalizeApiError(error));
+  },
 );

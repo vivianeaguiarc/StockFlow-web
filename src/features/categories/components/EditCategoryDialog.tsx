@@ -2,8 +2,8 @@
 
 import { useMemo } from "react";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -76,11 +76,12 @@ export function EditCategoryDialog({ category, open, onOpenChange }: EditCategor
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível salvar a categoria" className="mb-4">
-            {getCategoryErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível salvar a categoria"
+          className="mb-4"
+          resolveMessage={getCategoryErrorMessage}
+        />
 
         {category ? (
           <CategoryForm

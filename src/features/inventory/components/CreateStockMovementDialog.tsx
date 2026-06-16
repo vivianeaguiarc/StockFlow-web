@@ -1,7 +1,7 @@
 "use client";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -56,11 +56,12 @@ export function CreateStockMovementDialog({ open, onOpenChange }: CreateStockMov
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível registrar a movimentação" className="mb-4">
-            {getStockMovementErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível registrar a movimentação"
+          className="mb-4"
+          resolveMessage={getStockMovementErrorMessage}
+        />
 
         <StockMovementForm formId={FORM_ID} isSubmitting={isPending} onSubmit={handleSubmit} />
 

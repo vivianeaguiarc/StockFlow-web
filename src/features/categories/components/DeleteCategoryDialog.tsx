@@ -1,7 +1,7 @@
 "use client";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -55,11 +55,11 @@ export function DeleteCategoryDialog({ category, open, onOpenChange }: DeleteCat
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível excluir a categoria">
-            {getCategoryErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível excluir a categoria"
+          resolveMessage={getCategoryErrorMessage}
+        />
 
         <ModalFooter>
           <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>

@@ -1,7 +1,7 @@
 "use client";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -55,11 +55,11 @@ export function DeleteProductDialog({ product, open, onOpenChange }: DeleteProdu
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível excluir o produto">
-            {getProductErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível excluir o produto"
+          resolveMessage={getProductErrorMessage}
+        />
 
         <ModalFooter>
           <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>

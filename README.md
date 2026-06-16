@@ -26,6 +26,8 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 - Login com e-mail e senha (`/login`)
 - Proteção de rotas privadas (`AuthGuard`) e redirecionamento de visitantes autenticados (`GuestGuard`)
 - Sessão via JWT (`accessToken`) com interceptor no cliente HTTP
+- Limpeza de sessão no logout e em respostas 401 (exceto tentativa de login)
+- Mensagens de erro sanitizadas antes de exibir na UI
 - Redirecionamento de `/` para `/login` ou `/dashboard`
 
 ### Dashboard
@@ -63,6 +65,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 - Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
 - Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
+- Banner de consentimento de cookies e páginas legais (`/privacy-policy`, `/terms-of-use`)
 
 ### Pendente (itens no menu, sem rota ainda)
 
@@ -73,14 +76,16 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 ## Rotas
 
-| Rota          | Acesso  | Descrição                   |
-| ------------- | ------- | --------------------------- |
-| `/`           | Público | Redireciona conforme sessão |
-| `/login`      | Público | Tela de login               |
-| `/dashboard`  | Privado | Painel inicial              |
-| `/products`   | Privado | Catálogo de produtos        |
-| `/categories` | Privado | Categorias                  |
-| `/inventory`  | Privado | Movimentação de estoque     |
+| Rota              | Acesso  | Descrição                      |
+| ----------------- | ------- | ------------------------------ |
+| `/`               | Público | Redireciona conforme sessão    |
+| `/login`          | Público | Tela de login                  |
+| `/dashboard`      | Privado | Painel inicial                 |
+| `/products`       | Privado | Catálogo de produtos           |
+| `/categories`     | Privado | Categorias                     |
+| `/inventory`      | Privado | Movimentação de estoque        |
+| `/privacy-policy` | Público | Política de Privacidade (LGPD) |
+| `/terms-of-use`   | Público | Termos de Uso                  |
 
 Route groups `(public)` e `(private)` organizam layouts; **não entram na URL**.
 
@@ -192,11 +197,19 @@ npm run dev
 
 Abra [http://localhost:3000](http://localhost:3000).
 
-Se houver erro de cache ou rotas quebradas após mudanças estruturais:
+Se houver erro de cache, **Internal Server Error (500)** ou mensagens do Turbopack como `Unable to open static sorted file` / `Compaction failed`:
 
 ```bash
 npm run dev:clean
 ```
+
+O script encerra processos Node órfãos nas portas 3000–3005, remove `.next` e reinicia o servidor. Para apenas limpar o cache sem subir o dev:
+
+```bash
+npm run clean:cache
+```
+
+> **Importante:** não rode mais de um `npm run dev` no mesmo projeto ao mesmo tempo — isso corrompe o cache do Turbopack no Windows.
 
 > **Importante:** use **apenas** `src/app/` como App Router. Não crie `app/` na raiz do projeto — o Next.js prioriza essa pasta e ignora `src/app/`, causando 404/500. O script `ensure-app-router.mjs` bloqueia esse conflito no `npm run dev`.
 
@@ -293,6 +306,34 @@ O projeto utiliza **TanStack Table** para criação de tabelas reutilizáveis, p
 - Produtos
 - Categorias
 - Movimentações de estoque
+
+---
+
+## Security & Privacy
+
+### Security Practices
+
+- JWT Authentication
+- Protected Routes
+- Session cleanup on logout
+- 401 handling
+- Sanitized API errors
+- Safe UI error messages
+
+### LGPD Practices
+
+- Privacy Policy page
+- Terms of Use page
+- Cookie consent banner
+- Data minimization
+- Privacy notice components
+
+### Future Improvements
+
+- Move tokens to HttpOnly cookies
+- Add audit log visualization
+- Add role-based access control in UI
+- Add security headers review
 
 ---
 

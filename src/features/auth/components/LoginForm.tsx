@@ -4,7 +4,9 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 
-import { Alert, Button, Input, Label } from "@/components/ui";
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
+import { DataPrivacyNotice } from "@/components/privacy/DataPrivacyNotice";
+import { Button, Input, Label } from "@/components/ui";
 import { useLogin } from "@/features/auth/hooks/use-login";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas/login-schema";
 import { getLoginErrorMessage } from "@/features/auth/utils/login-error";
@@ -46,11 +48,11 @@ export function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
-      {error ? (
-        <Alert variant="error" title="Não foi possível entrar">
-          {getLoginErrorMessage(error)}
-        </Alert>
-      ) : null}
+      <SafeErrorMessage
+        error={error}
+        title="Não foi possível entrar"
+        resolveMessage={getLoginErrorMessage}
+      />
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
@@ -101,6 +103,8 @@ export function LoginForm() {
       <Button type="submit" size="lg" fullWidth isLoading={isPending} disabled={isPending}>
         {isPending ? "Entrando..." : "Entrar"}
       </Button>
+
+      <DataPrivacyNotice compact />
     </form>
   );
 }

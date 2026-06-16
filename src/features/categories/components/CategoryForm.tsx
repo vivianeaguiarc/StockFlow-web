@@ -80,6 +80,7 @@ export function CategoryForm({
         </Label>
         <Input
           id={`${formId}-name`}
+          autoComplete="off"
           placeholder="Ex.: Eletrônicos"
           hasError={Boolean(errors.name)}
           disabled={isSubmitting}

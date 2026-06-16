@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, Button, EmptyState } from "@/components/ui";
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
+import { Button, EmptyState } from "@/components/ui";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
 import { MetricCardGrid } from "@/features/dashboard/components/MetricCard";
 import { RecentActivityCard } from "@/features/dashboard/components/RecentActivityCard";
@@ -22,19 +23,18 @@ export function DashboardSummary() {
       <DashboardHeader />
 
       {isError ? (
-        <Alert variant="error" title="Dashboard indisponível">
-          <div className="flex flex-col gap-3">
-            <p>
-              {error?.message ??
-                "Não foi possível carregar os dados do dashboard. Verifique sua conexão e tente novamente."}
-            </p>
-            <div>
-              <Button variant="outline" size="sm" onClick={() => void refetch()}>
-                Tentar novamente
-              </Button>
-            </div>
+        <div className="flex flex-col gap-3">
+          <SafeErrorMessage
+            error={error}
+            title="Dashboard indisponível"
+            fallbackMessage="Não foi possível carregar os dados do dashboard. Verifique sua conexão e tente novamente."
+          />
+          <div>
+            <Button variant="outline" size="sm" onClick={() => void refetch()}>
+              Tentar novamente
+            </Button>
           </div>
-        </Alert>
+        </div>
       ) : isEmpty && !isLoading ? (
         <EmptyState
           title="Nenhum dado no dashboard ainda"

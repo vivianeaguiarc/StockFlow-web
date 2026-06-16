@@ -1,15 +1,12 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { authService } from "@/features/auth/services/auth-service";
-import {
-  clearTokens,
-  getAccessToken,
-  getRefreshToken,
-  setTokens,
-} from "@/services/auth/token-storage";
+import { clearSession } from "@/services/auth/session-cleanup";
+import { getAccessToken, getRefreshToken, setTokens } from "@/services/auth/token-storage";
 import type { AuthTokens, AuthUser, LoginRequest, LoginResponse } from "@/types";
 
 export type AuthContextValue = {
@@ -31,72 +28,87 @@ function getStoredTokens(): AuthTokens | null {
 }
 
 export function AuthProvider({ children }: PropsWithChildren) {
+  const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [tokens, setStoredTokens] = useState<AuthTokens | null>(null);
   const [isInitializing, setIsInitializing] = useState(true);
+
+  const resetLocalSession = useCallback(() => {
+    clearSession();
+    setStoredTokens(null);
+    setUser(null);
+    queryClient.clear();
+  }, [queryClient]);
 
   useEffect(() => {
     let cancelled = false;
 
     async function initSession() {
-      try {
-        const stored = getStoredTokens();
-        setStoredTokens(stored);
+      const stored = getStoredTokens();
 
-        if (!stored?.accessToken) {
+      if (!stored?.accessToken) {
+        if (!cancelled) {
+          setStoredTokens(null);
           setUser(null);
-          return;
+          setIsInitializing(false);
+        }
+        return;
+      }
+
+      try {
+        if (!cancelled) {
+          setStoredTokens(stored);
         }
 
         const me = await authService.getMe();
         if (cancelled) return;
         setUser(me);
       } catch {
-        clearTokens();
-        if (cancelled) return;
-        setStoredTokens(null);
-        setUser(null);
+        if (!cancelled) {
+          resetLocalSession();
+        }
       } finally {
-        if (cancelled) return;
-        setIsInitializing(false);
+        if (!cancelled) {
+          setIsInitializing(false);
+        }
       }
     }
 
-    initSession();
+    void initSession();
+
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [resetLocalSession]);
 
-  const login = async (request: LoginRequest): Promise<LoginResponse> => {
-    setIsInitializing(true);
-    try {
-      const res = await authService.login(request);
-      setTokens(res.tokens);
-      setStoredTokens(res.tokens);
-      setUser(res.user);
-      return res;
-    } catch (e) {
-      clearTokens();
-      setStoredTokens(null);
-      setUser(null);
-      throw e;
-    } finally {
-      setIsInitializing(false);
-    }
-  };
+  const login = useCallback(
+    async (request: LoginRequest): Promise<LoginResponse> => {
+      setIsInitializing(true);
+      try {
+        const res = await authService.login(request);
+        setTokens(res.tokens);
+        setStoredTokens(res.tokens);
+        setUser(res.user);
+        return res;
+      } catch (e) {
+        resetLocalSession();
+        throw e;
+      } finally {
+        setIsInitializing(false);
+      }
+    },
+    [resetLocalSession],
+  );
 
-  const logout = async (): Promise<void> => {
+  const logout = useCallback(async (): Promise<void> => {
     setIsInitializing(true);
     try {
       await authService.logout();
     } finally {
-      clearTokens();
-      setStoredTokens(null);
-      setUser(null);
+      resetLocalSession();
       setIsInitializing(false);
     }
-  };
+  }, [resetLocalSession]);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, isInitializing, login, logout, tokens }),

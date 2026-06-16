@@ -1,7 +1,7 @@
 "use client";
 
+import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
-  Alert,
   Button,
   Modal,
   ModalContent,
@@ -56,11 +56,12 @@ export function CreateProductDialog({ open, onOpenChange }: CreateProductDialogP
           </ModalDescription>
         </ModalHeader>
 
-        {error ? (
-          <Alert variant="error" title="Não foi possível criar o produto" className="mb-4">
-            {getProductErrorMessage(error)}
-          </Alert>
-        ) : null}
+        <SafeErrorMessage
+          error={error}
+          title="Não foi possível criar o produto"
+          className="mb-4"
+          resolveMessage={getProductErrorMessage}
+        />
 
         <ProductForm formId={FORM_ID} isSubmitting={isPending} onSubmit={handleSubmit} />
 

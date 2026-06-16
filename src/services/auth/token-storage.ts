@@ -5,6 +5,23 @@ const STORAGE_KEYS = {
   refreshToken: "stockflow_refreshToken",
 } as const;
 
+/**
+ * Persistência de tokens JWT em `localStorage`.
+ *
+ * Riscos de segurança (OWASP):
+ * - Qualquer script na mesma origem (ex.: XSS) pode ler `localStorage`.
+ * - Tokens permanecem após fechar a aba até logout ou expiração.
+ * - Não há proteção HttpOnly como em cookies seguros.
+ *
+ * Evolução recomendada:
+ * - Migrar para cookies `HttpOnly`, `Secure` e `SameSite=Strict/Lax`.
+ * - Manter access token apenas em memória quando possível.
+ * - Implementar refresh token rotation no backend.
+ *
+ * Regras deste módulo:
+ * - Nunca registrar tokens em `console.log` ou ferramentas de analytics.
+ * - Sempre chamar `clearTokens()` no logout e em sessão inválida (401).
+ */
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
   return window.localStorage;
