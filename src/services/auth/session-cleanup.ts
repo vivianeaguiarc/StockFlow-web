@@ -1,3 +1,4 @@
+import { clearDemoSession, isDemoSessionActive } from "@/services/auth/demo-session";
 import { clearTokens } from "@/services/auth/token-storage";
 
 function isBrowser(): boolean {
@@ -18,6 +19,7 @@ function isAuthLoginRequest(url?: string): boolean {
  */
 export function clearSession(): void {
   clearTokens();
+  clearDemoSession();
 }
 
 /**
@@ -41,6 +43,9 @@ export function redirectToLogin(): void {
  */
 export function handleUnauthorizedSession(requestUrl?: string): void {
   if (isAuthLoginRequest(requestUrl)) return;
+
+  // Em modo demo, a API rejeita tokens fictícios — não encerrar a sessão local.
+  if (isDemoSessionActive()) return;
 
   clearSession();
   redirectToLogin();

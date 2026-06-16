@@ -2,24 +2,17 @@ import { env } from "@/constants/env";
 import type { NormalizedApiError } from "@/services/api";
 
 function isInvalidCredentialsError(error: NormalizedApiError): boolean {
-  if (error.statusCode === 401) return true;
+  if (error.statusCode !== 401) return false;
 
-  if (error.statusCode === 400 || error.statusCode === 422) {
-    const message = error.message.toLowerCase();
+  const message = error.message.toLowerCase();
 
-    return (
-      message.includes("invalid credentials") ||
-      message.includes("credenciais") ||
-      message.includes("incorret") ||
-      message.includes("unauthorized") ||
-      message.includes("senha") ||
-      message.includes("password") ||
-      message.includes("e-mail") ||
-      message.includes("email")
-    );
-  }
-
-  return false;
+  return (
+    message.includes("invalid credentials") ||
+    message.includes("credenciais") ||
+    message.includes("incorret") ||
+    message.includes("wrong password") ||
+    message.includes("senha")
+  );
 }
 
 export function getLoginErrorMessage(error: NormalizedApiError): string {
@@ -32,11 +25,11 @@ export function getLoginErrorMessage(error: NormalizedApiError): string {
   }
 
   if (error.isNetworkError || error.code === "ECONNABORTED" || error.code === "ERR_NETWORK") {
-    return "API fora do ar ou inacessível. Verifique sua conexão e se o backend está em execução.";
+    return "API fora do ar ou inacessível. Verifique sua conexão e se o backend Render está ativo.";
   }
 
-  if (error.statusCode === 404) {
-    return "Endpoint de autenticação não encontrado. Confira se NEXT_PUBLIC_API_URL termina em /api e se o login usa POST /v1/auth/login.";
+  if (error.isNotFound || error.statusCode === 404) {
+    return "Endpoint de autenticação não encontrado. Confira se NEXT_PUBLIC_API_URL termina em /api (ex.: .../api) e não duplica /api no path.";
   }
 
   if (error.statusCode === 429) {
@@ -45,6 +38,14 @@ export function getLoginErrorMessage(error: NormalizedApiError): string {
 
   if (isInvalidCredentialsError(error)) {
     return "E-mail ou senha incorretos. Verifique suas credenciais.";
+  }
+
+  if (error.statusCode === 401) {
+    return "Não foi possível autenticar. Verifique e-mail e senha ou se o token da API expirou.";
+  }
+
+  if (error.statusCode === 422) {
+    return error.message || "Dados de login inválidos. Verifique o e-mail e a senha informados.";
   }
 
   if (error.statusCode && error.statusCode >= 500) {

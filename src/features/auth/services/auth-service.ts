@@ -1,10 +1,12 @@
 import { AUTH_API_PATHS } from "@/features/auth/constants/auth-api";
 import { apiClient } from "@/services/api";
-import type { AuthUser, LoginRequest, LoginResponse } from "@/types";
+import { unwrapApiData } from "@/services/api/api-response";
+import type { AuthTokens, AuthUser, LoginRequest, LoginResponse } from "@/types";
 
 /**
  * Serviço de autenticação (apenas comunicação com a API).
- * Não contém regra de domínio; a orquestração (state/session) fica no AuthProvider.
+ * Contrato: POST /v1/auth/login → { email, password }
+ * Response aceita tokens flat, nested em `tokens` ou envelope `data`.
  */
 export const authService = {
   async login(request: LoginRequest): Promise<LoginResponse> {
@@ -26,18 +28,6 @@ export const authService = {
   },
 };
 
-function unwrapPayload(data: unknown): Record<string, unknown> | null {
-  if (!data || typeof data !== "object") return null;
-
-  const record = data as Record<string, unknown>;
-
-  if (record.data && typeof record.data === "object" && !Array.isArray(record.data)) {
-    return record.data as Record<string, unknown>;
-  }
-
-  return record;
-}
-
 function normalizeAuthUser(value: unknown): AuthUser | null {
   if (!value || typeof value !== "object") return null;
 
@@ -47,7 +37,7 @@ function normalizeAuthUser(value: unknown): AuthUser | null {
   const candidate =
     nestedUser && typeof nestedUser === "object" ? (nestedUser as Record<string, unknown>) : maybe;
 
-  const id = candidate.id;
+  const id = candidate.id ?? candidate.userId ?? candidate.sub;
 
   if (typeof id !== "string" && typeof id !== "number") {
     return null;
@@ -62,42 +52,59 @@ function normalizeAuthUser(value: unknown): AuthUser | null {
         : typeof candidate.fullName === "string"
           ? candidate.fullName
           : undefined,
+    role: typeof candidate.role === "string" ? candidate.role : undefined,
   };
 }
 
+function extractTokens(payload: Record<string, unknown>): AuthTokens | null {
+  const tokensPayload =
+    payload.tokens && typeof payload.tokens === "object"
+      ? (payload.tokens as Record<string, unknown>)
+      : payload;
+
+  const accessToken =
+    tokensPayload.accessToken ??
+    tokensPayload.access_token ??
+    tokensPayload.token ??
+    payload.accessToken ??
+    payload.access_token;
+
+  const refreshToken =
+    tokensPayload.refreshToken ??
+    tokensPayload.refresh_token ??
+    payload.refreshToken ??
+    payload.refresh_token;
+
+  if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
+    return null;
+  }
+
+  return { accessToken, refreshToken };
+}
+
 function normalizeLoginResponse(data: unknown): LoginResponse {
-  const payload = unwrapPayload(data);
+  const payload = unwrapApiData(data);
 
   if (!payload) {
     throw new Error("Resposta inválida do servidor ao realizar login.");
   }
 
   const user = normalizeAuthUser(payload);
-
-  const tokensPayload =
-    payload.tokens && typeof payload.tokens === "object"
-      ? (payload.tokens as Record<string, unknown>)
-      : payload;
-
-  const accessToken = tokensPayload.accessToken;
-  const refreshToken = tokensPayload.refreshToken;
+  const tokens = extractTokens(payload);
 
   if (!user) {
     throw new Error("Não foi possível obter o usuário retornado pelo login.");
   }
 
-  if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
+  if (!tokens) {
     throw new Error("Não foi possível obter tokens válidos após login.");
   }
 
-  return {
-    user,
-    tokens: { accessToken, refreshToken },
-  };
+  return { user, tokens };
 }
 
 function normalizeMeResponse(data: unknown): AuthUser {
-  const payload = unwrapPayload(data);
+  const payload = unwrapApiData(data);
 
   if (!payload) {
     throw new Error("Resposta inválida do servidor ao consultar sessão.");

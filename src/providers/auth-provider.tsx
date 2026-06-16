@@ -4,7 +4,14 @@ import { useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
+import { env } from "@/constants/env";
+import { DEMO_TOKENS, DEMO_USER } from "@/features/auth/constants/demo-auth";
 import { authService } from "@/features/auth/services/auth-service";
+import {
+  activateDemoSession,
+  clearDemoSession,
+  isDemoSessionActive,
+} from "@/services/auth/demo-session";
 import { clearSession } from "@/services/auth/session-cleanup";
 import { getAccessToken, getRefreshToken, setTokens } from "@/services/auth/token-storage";
 import type { AuthTokens, AuthUser, LoginRequest, LoginResponse } from "@/types";
@@ -12,7 +19,9 @@ import type { AuthTokens, AuthUser, LoginRequest, LoginResponse } from "@/types"
 export type AuthContextValue = {
   user: AuthUser | null;
   isInitializing: boolean;
+  isDemoMode: boolean;
   login: (request: LoginRequest) => Promise<LoginResponse>;
+  enterDemoMode: () => void;
   logout: () => Promise<void>;
   tokens: AuthTokens | null;
 };
@@ -27,16 +36,29 @@ function getStoredTokens(): AuthTokens | null {
   return { accessToken, refreshToken };
 }
 
+function restoreDemoSession(): { user: AuthUser; tokens: AuthTokens } {
+  activateDemoSession();
+  setTokens(DEMO_TOKENS);
+
+  return { user: DEMO_USER, tokens: DEMO_TOKENS };
+}
+
+function isDemoTokenPair(tokens: AuthTokens): boolean {
+  return tokens.accessToken === DEMO_TOKENS.accessToken;
+}
+
 export function AuthProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [tokens, setStoredTokens] = useState<AuthTokens | null>(null);
+  const [isDemoMode, setIsDemoMode] = useState(false);
   const [isInitializing, setIsInitializing] = useState(true);
 
   const resetLocalSession = useCallback(() => {
     clearSession();
     setStoredTokens(null);
     setUser(null);
+    setIsDemoMode(false);
     queryClient.clear();
   }, [queryClient]);
 
@@ -44,12 +66,44 @@ export function AuthProvider({ children }: PropsWithChildren) {
     let cancelled = false;
 
     async function initSession() {
+      if (env.isDemoAuthEnabled && isDemoSessionActive()) {
+        const demo = restoreDemoSession();
+
+        if (!cancelled) {
+          setUser(demo.user);
+          setStoredTokens(demo.tokens);
+          setIsDemoMode(true);
+          setIsInitializing(false);
+        }
+
+        return;
+      }
+
       const stored = getStoredTokens();
 
       if (!stored?.accessToken) {
         if (!cancelled) {
           setStoredTokens(null);
           setUser(null);
+          setIsDemoMode(false);
+          setIsInitializing(false);
+        }
+        return;
+      }
+
+      if (isDemoTokenPair(stored)) {
+        if (env.isDemoAuthEnabled && isDemoSessionActive()) {
+          if (!cancelled) {
+            setUser(DEMO_USER);
+            setStoredTokens(stored);
+            setIsDemoMode(true);
+            setIsInitializing(false);
+          }
+          return;
+        }
+
+        if (!cancelled) {
+          resetLocalSession();
           setIsInitializing(false);
         }
         return;
@@ -58,6 +112,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       try {
         if (!cancelled) {
           setStoredTokens(stored);
+          setIsDemoMode(false);
         }
 
         const me = await authService.getMe();
@@ -83,7 +138,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const login = useCallback(
     async (request: LoginRequest): Promise<LoginResponse> => {
+      clearDemoSession();
+      setIsDemoMode(false);
       setIsInitializing(true);
+
       try {
         const res = await authService.login(request);
         setTokens(res.tokens);
@@ -100,19 +158,36 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [resetLocalSession],
   );
 
+  const enterDemoMode = useCallback(() => {
+    if (!env.isDemoAuthEnabled) return;
+
+    setIsInitializing(true);
+
+    try {
+      const demo = restoreDemoSession();
+      setStoredTokens(demo.tokens);
+      setUser(demo.user);
+      setIsDemoMode(true);
+    } finally {
+      setIsInitializing(false);
+    }
+  }, []);
+
   const logout = useCallback(async (): Promise<void> => {
     setIsInitializing(true);
     try {
-      await authService.logout();
+      if (!isDemoMode) {
+        await authService.logout();
+      }
     } finally {
       resetLocalSession();
       setIsInitializing(false);
     }
-  }, [resetLocalSession]);
+  }, [isDemoMode, resetLocalSession]);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, isInitializing, login, logout, tokens }),
-    [user, isInitializing, login, logout, tokens],
+    () => ({ user, isInitializing, isDemoMode, login, enterDemoMode, logout, tokens }),
+    [user, isInitializing, isDemoMode, login, enterDemoMode, logout, tokens],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

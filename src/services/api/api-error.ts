@@ -6,6 +6,8 @@ export type NormalizedApiError = {
   code?: string;
   isCorsError?: boolean;
   isNetworkError?: boolean;
+  isSessionExpired?: boolean;
+  isNotFound?: boolean;
 };
 
 /**

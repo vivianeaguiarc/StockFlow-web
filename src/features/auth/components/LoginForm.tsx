@@ -2,11 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter, useSearchParams } from "next/navigation";
+import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
 import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import { DataPrivacyNotice } from "@/components/privacy/DataPrivacyNotice";
 import { Button, Input, Label } from "@/components/ui";
+import { env } from "@/constants/env";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useLogin } from "@/features/auth/hooks/use-login";
 import { type LoginFormValues, loginSchema } from "@/features/auth/schemas/login-schema";
 import { getLoginErrorMessage } from "@/features/auth/utils/login-error";
@@ -22,6 +25,7 @@ function resolveRedirectPath(redirect: string | null): string {
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { enterDemoMode } = useAuth();
   const { mutate, isPending, error, reset: resetMutation } = useLogin();
 
   const {
@@ -44,6 +48,14 @@ export function LoginForm() {
         router.replace(resolveRedirectPath(searchParams.get("redirect")));
       },
     });
+  };
+
+  const handleDemoLogin = () => {
+    resetMutation();
+    flushSync(() => {
+      enterDemoMode();
+    });
+    router.replace(resolveRedirectPath(searchParams.get("redirect")));
   };
 
   return (
@@ -103,6 +115,25 @@ export function LoginForm() {
       <Button type="submit" size="lg" fullWidth isLoading={isPending} disabled={isPending}>
         {isPending ? "Entrando..." : "Entrar"}
       </Button>
+
+      {env.isDemoAuthEnabled ? (
+        <div className="flex flex-col gap-2">
+          <p className="text-center text-xs text-muted-foreground">
+            Sem API configurada? Use o modo demo para navegar pelo painel (dashboard, produtos,
+            categorias e estoque) sem login real.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="lg"
+            fullWidth
+            disabled={isPending}
+            onClick={handleDemoLogin}
+          >
+            Entrar em modo demo
+          </Button>
+        </div>
+      ) : null}
 
       <DataPrivacyNotice compact />
     </form>

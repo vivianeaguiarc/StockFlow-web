@@ -1,4 +1,7 @@
+import { env } from "@/constants/env";
+import { DEMO_USER } from "@/features/auth/constants/demo-auth";
 import { useAuth } from "@/features/auth/hooks/use-auth";
+import { isDemoSessionActive } from "@/services/auth/demo-session";
 import { getAccessToken, getRefreshToken } from "@/services/auth/token-storage";
 
 function hasStoredSession(): boolean {
@@ -6,17 +9,23 @@ function hasStoredSession(): boolean {
 }
 
 export function useSession() {
-  const { user, isInitializing, logout, tokens } = useAuth();
+  const { user, isInitializing, isDemoMode, logout, tokens } = useAuth();
 
   const hasAccessToken = Boolean(getAccessToken() ?? tokens?.accessToken);
-  const isAuthenticated = Boolean(user) && hasAccessToken;
+  const demoActive = env.isDemoAuthEnabled && isDemoSessionActive();
 
-  // Só bloqueia a UI quando há tokens a validar — evita spinner infinito em rotas públicas.
-  const isLoading = isInitializing && (hasStoredSession() || hasAccessToken);
+  // Sessão demo persiste em localStorage — reconhecer antes do React re-renderizar o contexto.
+  const isAuthenticated = demoActive ? hasAccessToken : Boolean(user) && hasAccessToken;
+
+  const resolvedUser = user ?? (demoActive ? DEMO_USER : null);
+
+  // Só bloqueia a UI quando há tokens reais a validar na API.
+  const isLoading = isInitializing && (hasStoredSession() || hasAccessToken) && !demoActive;
 
   return {
-    user,
+    user: resolvedUser,
     isAuthenticated,
+    isDemoMode: isDemoMode || demoActive,
     isLoading,
     logout,
     tokens,

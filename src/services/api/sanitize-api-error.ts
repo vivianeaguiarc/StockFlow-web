@@ -1,6 +1,7 @@
 import type { AxiosError } from "axios";
 
 import type { NormalizedApiError } from "@/services/api/api-error";
+import { extractApiErrorMessage } from "@/services/api/api-response";
 
 const MAX_SAFE_MESSAGE_LENGTH = 240;
 
@@ -30,17 +31,13 @@ const INTERNAL_DETAIL_PATTERNS = [
 
 const SAFE_STATUS_MESSAGES: Record<number, string> = {
   400: "Não foi possível processar a solicitação. Verifique os dados informados.",
-  401: "Sua sessão expirou ou você não tem acesso. Faça login novamente.",
+  401: "Sua sessão expirou ou o token é inválido. Faça login novamente.",
   403: "Você não tem permissão para realizar esta ação.",
-  404: "Recurso não encontrado. Verifique as informações e tente novamente.",
+  404: "Recurso ou endpoint não encontrado. Verifique a URL da API e o caminho do serviço.",
   409: "Não foi possível concluir a operação devido a um conflito de dados.",
   422: "Alguns dados informados são inválidos. Revise o formulário e tente novamente.",
   429: "Muitas tentativas em sequência. Aguarde um momento e tente novamente.",
 };
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function truncateMessage(message: string): string {
   if (message.length <= MAX_SAFE_MESSAGE_LENGTH) return message;
@@ -60,39 +57,9 @@ function isUserSafeMessage(message: string): boolean {
   return true;
 }
 
-function extractRawMessage(payload: unknown): string | undefined {
-  if (typeof payload === "string" && payload.trim()) {
-    return payload.trim();
-  }
-
-  if (!isPlainObject(payload)) return undefined;
-
-  const candidates = [payload.message, payload.error, payload.detail, payload.title];
-
-  for (const candidate of candidates) {
-    if (typeof candidate === "string" && candidate.trim()) {
-      return candidate.trim();
-    }
-  }
-
-  if (Array.isArray(payload.errors) && payload.errors.length > 0) {
-    const first = payload.errors[0];
-
-    if (typeof first === "string" && first.trim()) {
-      return first.trim();
-    }
-
-    if (isPlainObject(first) && typeof first.message === "string" && first.message.trim()) {
-      return first.message.trim();
-    }
-  }
-
-  return undefined;
-}
-
 function getSafeMessageForStatus(statusCode: number, rawMessage?: string): string {
   if (statusCode >= 500) {
-    return "Ops! O servidor encontrou um problema. Tente novamente mais tarde.";
+    return "API fora do ar ou com instabilidade. Tente novamente em instantes.";
   }
 
   const defaultMessage = SAFE_STATUS_MESSAGES[statusCode];
@@ -115,7 +82,7 @@ function getSafeMessageForStatus(statusCode: number, rawMessage?: string): strin
 }
 
 function getNetworkErrorMessage(): string {
-  return "Falha de conexão. Verifique sua internet e tente novamente.";
+  return "API fora do ar ou inacessível. Verifique sua conexão e se o backend está em execução.";
 }
 
 function isLikelyCorsError(error: AxiosError): boolean {
@@ -137,7 +104,7 @@ export function sanitizeApiError(error: unknown): NormalizedApiError {
   const maybeAxiosError = error as AxiosError | undefined;
   const statusCode = maybeAxiosError?.response?.status;
   const payload = maybeAxiosError?.response?.data;
-  const rawMessage = extractRawMessage(payload);
+  const rawMessage = extractApiErrorMessage(payload);
   const code = maybeAxiosError?.code;
   const isCorsError = maybeAxiosError ? isLikelyCorsError(maybeAxiosError) : false;
 
@@ -148,6 +115,8 @@ export function sanitizeApiError(error: unknown): NormalizedApiError {
       code,
       isCorsError: false,
       isNetworkError: false,
+      isSessionExpired: statusCode === 401,
+      isNotFound: statusCode === 404,
     };
   }
 
@@ -162,7 +131,8 @@ export function sanitizeApiError(error: unknown): NormalizedApiError {
 
   if (isCorsError) {
     return {
-      message: getNetworkErrorMessage(),
+      message:
+        "Erro de CORS: o navegador bloqueou a requisição à API. Verifique se o backend permite a origem do frontend.",
       code,
       isCorsError: true,
       isNetworkError: true,

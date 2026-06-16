@@ -69,10 +69,9 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 - Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
 - Banner de consentimento de cookies e páginas legais (`/privacy-policy`, `/terms-of-use`)
 
-### Pendente (itens no menu, sem rota ainda)
+### Relatórios e Configurações
 
-- Relatórios (`/relatorios`)
-- Configurações (`/configuracoes`)
+- Páginas placeholder (`/relatorios`, `/configuracoes`) — em desenvolvimento
 
 ---
 
@@ -136,62 +135,67 @@ As rotas em `src/app/` são finas: importam a página da feature e aplicam `Susp
 
 ---
 
-## API Integration
+## Frontend ↔ Backend Integration
 
-Base URL configurada em `NEXT_PUBLIC_API_URL` (ex.: `https://stockflow-api-l4x4.onrender.com/api`).
+Documentação detalhada: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
 
-Documentação completa: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
+### API Base URL
 
-### Authentication
+| Ambiente  | Variável              | Exemplo                                                                                              |
+| --------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| Produção  | `NEXT_PUBLIC_API_URL` | `https://stockflow-api-l4x4.onrender.com/api`                                                        |
+| Local API | `NEXT_PUBLIC_API_URL` | `http://localhost:8080/api`                                                                          |
+| Swagger   | —                     | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) |
 
-- **Login** — `POST /v1/auth/login` com `{ email, password }`
-- **JWT** — `accessToken` + `refreshToken` em `localStorage`; interceptor Axios adiciona `Authorization: Bearer`
-- **Protected Routes** — `AuthGuard` nas rotas `(private)`; `GuestGuard` no login; redirect em 401
-
-### Products
-
-- **CRUD** — `GET|POST /v1/products`, `GET|PATCH|DELETE /v1/products/:id`
-- Filtros: `page`, `limit`, `search`, `status`, `categoryId`, `minStock`, `maxStock`
-- Mutations invalidam cache de produtos e dashboard
-
-### Categories
-
-- **CRUD** — `GET|POST /v1/categories`, `GET|PATCH|DELETE /v1/categories/:id`
-- Filtros: `page`, `limit`, `search`, `status`
-
-### Inventory
-
-- **Stock Movements** — `GET|POST /v1/inventory/movements`
-- Tipos: `ENTRY`, `EXIT`, `ADJUSTMENT`
-- Criação invalida cache de movimentações, produtos e dashboard
-
-### Dashboard
-
-- **Real Metrics** — `GET /v1/dashboard/summary` com fallback por agregação de produtos, categorias e movimentações
-- Gráficos Recharts derivados dos dados reais da API
-
-### React Query & erros
-
-- Query keys hierárquicas por feature; `keepPreviousData` nas listagens
-- Erros normalizados em `sanitize-api-error.ts`; login com mensagens específicas (CORS, rede, credenciais, 404)
-
----
-
-## Integração com a API (configuração)
-
-Configure a URL base no ambiente:
+Rotas canônicas em `src/constants/api-paths.ts`. A base **já inclui** `/api` — os services usam paths relativos (`/v1/products`), evitando `/api/api/...`.
 
 ```env
+# .env.local
 NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
+NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 ```
 
-Para desenvolvimento local com backend NestJS:
+### Integrated Modules
 
-```env
-NEXT_PUBLIC_API_URL=http://localhost:8080/api
+| Módulo         | Endpoints principais                                           |
+| -------------- | -------------------------------------------------------------- |
+| Authentication | `POST /v1/auth/login`, `POST /v1/auth/logout`, `GET /v1/me`    |
+| Products       | `GET\|POST /v1/products`, `PATCH\|DELETE /v1/products/:id`     |
+| Categories     | `GET\|POST /v1/categories`, `PATCH\|DELETE /v1/categories/:id` |
+| Inventory      | `GET\|POST /v1/inventory/movements`                            |
+| Dashboard      | `GET /v1/dashboard/summary` (+ agregação frontend)             |
+
+- **JWT Bearer** — interceptor Axios em `api-client.ts`
+- **React Query** — queries, mutations e invalidação entre módulos
+- **Response mapping** — normalizers em cada `*-service.ts` e `api-response.ts`
+
+### Demo Mode
+
+O modo demo (`NEXT_PUBLIC_ENABLE_DEMO_AUTH=true`) permite navegar pela interface **sem depender da API** durante desenvolvimento ou apresentação. Use o botão **"Entrar em modo demo"** na tela de login.
+
+| Modo | Como ativar                 | API necessária? |
+| ---- | --------------------------- | --------------- |
+| Real | Login com e-mail/senha      | Sim             |
+| Demo | Botão "Entrar em modo demo" | Não             |
+
+Para desativar o demo: `NEXT_PUBLIC_ENABLE_DEMO_AUTH=false` e reinicie o servidor.
+
+### Validation
+
+- [ ] Login real com credenciais do backend
+- [ ] JWT Bearer nas rotas privadas
+- [ ] Listagem e CRUD de produtos e categorias
+- [ ] Movimentações de estoque
+- [ ] Dashboard com métricas da API
+- [ ] Modo demo como fallback local
+
+Comandos:
+
+```bash
+npm run lint
+npm run typecheck
+npm run dev
 ```
-
-Rotas canônicas centralizadas em `src/constants/api-paths.ts`.
 
 ---
 

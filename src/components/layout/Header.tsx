@@ -1,6 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { useSession } from "@/features/auth/hooks/use-session";
 import { cn } from "@/utils/cn";
 
 import { UserMenu } from "./UserMenu";
@@ -11,6 +12,8 @@ export interface HeaderProps {
 }
 
 export function Header({ className, onMenuClick }: HeaderProps) {
+  const { isDemoMode } = useSession();
+
   return (
     <header
       className={cn(
@@ -42,7 +45,18 @@ export function Header({ className, onMenuClick }: HeaderProps) {
         </div>
       </div>
 
-      <UserMenu />
+      <div className="flex items-center gap-3">
+        {isDemoMode ? (
+          <span
+            className="hidden rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 sm:inline"
+            title="Sessão local sem validação na API — apenas desenvolvimento"
+          >
+            Modo demo
+          </span>
+        ) : null}
+
+        <UserMenu />
+      </div>
     </header>
   );
 }

@@ -155,24 +155,39 @@ function buildDashboardResponseFromDomain(domain: DashboardDomainData): Dashboar
 
 export const dashboardService = {
   async getMetrics(): Promise<DashboardResponse> {
-    const domain = await fetchDashboardDomainData();
-    const aggregated = buildDashboardResponseFromDomain(domain);
+    let dedicated: DashboardResponse | null = null;
 
-    const dedicatedEndpoint = await tryFetchDedicatedDashboard();
-
-    if (dedicatedEndpoint) {
-      return {
-        ...dedicatedEndpoint,
-        stockAlerts: aggregated.stockAlerts.length
-          ? aggregated.stockAlerts
-          : dedicatedEndpoint.stockAlerts,
-        recentActivities: aggregated.recentActivities.length
-          ? aggregated.recentActivities
-          : dedicatedEndpoint.recentActivities,
-        charts: aggregated.charts,
-      };
+    try {
+      dedicated = await tryFetchDedicatedDashboard();
+    } catch (error) {
+      const normalized = normalizeApiError(error);
+      if (normalized.statusCode !== 404) {
+        throw error;
+      }
     }
 
-    return aggregated;
+    try {
+      const domain = await fetchDashboardDomainData();
+      const aggregated = buildDashboardResponseFromDomain(domain);
+
+      if (!dedicated) {
+        return aggregated;
+      }
+
+      return {
+        ...dedicated,
+        stockAlerts: aggregated.stockAlerts.length ? aggregated.stockAlerts : dedicated.stockAlerts,
+        recentActivities: aggregated.recentActivities.length
+          ? aggregated.recentActivities
+          : dedicated.recentActivities,
+        charts: aggregated.charts,
+      };
+    } catch (error) {
+      if (dedicated) {
+        return dedicated;
+      }
+
+      throw error;
+    }
   },
 };
