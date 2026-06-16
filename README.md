@@ -6,17 +6,17 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 ## Stack tecnológica
 
-| Camada       | Tecnologia                                  |
-| ------------ | ------------------------------------------- |
-| Framework    | Next.js 16 (App Router)                     |
-| UI           | React 19, Tailwind CSS v4                   |
-| Linguagem    | TypeScript                                  |
-| Server state | TanStack React Query v5                     |
-| Tabelas      | TanStack Table v8                           |
-| Gráficos     | Recharts                                    |
-| Formulários  | React Hook Form + Zod                       |
-| HTTP         | Axios                                       |
-| Qualidade    | ESLint, Prettier, Husky, Commitlint, Vitest |
+| Camada       | Tecnologia                                             |
+| ------------ | ------------------------------------------------------ |
+| Framework    | Next.js 16 (App Router)                                |
+| UI           | React 19, Tailwind CSS v4                              |
+| Linguagem    | TypeScript                                             |
+| Server state | TanStack React Query v5                                |
+| Tabelas      | TanStack Table v8                                      |
+| Gráficos     | Recharts                                               |
+| Formulários  | React Hook Form + Zod                                  |
+| HTTP         | Axios                                                  |
+| Qualidade    | ESLint, Prettier, Husky, Commitlint, Vitest, Storybook |
 
 ---
 
@@ -200,6 +200,41 @@ Comandos:
 npm run test
 npm run test:watch
 npm run test:coverage
+```
+
+---
+
+## Storybook
+
+O projeto utiliza Storybook para documentação visual dos componentes.
+
+### Recursos
+
+- Catálogo de componentes
+- Teste visual manual
+- Suporte a ThemeProvider
+- Stories para Design System
+- Stories para layout e feedback
+
+### Conceitos aplicados
+
+- Component Driven Development
+- Design System Documentation
+- UI Playground
+
+### Estrutura
+
+| Caminho                  | Descrição                                         |
+| ------------------------ | ------------------------------------------------- |
+| `.storybook/main.ts`     | Configuração do framework Next.js + Vite          |
+| `.storybook/preview.tsx` | Decorators (Theme, Toast, globals.css, dark mode) |
+| `src/**/*.stories.tsx`   | Stories dos componentes UI, feedback e layout     |
+
+Comandos:
+
+```bash
+npm run storybook
+npm run build-storybook
 ```
 
 ---
