@@ -12,6 +12,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 | UI           | React 19, Tailwind CSS v4           |
 | Linguagem    | TypeScript                          |
 | Server state | TanStack React Query v5             |
+| Tabelas      | TanStack Table v8                   |
 | Formulários  | React Hook Form + Zod               |
 | HTTP         | Axios                               |
 | Qualidade    | ESLint, Prettier, Husky, Commitlint |
@@ -60,7 +61,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 ### Layout e navegação
 
 - Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
-- Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, Modal, Alert, Badge, etc.)
+- Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
 
 ### Pendente (itens no menu, sem rota ainda)
 
@@ -224,7 +225,42 @@ npm run format:check  # Verificar formatação
 - **Debounce** — busca com atraso de 300ms
 - **CRUD Pattern** — dialogs de criação, edição e exclusão
 - **Domain Driven Frontend** — formulários condicionais por regra de negócio (movimentação de estoque)
-- **Separation of Concerns** — rotas finas, lógica nas features, UI no Design System
+- **Data Table Pattern** — TanStack Table com colunas por feature e `DataTable` reutilizável
+
+---
+
+## Data Tables
+
+O projeto utiliza **TanStack Table** para criação de tabelas reutilizáveis, performáticas e desacopladas das regras de negócio.
+
+### Recursos implementados
+
+- Colunas tipadas
+- Ordenação client-side por coluna
+- Estados de loading, vazio e erro
+- Ações por linha
+- Reuso em múltiplas features
+
+### Componentes
+
+| Arquivo                                       | Responsabilidade                                 |
+| --------------------------------------------- | ------------------------------------------------ |
+| `src/components/ui/DataTable.tsx`             | Tabela genérica (headless + UI do Design System) |
+| `src/components/ui/DataTableColumnHeader.tsx` | Cabeçalho sortable com indicador visual          |
+
+### Definição de colunas por feature
+
+| Arquivo                                                        | Módulo                   |
+| -------------------------------------------------------------- | ------------------------ |
+| `src/features/products/components/product-columns.tsx`         | Produtos                 |
+| `src/features/categories/components/category-columns.tsx`      | Categorias               |
+| `src/features/inventory/components/stock-movement-columns.tsx` | Movimentações de estoque |
+
+### Módulos que utilizam DataTable
+
+- Produtos
+- Categorias
+- Movimentações de estoque
 
 ---
 

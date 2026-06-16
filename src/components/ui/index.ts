@@ -10,6 +10,13 @@ export {
   type CardProps,
   CardTitle,
 } from "./card";
+export {
+  DataTable,
+  type DataTableEmptyState,
+  type DataTableErrorState,
+  type DataTableProps,
+} from "./DataTable";
+export { DataTableColumnHeader, type DataTableColumnHeaderProps } from "./DataTableColumnHeader";
 export { EmptyState, type EmptyStateProps } from "./empty-state";
 export { Input, type InputProps, type InputSize } from "./input";
 export { Label, type LabelProps } from "./label";
