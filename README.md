@@ -41,45 +41,107 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 ---
 
+## Visual Tour
+
+Screenshots e GIFs deste repositório demonstram **funcionalidades reais** do StockFlow — não são mockups estáticos. Cada imagem reflete telas implementadas no frontend, integradas à API REST (ou ao modo demo para apresentações offline).
+
+| Tipo           | Pasta                                    | Uso                                                          |
+| -------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| 📸 Screenshots | [`docs/screenshots/`](docs/screenshots/) | Visão estática de cada módulo — ideal para README e LinkedIn |
+| 🎬 GIFs        | [`docs/gifs/`](docs/gifs/)               | Fluxos interativos — CRUD, login, movimentação de estoque    |
+| 🎨 Assets      | [`docs/assets/`](docs/assets/)           | Logos, banners e material auxiliar                           |
+
+**Guias:**
+
+- [`docs/screenshots-guide.md`](docs/screenshots-guide.md) — quais telas capturar e como nomear
+- [`docs/demo-script.md`](docs/demo-script.md) — roteiro para demo ao vivo ou gravação
+- [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md) — checklist antes de publicar
+
+> Após adicionar imagens, descomente as linhas `![...]` nas seções abaixo.
+
+---
+
 ## Screenshots
 
-> Adicione capturas de tela em `docs/screenshots/` e referencie abaixo.
+Capturas estáticas das principais telas. Salve os arquivos em `docs/screenshots/` e descomente as referências.
 
 ### Login
 
 <!-- ![Tela de login](docs/screenshots/login.png) -->
 
-_Placeholder — substituir por screenshot da tela `/login`_
+_Placeholder — `docs/screenshots/login.png` · rota `/login`_
 
 ### Dashboard
 
 <!-- ![Dashboard](docs/screenshots/dashboard.png) -->
 
-_Placeholder — substituir por screenshot de `/dashboard` com métricas e gráficos_
+_Placeholder — `docs/screenshots/dashboard.png` · rota `/dashboard`_
 
 ### Produtos
 
 <!-- ![Produtos](docs/screenshots/products.png) -->
 
-_Placeholder — substituir por screenshot de `/products` com tabela e filtros_
+_Placeholder — `docs/screenshots/products.png` · rota `/products`_
 
 ### Categorias
 
 <!-- ![Categorias](docs/screenshots/categories.png) -->
 
-_Placeholder — substituir por screenshot de `/categories`_
+_Placeholder — `docs/screenshots/categories.png` · rota `/categories`_
 
 ### Estoque
 
 <!-- ![Estoque](docs/screenshots/inventory.png) -->
 
-_Placeholder — substituir por screenshot de `/inventory` com histórico de movimentações_
+_Placeholder — `docs/screenshots/inventory.png` · rota `/inventory`_
 
 ### Auditoria
 
 <!-- ![Auditoria](docs/screenshots/audit.png) -->
 
-_Placeholder — substituir por screenshot de `/audit` com filtros e detalhes_
+_Placeholder — `docs/screenshots/audit.png` · rota `/audit`_
+
+### Perfil
+
+<!-- ![Perfil do usuário](docs/screenshots/profile.png) -->
+
+_Placeholder — `docs/screenshots/profile.png` · menu do usuário no header_
+
+---
+
+## Demonstrações
+
+GIFs animados dos fluxos principais. Salve os arquivos em `docs/gifs/` e descomente as referências.
+
+### Fluxo de Login
+
+<!-- ![Fluxo de login](docs/gifs/login-flow.gif) -->
+
+_Placeholder — `docs/gifs/login-flow.gif` · autenticação JWT ou modo demo_
+
+### CRUD de Produtos
+
+<!-- ![CRUD de produtos](docs/gifs/products-crud.gif) -->
+
+_Placeholder — `docs/gifs/products-crud.gif` · criar, editar, filtrar e excluir_
+
+### CRUD de Categorias
+
+<!-- ![CRUD de categorias](docs/gifs/categories-crud.gif) -->
+
+_Placeholder — `docs/gifs/categories-crud.gif` · gestão de categorias_
+
+### Movimentação de Estoque
+
+<!-- ![Movimentação de estoque](docs/gifs/inventory-movement.gif) -->
+
+_Placeholder — `docs/gifs/inventory-movement.gif` · entrada, saída e ajuste_
+
+### Dashboard
+
+<!-- ![Dashboard animado](docs/gifs/dashboard-tour.gif) -->
+
+_Placeholder — `docs/gifs/dashboard-tour.gif` · métricas, alertas e gráficos_
 
 ---
 
@@ -240,7 +302,13 @@ Este repositório contém o **frontend** (`stockflow-web`). Estrutura simplifica
 ```
 stockflow-web/
 ├── .storybook/                 # Configuração Storybook
-├── docs/                       # Documentação técnica
+├── docs/                       # Documentação técnica e visual
+│   ├── screenshots/            # Capturas estáticas (README, LinkedIn)
+│   ├── gifs/                   # Demonstrações animadas
+│   ├── assets/                 # Logos e material auxiliar
+│   ├── screenshots-guide.md    # Guia de capturas
+│   ├── demo-script.md          # Roteiro de apresentação
+│   └── recruiter-checklist.md  # Checklist pré-publicação
 ├── public/                     # Assets estáticos
 ├── src/
 │   ├── app/                    # Rotas Next.js (App Router)
@@ -425,6 +493,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 - Dark Mode com ThemeProvider e persistência
 - Notificações globais (Sonner)
 
+#### Added
+
+- Estrutura visual em `docs/screenshots/`, `docs/gifs/` e `docs/assets/`
+- Guias de captura, roteiro de demo e checklist para recrutadores
+- Seções Visual Tour e Demonstrações no README
+
 #### Changed
 
 - README reestruturado para portfólio profissional
@@ -449,6 +523,9 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                  |
 | ------------------------------------------------------------------------------ | ------------------------------------------ |
+| [`docs/screenshots-guide.md`](docs/screenshots-guide.md)                       | Guia de capturas de tela                   |
+| [`docs/demo-script.md`](docs/demo-script.md)                                   | Roteiro de demonstração ao vivo            |
+| [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md)                   | Checklist antes de publicar no GitHub      |
 | [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md) | Endpoints, JWT, payloads e troubleshooting |
 | [`src/README.md`](src/README.md)                                               | Visão da arquitetura frontend              |
 | [`src/features/*/README.md`](src/features/)                                    | Detalhes por módulo de negócio             |
