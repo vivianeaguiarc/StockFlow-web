@@ -18,7 +18,7 @@ export function Card({ className, padding = "none", elevated = false, ...props }
   return (
     <div
       className={cn(
-        "rounded-xl border border-border/80 bg-surface text-foreground shadow-sm",
+        "rounded-xl border border-border/80 bg-card text-foreground shadow-sm",
         elevated && "shadow-md",
         paddingStyles[padding],
         className,

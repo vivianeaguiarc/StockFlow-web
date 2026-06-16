@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --sf-background: #f8fafc;
-  --sf-foreground: #0f172a;
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --border: #e2e8f0;
+  --primary: #2563eb;
+
+  --sf-background: var(--background);
+  --sf-foreground: var(--foreground);
   --sf-muted: #f1f5f9;
   --sf-muted-foreground: #64748b;
-  --sf-border: #e2e8f0;
+  --sf-border: var(--border);
   --sf-ring: #3b82f6;
-  --sf-primary: #2563eb;
+  --sf-primary: var(--primary);
   --sf-primary-foreground: #ffffff;
   --sf-secondary: #f1f5f9;
   --sf-secondary-foreground: #0f172a;
@@ -19,9 +25,9 @@
   --sf-warning-foreground: #ffffff;
   --sf-info: #0891b2;
   --sf-info-foreground: #ffffff;
-  --sf-sidebar: #ffffff;
-  --sf-sidebar-border: #e2e8f0;
-  --sf-surface: #ffffff;
+  --sf-sidebar: var(--card);
+  --sf-sidebar-border: var(--border);
+  --sf-surface: var(--card);
   --sf-radius-sm: 0.375rem;
   --sf-radius-md: 0.5rem;
   --sf-radius-lg: 0.75rem;
@@ -31,30 +37,37 @@
   --sf-shadow-lg: 0 12px 24px -4px rgb(15 23 42 / 0.1), 0 4px 8px -4px rgb(15 23 42 / 0.04);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --sf-background: #020617;
-    --sf-foreground: #f8fafc;
-    --sf-muted: #0f172a;
-    --sf-muted-foreground: #94a3b8;
-    --sf-border: #1e293b;
-    --sf-ring: #60a5fa;
-    --sf-primary: #3b82f6;
-    --sf-primary-foreground: #ffffff;
-    --sf-secondary: #1e293b;
-    --sf-secondary-foreground: #f8fafc;
-    --sf-destructive: #ef4444;
-    --sf-destructive-foreground: #ffffff;
-    --sf-success: #22c55e;
-    --sf-success-foreground: #ffffff;
-    --sf-warning: #f59e0b;
-    --sf-warning-foreground: #020617;
-    --sf-info: #06b6d4;
-    --sf-info-foreground: #ffffff;
-    --sf-sidebar: #0f172a;
-    --sf-sidebar-border: #1e293b;
-    --sf-surface: #0f172a;
-  }
+.dark {
+  --background: #020617;
+  --foreground: #f8fafc;
+  --card: #0f172a;
+  --border: #1e293b;
+  --primary: #3b82f6;
+
+  --sf-background: var(--background);
+  --sf-foreground: var(--foreground);
+  --sf-muted: #0f172a;
+  --sf-muted-foreground: #94a3b8;
+  --sf-border: var(--border);
+  --sf-ring: #60a5fa;
+  --sf-primary: var(--primary);
+  --sf-primary-foreground: #ffffff;
+  --sf-secondary: #1e293b;
+  --sf-secondary-foreground: #f8fafc;
+  --sf-destructive: #ef4444;
+  --sf-destructive-foreground: #ffffff;
+  --sf-success: #22c55e;
+  --sf-success-foreground: #ffffff;
+  --sf-warning: #f59e0b;
+  --sf-warning-foreground: #020617;
+  --sf-info: #06b6d4;
+  --sf-info-foreground: #ffffff;
+  --sf-sidebar: var(--card);
+  --sf-sidebar-border: var(--border);
+  --sf-surface: var(--card);
+  --sf-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+  --sf-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+  --sf-shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.45), 0 4px 8px -4px rgb(0 0 0 / 0.25);
 }
 
 @theme inline {
@@ -78,6 +91,7 @@
   --color-info-foreground: var(--sf-info-foreground);
   --color-sidebar: var(--sf-sidebar);
   --color-surface: var(--sf-surface);
+  --color-card: var(--card);
   --radius-sm: var(--sf-radius-sm);
   --radius-md: var(--sf-radius-md);
   --radius-lg: var(--sf-radius-lg);
@@ -90,8 +104,8 @@
 }
 
 body {
-  background: var(--sf-background);
-  color: var(--sf-foreground);
+  background: var(--background);
+  color: var(--foreground);
   font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;

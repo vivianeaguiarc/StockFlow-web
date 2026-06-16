@@ -20,7 +20,7 @@ const variantStyles: Record<ButtonVariant, string> = {
   secondary:
     "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 active:scale-[0.98]",
   outline:
-    "border border-border bg-surface text-foreground shadow-sm hover:bg-muted hover:border-muted-foreground/20 active:scale-[0.98]",
+    "border border-border bg-card text-foreground shadow-sm hover:bg-muted hover:border-muted-foreground/20 active:scale-[0.98]",
   ghost: "text-foreground hover:bg-muted active:scale-[0.98]",
   destructive:
     "bg-destructive text-destructive-foreground shadow-sm shadow-destructive/20 hover:bg-destructive/90 active:scale-[0.98]",

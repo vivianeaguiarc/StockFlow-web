@@ -1,3 +1,5 @@
 export type { AuthContextValue } from "./auth-provider";
 export { AuthProvider, useAuth } from "./auth-provider";
 export { ReactQueryProvider } from "./react-query-provider";
+export type { ThemeContextValue } from "./theme-provider";
+export { ThemeProvider, ThemeScript, useThemeContext } from "./theme-provider";

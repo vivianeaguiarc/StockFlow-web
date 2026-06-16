@@ -34,7 +34,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         disabled={disabled}
         aria-invalid={hasError || undefined}
         className={cn(
-          "flex w-full rounded-lg border bg-surface text-foreground shadow-sm",
+          "flex w-full rounded-lg border bg-card text-foreground shadow-sm",
           "placeholder:text-muted-foreground/80",
           "transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           "disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60",

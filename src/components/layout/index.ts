@@ -5,4 +5,5 @@ export { MobileSidebar, type MobileSidebarProps } from "./MobileSidebar";
 export { NavItem, type NavItemProps } from "./NavItem";
 export { PrivateLayoutClient, type PrivateLayoutClientProps } from "./PrivateLayoutClient";
 export { Sidebar, SidebarNav, type SidebarProps } from "./Sidebar";
+export { ThemeToggle, type ThemeToggleProps } from "./ThemeToggle";
 export { UserMenu, type UserMenuProps } from "./UserMenu";

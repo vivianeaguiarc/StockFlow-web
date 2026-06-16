@@ -67,6 +67,7 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 
 - Shell autenticado: sidebar, header, menu do usuário e área principal responsiva
 - Design System com componentes reutilizáveis (Button, Input, Select, Card, Table, **DataTable**, Modal, Alert, Badge, etc.)
+- Alternância de tema claro/escuro no header e na tela de login (`ThemeToggle`)
 - Banner de consentimento de cookies e páginas legais (`/privacy-policy`, `/terms-of-use`)
 
 ### Relatórios e Configurações
@@ -92,6 +93,39 @@ Route groups `(public)` e `(private)` organizam layouts; **não entram na URL**.
 
 ---
 
+## Theme System
+
+O projeto possui suporte a tema claro e escuro com `ThemeProvider`.
+
+### Recursos
+
+- Dark Mode
+- Persistência da preferência
+- CSS Variables
+- Design Tokens
+- Acessibilidade visual
+
+### Conceitos aplicados
+
+- Context API
+- Theme Provider
+- CSS Variables
+- Responsive UI
+
+### Implementação
+
+| Arquivo                                 | Responsabilidade                                                     |
+| --------------------------------------- | -------------------------------------------------------------------- |
+| `src/providers/theme-provider.tsx`      | Contexto, persistência e classe `.dark` no `<html>`                  |
+| `src/hooks/use-theme.ts`                | Hook `useTheme()` (`theme`, `setTheme`, `toggleTheme`, `isDarkMode`) |
+| `src/components/layout/ThemeToggle.tsx` | Botão acessível para alternar tema                                   |
+| `src/app/globals.css`                   | Tokens em `:root` (light) e `.dark` (dark)                           |
+| `src/constants/theme.ts`                | Chave de storage e script anti-flash                                 |
+
+A preferência é salva em `localStorage` (`stockflow-theme`). Sem valor salvo, o tema segue `prefers-color-scheme` do sistema operacional.
+
+---
+
 ## Arquitetura
 
 O projeto segue **Feature-Based Architecture**: cada domínio de negócio vive em `src/features/<domínio>/` com responsabilidades separadas.
@@ -110,8 +144,8 @@ src/
 │   ├── products/
 │   ├── categories/
 │   └── inventory/
-├── hooks/                  # Hooks compartilhados (ex.: useDebounce)
-├── providers/              # React Query, Auth
+├── hooks/                  # Hooks compartilhados (ex.: useDebounce, useTheme)
+├── providers/              # React Query, Auth, Theme
 ├── services/
 │   ├── api/                # Cliente Axios
 │   └── auth/               # Armazenamento de token

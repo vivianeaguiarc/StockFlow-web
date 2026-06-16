@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { PublicFooterLinks } from "@/components/layout/PublicFooterLinks";
 import { StockFlowLogo } from "@/components/layout/StockFlowLogo";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Card } from "@/components/ui";
 import { GuestGuard } from "@/features/auth/components/GuestGuard";
 
@@ -40,7 +41,11 @@ export default function LoginLayout({ children }: { children: ReactNode }) {
           </p>
         </section>
 
-        <section className="flex flex-col items-center justify-center p-6 sm:p-10 lg:p-12">
+        <section className="relative flex flex-col items-center justify-center bg-background p-6 sm:p-10 lg:p-12">
+          <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+            <ThemeToggle />
+          </div>
+
           <div className="mb-8 w-full max-w-md lg:hidden">
             <StockFlowLogo />
           </div>

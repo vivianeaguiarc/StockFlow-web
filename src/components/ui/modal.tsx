@@ -67,7 +67,7 @@ export interface ModalOverlayProps extends HTMLAttributes<HTMLDivElement> {
 export function ModalOverlay({ className, onClose, ...props }: ModalOverlayProps) {
   return (
     <div
-      className={cn("absolute inset-0 bg-black/50 backdrop-blur-[1px]", className)}
+      className={cn("absolute inset-0 bg-foreground/40 backdrop-blur-[1px]", className)}
       aria-hidden="true"
       onClick={onClose}
       {...props}
@@ -141,7 +141,7 @@ export function ModalContent({
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-xl border border-border bg-background p-6 shadow-lg outline-none",
+          "relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg outline-none",
           className,
         )}
         {...props}

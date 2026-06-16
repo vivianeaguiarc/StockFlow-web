@@ -164,9 +164,14 @@ export function DataTable<TData>({
     <div
       className={cn("relative flex flex-col gap-4", className)}
       aria-busy={isFetching || undefined}
+      aria-live={isFetching ? "polite" : undefined}
     >
       {isFetching ? (
-        <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/60 backdrop-blur-[1px]">
+        <div
+          className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/70 backdrop-blur-[1px]"
+          role="status"
+          aria-label="Atualizando listagem"
+        >
           <Spinner size="md" label="Atualizando listagem" />
         </div>
       ) : null}

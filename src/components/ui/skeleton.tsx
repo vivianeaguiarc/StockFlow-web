@@ -31,7 +31,7 @@ export function Skeleton({
       aria-busy="true"
       aria-label={ariaLabel}
       className={cn(
-        "animate-pulse bg-gradient-to-r from-muted via-muted/50 to-muted",
+        "animate-pulse bg-gradient-to-r from-muted via-muted/70 to-muted",
         variantStyles[variant],
         className,
       )}

@@ -6,6 +6,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { AuthProvider } from "@/providers/auth-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
+import { ThemeProvider, ThemeScript } from "@/providers/theme-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -28,14 +29,23 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="flex min-h-full flex-col">
-        <ReactQueryProvider>
-          <AuthProvider>
-            {children}
-            <CookieConsentBanner />
-          </AuthProvider>
-        </ReactQueryProvider>
+    <html
+      lang="pt-BR"
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      suppressHydrationWarning
+    >
+      <head>
+        <ThemeScript />
+      </head>
+      <body className="flex min-h-full flex-col bg-background text-foreground">
+        <ThemeProvider>
+          <ReactQueryProvider>
+            <AuthProvider>
+              {children}
+              <CookieConsentBanner />
+            </AuthProvider>
+          </ReactQueryProvider>
+        </ThemeProvider>
       </body>
     </html>
   );

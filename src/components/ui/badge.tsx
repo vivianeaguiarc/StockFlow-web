@@ -26,7 +26,7 @@ const variantStyles: Record<BadgeVariant, string> = {
   warning: "bg-warning/10 text-warning ring-1 ring-warning/25",
   danger: "bg-destructive/10 text-destructive ring-1 ring-destructive/20",
   info: "bg-info/10 text-info ring-1 ring-info/20",
-  outline: "border border-border bg-surface text-foreground",
+  outline: "border border-border bg-card text-foreground",
 };
 
 const dotStyles: Record<BadgeVariant, string> = {

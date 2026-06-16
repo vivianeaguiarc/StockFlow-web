@@ -4,6 +4,7 @@ import { Button } from "@/components/ui";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { cn } from "@/utils/cn";
 
+import { ThemeToggle } from "./ThemeToggle";
 import { UserMenu } from "./UserMenu";
 
 export interface HeaderProps {
@@ -48,13 +49,14 @@ export function Header({ className, onMenuClick }: HeaderProps) {
       <div className="flex items-center gap-3">
         {isDemoMode ? (
           <span
-            className="hidden rounded-full border border-amber-300/80 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 sm:inline"
+            className="hidden rounded-full border border-warning/30 bg-warning/10 px-2.5 py-1 text-xs font-medium text-warning sm:inline"
             title="Sessão local sem validação na API — apenas desenvolvimento"
           >
             Modo demo
           </span>
         ) : null}
 
+        <ThemeToggle />
         <UserMenu />
       </div>
     </header>
