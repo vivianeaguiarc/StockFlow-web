@@ -24,9 +24,22 @@ const trendAccent: Record<MetricTrend, string> = {
 const metricIcons: Record<string, string> = {
   "total-products": "📦",
   "low-stock": "⚠️",
-  "active-categories": "🏷️",
+  "total-categories": "🏷️",
   "recent-movements": "↔️",
+  "estimated-stock-value": "💰",
 };
+
+function formatMetricValue(metric: DashboardMetric): string {
+  if (metric.format === "currency") {
+    return metric.value.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+      maximumFractionDigits: 2,
+    });
+  }
+
+  return metric.value.toLocaleString("pt-BR");
+}
 
 export function MetricCard({ metric, isLoading = false }: MetricCardProps) {
   if (isLoading) {
@@ -74,7 +87,7 @@ export function MetricCard({ metric, isLoading = false }: MetricCardProps) {
         <div className="flex flex-col gap-1">
           <p className="text-sm font-medium text-muted-foreground">{metric.label}</p>
           <p className="text-3xl font-semibold tracking-tight text-foreground">
-            {metric.value.toLocaleString("pt-BR")}
+            {formatMetricValue(metric)}
           </p>
         </div>
 
@@ -89,13 +102,15 @@ export function MetricCard({ metric, isLoading = false }: MetricCardProps) {
 export function MetricCardGrid({
   metrics,
   isLoading = false,
+  isFetching = false,
   className,
 }: {
   metrics?: DashboardMetric[];
   isLoading?: boolean;
+  isFetching?: boolean;
   className?: string;
 }) {
-  const placeholders = Array.from({ length: 4 });
+  const skeletonCount = 5;
 
   return (
     <section className={cn("flex flex-col gap-3", className)}>
@@ -103,10 +118,13 @@ export function MetricCardGrid({
         <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
           Indicadores
         </h2>
+        {isFetching ? <span className="text-xs text-muted-foreground">Atualizando…</span> : null}
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {isLoading
-          ? placeholders.map((_, index) => <MetricCard key={index} isLoading />)
+          ? Array.from({ length: skeletonCount }).map((_, index) => (
+              <MetricCard key={index} isLoading />
+            ))
           : metrics?.map((metric) => <MetricCard key={metric.id} metric={metric} />)}
       </div>
     </section>

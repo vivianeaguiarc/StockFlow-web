@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { categoryKeys } from "@/features/categories/constants/query-keys";
 import { categoryService } from "@/features/categories/services/category-service";
 import type { CategoryResponse, UpdateCategoryDTO } from "@/features/categories/types/category";
+import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import type { NormalizedApiError } from "@/services/api";
 
 type UpdateCategoryVariables = {
@@ -20,6 +21,7 @@ export function useUpdateCategory() {
     onSuccess: (_, { id }) => {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.all });
       void queryClient.invalidateQueries({ queryKey: categoryKeys.detail(id) });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     },
     retry: false,
   });

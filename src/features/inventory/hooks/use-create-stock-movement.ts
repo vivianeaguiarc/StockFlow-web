@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { stockMovementKeys } from "@/features/inventory/constants/query-keys";
 import { stockMovementService } from "@/features/inventory/services/stock-movement-service";
 import type {
@@ -19,6 +20,7 @@ export function useCreateStockMovement() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: stockMovementKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.all });
+      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
     },
     retry: false,
   });

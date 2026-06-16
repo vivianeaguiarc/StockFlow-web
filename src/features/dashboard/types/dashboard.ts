@@ -1,11 +1,15 @@
 export type MetricTrend = "positive" | "negative" | "warning" | "neutral";
 
-export type DashboardMetric = {
-  id: string;
-  label: string;
-  value: number;
-  helperText?: string;
-  trend?: MetricTrend;
+export type MetricFormat = "number" | "currency";
+
+/** Métricas agregadas retornadas pelo service de dashboard. */
+export type DashboardMetrics = {
+  totalProducts: number;
+  lowStockProducts: number;
+  criticalAlertsCount: number;
+  totalCategories: number;
+  recentMovementsCount: number;
+  estimatedStockValue?: number;
 };
 
 export type StockAlertSeverity = "critical" | "warning";
@@ -29,16 +33,19 @@ export type RecentActivity = {
   occurredAt: string;
 };
 
-export type DashboardData = {
-  metrics: DashboardMetric[];
+/** Resposta consolidada do dashboard (API dedicada ou agregação temporária). */
+export type DashboardResponse = {
+  metrics: DashboardMetrics;
   stockAlerts: StockAlert[];
   recentActivities: RecentActivity[];
 };
 
-export type DashboardStatus = "loading" | "success" | "empty" | "error";
-
-export type DashboardState =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "empty" }
-  | { status: "success"; data: DashboardData };
+/** Representação visual de uma métrica nos cards do dashboard. */
+export type DashboardMetric = {
+  id: string;
+  label: string;
+  value: number;
+  helperText?: string;
+  trend?: MetricTrend;
+  format?: MetricFormat;
+};

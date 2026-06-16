@@ -1,5 +1,4 @@
 import {
-  Alert,
   Badge,
   Card,
   CardContent,
@@ -15,8 +14,6 @@ import { cn } from "@/utils/cn";
 export type RecentActivityCardProps = {
   activities?: RecentActivity[];
   isLoading?: boolean;
-  hasError?: boolean;
-  errorMessage?: string;
   className?: string;
 };
 
@@ -38,8 +35,6 @@ function formatActivityDate(isoDate: string): string {
 export function RecentActivityCard({
   activities = [],
   isLoading = false,
-  hasError = false,
-  errorMessage = "Não foi possível carregar as atividades recentes.",
   className,
 }: RecentActivityCardProps) {
   return (
@@ -62,10 +57,6 @@ export function RecentActivityCard({
               </div>
             ))}
           </div>
-        ) : hasError ? (
-          <Alert variant="error" title="Erro ao carregar">
-            {errorMessage}
-          </Alert>
         ) : activities.length === 0 ? (
           <EmptyState
             compact

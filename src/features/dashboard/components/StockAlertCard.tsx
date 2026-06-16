@@ -1,5 +1,4 @@
 import {
-  Alert,
   Badge,
   Card,
   CardContent,
@@ -15,8 +14,6 @@ import { cn } from "@/utils/cn";
 export type StockAlertCardProps = {
   alerts?: StockAlert[];
   isLoading?: boolean;
-  hasError?: boolean;
-  errorMessage?: string;
   className?: string;
 };
 
@@ -25,13 +22,7 @@ const severityConfig = {
   warning: { label: "Atenção", variant: "warning" as const },
 };
 
-export function StockAlertCard({
-  alerts = [],
-  isLoading = false,
-  hasError = false,
-  errorMessage = "Não foi possível carregar os alertas de estoque.",
-  className,
-}: StockAlertCardProps) {
+export function StockAlertCard({ alerts = [], isLoading = false, className }: StockAlertCardProps) {
   return (
     <Card elevated className={cn("h-full", className)}>
       <CardHeader className="flex flex-row items-start justify-between gap-3 space-y-0">
@@ -39,7 +30,7 @@ export function StockAlertCard({
           <CardTitle>Alertas de estoque</CardTitle>
           <CardDescription>Produtos abaixo do nível mínimo configurado.</CardDescription>
         </div>
-        {!isLoading && !hasError ? (
+        {!isLoading ? (
           <Badge variant={alerts.length > 0 ? "warning" : "secondary"} dot>
             {alerts.length}
           </Badge>
@@ -52,10 +43,6 @@ export function StockAlertCard({
               <Skeleton key={index} variant="rectangular" height={80} />
             ))}
           </div>
-        ) : hasError ? (
-          <Alert variant="error" title="Erro ao carregar">
-            {errorMessage}
-          </Alert>
         ) : alerts.length === 0 ? (
           <EmptyState
             compact

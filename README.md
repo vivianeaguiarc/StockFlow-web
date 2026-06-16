@@ -31,7 +31,8 @@ Frontend do **StockFlow** — sistema de gestão de estoque e catálogo de produ
 ### Dashboard
 
 - Visão geral com métricas, alertas de estoque baixo e atividades recentes
-- **Dados mock** (ainda sem integração com API de resumo)
+- Dados reais via React Query (`useDashboardMetrics` + `dashboardService.getMetrics()`)
+- Agregação temporária no frontend a partir de produtos, categorias e movimentações (até existir `GET /dashboard` no backend)
 
 ### Produtos (`/products`)
 
@@ -147,6 +148,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8080
 | Categorias | GET, POST        | `/categories`                 |
 | Categorias | GET, PUT, DELETE | `/categories/:id`             |
 | Estoque    | GET, POST        | `/stock-movements`            |
+| Dashboard  | GET (opcional)   | `/dashboard`                  |
 
 ### Query params comuns (listagens)
 
@@ -163,6 +165,7 @@ Os services normalizam respostas da API (formatos alternativos de payload, nomes
 - Query keys hierárquicas por feature (ex.: `['products', filtros]`)
 - Mutations invalidam o cache do domínio afetado
 - Movimentações de estoque também invalidam `products` para refletir quantidade atualizada
+- Mutations de produtos, categorias e estoque invalidam `dashboard` para atualizar métricas
 - Listagens usam `keepPreviousData` para transição suave na paginação
 
 ---
@@ -226,6 +229,35 @@ npm run format:check  # Verificar formatação
 - **CRUD Pattern** — dialogs de criação, edição e exclusão
 - **Domain Driven Frontend** — formulários condicionais por regra de negócio (movimentação de estoque)
 - **Data Table Pattern** — TanStack Table com colunas por feature e `DataTable` reutilizável
+
+---
+
+## Dashboard
+
+O dashboard consome dados reais da API usando **React Query**.
+
+### Métricas exibidas
+
+- Total de produtos
+- Produtos com baixo estoque
+- Categorias cadastradas
+- Movimentações recentes
+- Valor estimado em estoque (quando produtos possuem preço)
+- Alertas operacionais
+
+### Conceitos aplicados
+
+- Server State
+- Aggregated Data
+- React Query Cache
+- Loading/Error/Empty States
+
+### Fluxo de dados
+
+1. `useDashboardMetrics` dispara `dashboardService.getMetrics()`
+2. O service tenta `GET /dashboard`; se retornar 404, agrega dados de `/products`, `/categories` e `/stock-movements`
+3. `dashboard-mappers` transforma a resposta em cards, alertas e atividades
+4. `DashboardSummary` renderiza métricas, `StockAlertCard` e `RecentActivityCard`
 
 ---
 

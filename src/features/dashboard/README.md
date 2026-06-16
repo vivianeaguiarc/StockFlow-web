@@ -7,28 +7,33 @@ Feature do **dashboard** — primeira tela privada após o login.
 ```
 features/dashboard/
 ├── components/
-│   ├── DashboardHeader.tsx      # Saudação personalizada
-│   ├── DashboardSummary.tsx     # Composição principal da página
-│   ├── MetricCard.tsx           # Card de métrica + grid
-│   ├── RecentActivityCard.tsx   # Lista de atividades
-│   └── StockAlertCard.tsx       # Alertas de estoque baixo
+│   ├── DashboardHeader.tsx
+│   ├── DashboardSummary.tsx
+│   ├── MetricCard.tsx
+│   ├── RecentActivityCard.tsx
+│   └── StockAlertCard.tsx
+├── constants/
+│   ├── dashboard.ts           # Limites de fetch e path da API
+│   └── query-keys.ts
 ├── hooks/
-│   └── use-dashboard.ts         # Carregamento (mock → API futura)
+│   └── use-dashboard-metrics.ts
 ├── mocks/
-│   └── dashboard-mock.ts        # Dados temporários
-└── types/
-    └── dashboard.ts             # Tipagens compartilhadas
+│   └── dashboard-mock.ts      # Referência para dev/testes visuais
+├── services/
+│   └── dashboard-service.ts
+├── types/
+│   └── dashboard.ts
+└── utils/
+    └── dashboard-mappers.ts
 ```
 
 ## Estados suportados
 
 - **loading** — Skeletons nos cards
-- **success** — Dados mockados
-- **empty** — Métricas zeradas + EmptyState nas listas
-- **error** — Alert + botão "Tentar novamente"
+- **success** — Métricas e listas com dados da API
+- **empty** — Nenhum produto, categoria ou movimentação cadastrada
+- **error** — Alert com botão "Tentar novamente"
 
-Para testar cenários, altere `DASHBOARD_MOCK_SCENARIO` em `mocks/dashboard-mock.ts`.
+## Integração com API
 
-## Integração futura com API
-
-Substituir `useDashboard` por `useQuery` + `dashboardService.getSummary()` mantendo os mesmos tipos e componentes.
+`dashboardService.getMetrics()` tenta `GET /dashboard`. Se o endpoint não existir (404), agrega métricas a partir dos domínios existentes. Essa agregação no frontend é temporária — o ideal é migrar para um endpoint dedicado no backend.
