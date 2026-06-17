@@ -24,17 +24,17 @@ export function Header({ className, onMenuClick }: HeaderProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 w-full max-w-full overflow-hidden border-b border-border/80 bg-surface/80 backdrop-blur-md",
+        "sticky top-0 z-30 w-full max-w-full border-b border-border/80 bg-surface/80 backdrop-blur-md",
         "pt-[env(safe-area-inset-top)]",
         className,
       )}
     >
-      <div className="flex min-h-16 w-full max-w-full items-center justify-between gap-2 px-3 sm:px-4 md:px-6">
-        <div className="flex min-w-0 flex-1 items-center gap-2">
+      <div className="mx-auto flex min-h-14 w-full max-w-full items-center gap-3 px-3 sm:min-h-16 sm:px-4 md:px-6">
+        <div className="flex min-w-0 flex-1 items-center gap-2.5 lg:flex-none">
           <Button
             variant="outline"
             size="sm"
-            className="size-11 shrink-0 px-0 lg:hidden"
+            className="size-10 shrink-0 px-0 lg:hidden"
             onClick={onMenuClick}
             aria-label="Abrir menu de navegação"
           >
@@ -49,7 +49,9 @@ export function Header({ className, onMenuClick }: HeaderProps) {
           </Button>
 
           <div className="min-w-0 lg:hidden">
-            <p className="truncate text-sm font-semibold text-foreground">{t("appName")}</p>
+            <p className="truncate text-sm font-semibold leading-tight text-foreground">
+              {t("appName")}
+            </p>
           </div>
 
           {isDemoMode ? (
@@ -62,23 +64,27 @@ export function Header({ className, onMenuClick }: HeaderProps) {
           ) : null}
         </div>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-1.5">
+        <div className="hidden shrink-0 items-center gap-2 lg:flex">
+          <LanguageSwitcher compact />
+          <TenantSwitcher compact />
+          <RealtimeStatusBadge compact />
+        </div>
+
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {isDemoMode ? (
             <span
-              className="inline-flex size-2.5 shrink-0 rounded-full bg-warning lg:hidden"
+              className="inline-flex size-2 shrink-0 rounded-full bg-warning lg:hidden"
               title="Modo demo ativo"
               aria-label="Modo demo ativo"
             />
           ) : null}
 
-          <LanguageSwitcher compact className="hidden lg:inline-flex" />
-          <TenantSwitcher compact className="hidden lg:inline-flex" />
+          <div className="lg:hidden">
+            <RealtimeStatusBadge iconOnly />
+          </div>
 
-          <RealtimeStatusBadge iconOnly className="lg:hidden" />
-          <RealtimeStatusBadge compact className="hidden lg:inline-flex" />
-
-          <NotificationBell className="size-11 shrink-0 px-0" />
-          <ThemeToggle className="size-11 shrink-0" />
+          <NotificationBell className="size-10 shrink-0 px-0" />
+          <ThemeToggle className="size-10 shrink-0" />
         </div>
       </div>
     </header>

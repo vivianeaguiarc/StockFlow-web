@@ -28,7 +28,7 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
   };
 
   return (
-    <label className={cn("inline-flex w-full flex-col gap-1 sm:w-auto", className)}>
+    <label className={cn("flex w-full flex-col gap-1 sm:w-auto", className)}>
       {!compact ? (
         <span className="text-xs font-medium text-muted-foreground">{t("language")}</span>
       ) : (
@@ -36,7 +36,8 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
       )}
       <select
         className={cn(
-          "h-11 w-full rounded-md border border-border bg-surface px-2.5 text-sm text-foreground sm:h-9 sm:w-auto",
+          "h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground sm:h-9 sm:w-auto",
+          compact && "max-w-[8.5rem] sm:max-w-[9.5rem]",
           isPending && "opacity-70",
         )}
         value={locale}

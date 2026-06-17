@@ -31,7 +31,7 @@ export function TenantSwitcher({ className, compact = false }: TenantSwitcherPro
   return (
     <label
       className={cn(
-        "inline-flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2",
+        "flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2",
         className,
       )}
     >
@@ -40,8 +40,8 @@ export function TenantSwitcher({ className, compact = false }: TenantSwitcherPro
       </span>
       <select
         className={cn(
-          "h-11 w-full rounded-md border border-border bg-surface px-2.5 text-sm text-foreground sm:h-9",
-          compact ? "max-w-[9.5rem] sm:max-w-[11rem]" : "sm:max-w-[11rem]",
+          "h-10 w-full min-w-0 rounded-md border border-border bg-surface px-2 text-sm text-foreground sm:h-9 sm:w-auto",
+          compact ? "max-w-[8.5rem] sm:max-w-[10rem]" : "sm:max-w-[11rem]",
           isLoading && "opacity-70",
         )}
         value={activeTenantId ?? ""}

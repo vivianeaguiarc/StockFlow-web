@@ -60,9 +60,9 @@ export function RealtimeStatusBadge({
       className={cn(
         "inline-flex shrink-0 items-center justify-center rounded-full border font-medium",
         iconOnly
-          ? "size-11"
+          ? "size-10"
           : compact
-            ? "gap-1.5 px-2.5 py-1 text-xs"
+            ? "h-8 gap-1.5 px-2.5 text-xs"
             : "gap-1.5 px-2.5 py-1 text-xs",
         canReconnect ? "cursor-pointer hover:opacity-90" : "cursor-default",
         config.className,
