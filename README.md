@@ -528,6 +528,36 @@ O RBAC visual **não substitui** validação no backend. Ocultar um botão melho
 
 ---
 
+## Executive Dashboard
+
+Camada analítica gerencial acima da visão operacional — KPIs, insights automáticos e gráficos executivos.
+
+### KPIs
+
+- Valor total do estoque
+- Produtos em risco (atenção / crítico)
+- Categoria e produto mais movimentados
+- Total de entradas e saídas
+- Taxa de movimentação (% do estoque)
+
+### Analytics
+
+- Valor financeiro por categoria
+- Ranking de produtos movimentados
+- Tendência entradas vs saídas
+- Risco operacional (estoque abaixo do mínimo)
+- **Executive Summary** com insights automáticos
+
+### Conceitos Aplicados
+
+- **Business Intelligence** — agregação client-side de produtos e movimentações
+- **KPI** — indicadores com níveis visual (positivo · atenção · crítico)
+- **Analytics Dashboard** — suporte à decisão gerencial sem alterar o backend
+
+**Implementação:** `src/features/dashboard/components/executive/` · agregação em `executive-dashboard-mappers.ts`
+
+---
+
 ## Reporting & Export
 
 Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.

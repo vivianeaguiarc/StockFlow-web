@@ -39,6 +39,7 @@ export type DashboardResponse = {
   stockAlerts: StockAlert[];
   recentActivities: RecentActivity[];
   charts: DashboardChartsData;
+  executive: ExecutiveDashboardData;
 };
 
 export type CategoryStockChartPoint = {
@@ -66,6 +67,61 @@ export type DashboardChartsData = {
   stockByCategory: CategoryStockChartPoint[];
   movementFlow: MovementFlowChartPoint[];
   lowStock: LowStockChartPoint[];
+};
+
+/** Nível visual para indicadores executivos (positivo · atenção · crítico). */
+export type ExecutiveIndicatorLevel = "positive" | "attention" | "critical";
+
+export type ExecutiveKpi = {
+  id: string;
+  label: string;
+  value: number;
+  format?: MetricFormat | "percent";
+  level: ExecutiveIndicatorLevel;
+  helperText?: string;
+};
+
+export type ExecutiveInsight = {
+  id: string;
+  message: string;
+  level: ExecutiveIndicatorLevel;
+};
+
+export type InventoryValueChartPoint = {
+  category: string;
+  value: number;
+};
+
+export type TopProductChartPoint = {
+  productName: string;
+  movementCount: number;
+  totalQuantity: number;
+};
+
+export type MovementTrendChartPoint = {
+  period: string;
+  entries: number;
+  exits: number;
+};
+
+export type RiskChartPoint = {
+  id: string;
+  productName: string;
+  currentStock: number;
+  minimumStock: number;
+};
+
+export type ExecutiveChartsData = {
+  inventoryValue: InventoryValueChartPoint[];
+  topProducts: TopProductChartPoint[];
+  movementTrend: MovementTrendChartPoint[];
+  risk: RiskChartPoint[];
+};
+
+export type ExecutiveDashboardData = {
+  kpis: ExecutiveKpi[];
+  insights: ExecutiveInsight[];
+  charts: ExecutiveChartsData;
 };
 
 /** Representação visual de uma métrica nos cards do dashboard. */

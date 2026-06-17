@@ -2,15 +2,16 @@ import "./globals.css";
 
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { resolveDemoAuthEnabled } from "@/constants/env.server";
+import { THEME_INIT_SCRIPT } from "@/constants/theme";
 import { AuthProvider } from "@/providers/auth-provider";
 import { DemoRoleProvider } from "@/providers/demo-role-provider";
 import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
-import { ThemeScript } from "@/providers/theme-script";
 import { ToastProvider } from "@/providers/toast-provider";
 
 const geistSans = Geist({
@@ -43,10 +44,13 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <head>
-        <ThemeScript />
-      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
+        {/* beforeInteractive injeta no <head> antes da hidratação (anti-flash de tema) */}
+        <Script
+          id="stockflow-theme-init"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
+        />
         <EnvConfigProvider isDemoAuthEnabled={isDemoAuthEnabled}>
           <ThemeProvider>
             <ReactQueryProvider>

@@ -37,6 +37,10 @@ export function ThemeProvider({ children }: PropsWithChildren) {
       return "light";
     }
 
+    if (document.documentElement.classList.contains("dark")) {
+      return "dark";
+    }
+
     return resolveTheme(readStoredTheme());
   });
 

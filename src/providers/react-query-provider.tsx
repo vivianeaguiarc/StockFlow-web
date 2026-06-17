@@ -1,9 +1,10 @@
 "use client";
 
 import { QueryClient, type QueryClientConfig, QueryClientProvider } from "@tanstack/react-query";
-import { ReactQueryDevtools } from "@tanstack/react-query-devtools";
 import type { PropsWithChildren } from "react";
 import { useState } from "react";
+
+import { ReactQueryDevtools } from "@/providers/react-query-devtools";
 
 const queryClientConfig: QueryClientConfig = {
   defaultOptions: {
@@ -35,7 +36,9 @@ export function ReactQueryProvider({ children }: PropsWithChildren) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {process.env.NODE_ENV === "development" ? <ReactQueryDevtools /> : null}
+      {process.env.NODE_ENV === "development" ? (
+        <ReactQueryDevtools initialIsOpen={false} buttonPosition="bottom-left" />
+      ) : null}
     </QueryClientProvider>
   );
 }

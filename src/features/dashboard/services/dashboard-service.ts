@@ -12,6 +12,10 @@ import {
   calculateEstimatedStockValue,
   mapMovementsToRecentActivities,
 } from "@/features/dashboard/utils/dashboard-mappers";
+import {
+  buildExecutiveDashboardData,
+  createEmptyExecutiveDashboard,
+} from "@/features/dashboard/utils/executive-dashboard-mappers";
 import { stockMovementService } from "@/features/inventory/services/stock-movement-service";
 import type { StockMovement } from "@/features/inventory/types/stock-movement";
 import { productService } from "@/features/products/services/product-service";
@@ -79,6 +83,7 @@ function normalizeDashboardResponse(data: unknown): DashboardResponse {
     stockAlerts,
     recentActivities,
     charts: buildDashboardChartData([], [], stockAlerts),
+    executive: createEmptyExecutiveDashboard(),
   };
 }
 
@@ -150,6 +155,7 @@ function buildDashboardResponseFromDomain(domain: DashboardDomainData): Dashboar
       domain.movements.slice(0, DASHBOARD_RECENT_MOVEMENTS_LIMIT),
     ),
     charts: buildDashboardChartData(domain.products, domain.movements, stockAlerts),
+    executive: buildExecutiveDashboardData(domain.products, domain.movements),
   };
 }
 
@@ -181,6 +187,7 @@ export const dashboardService = {
           ? aggregated.recentActivities
           : dedicated.recentActivities,
         charts: aggregated.charts,
+        executive: aggregated.executive,
       };
     } catch (error) {
       if (dedicated) {

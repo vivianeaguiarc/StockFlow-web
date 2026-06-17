@@ -6,5 +6,4 @@ export { EnvConfigProvider, useEnvConfig, useIsDemoAuthEnabled } from "./env-con
 export { ReactQueryProvider } from "./react-query-provider";
 export type { ThemeContextValue } from "./theme-provider";
 export { ThemeProvider, useThemeContext } from "./theme-provider";
-export { ThemeScript } from "./theme-script";
 export { ToastProvider } from "./toast-provider";

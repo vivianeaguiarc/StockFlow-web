@@ -4,6 +4,7 @@ import {
   buildStockAlerts,
   mapMovementsToRecentActivities,
 } from "@/features/dashboard/utils/dashboard-mappers";
+import { buildExecutiveDashboardData } from "@/features/dashboard/utils/executive-dashboard-mappers";
 
 import { DEMO_STOCK_MOVEMENTS } from "./inventory";
 import { DEMO_PRODUCTS } from "./products";
@@ -38,5 +39,6 @@ export function getDemoDashboardMetrics(): DashboardResponse {
     stockAlerts,
     recentActivities: mapMovementsToRecentActivities(recentMovements),
     charts: buildDashboardChartData(DEMO_PRODUCTS, DEMO_STOCK_MOVEMENTS, stockAlerts),
+    executive: buildExecutiveDashboardData(DEMO_PRODUCTS, DEMO_STOCK_MOVEMENTS),
   };
 }

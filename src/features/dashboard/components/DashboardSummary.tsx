@@ -4,6 +4,7 @@ import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import { Button, EmptyState } from "@/components/ui";
 import { DashboardChartsGrid } from "@/features/dashboard/components/charts/DashboardChartsGrid";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
+import { ExecutiveDashboardSection } from "@/features/dashboard/components/executive/ExecutiveDashboardSection";
 import { MetricCardGrid } from "@/features/dashboard/components/MetricCard";
 import { RecentActivityCard } from "@/features/dashboard/components/RecentActivityCard";
 import { StockAlertCard } from "@/features/dashboard/components/StockAlertCard";
@@ -48,6 +49,18 @@ export function DashboardSummary() {
         />
       ) : (
         <>
+          <ExecutiveDashboardSection
+            executive={data?.executive}
+            isLoading={isLoading}
+            isFetching={isFetching && !isLoading}
+          />
+
+          <div className="flex flex-col gap-3 border-t border-border/70 pt-8">
+            <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+              Visão operacional
+            </h2>
+          </div>
+
           <MetricCardGrid
             metrics={metrics}
             isLoading={isLoading}

@@ -12,7 +12,21 @@ import { Button } from "@/components/ui";
 import type { CookieConsentStatus } from "@/constants/privacy";
 import { cn } from "@/utils/cn";
 
+function subscribeNoop() {
+  return () => {};
+}
+
+function getClientSnapshot() {
+  return true;
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
 export function CookieConsentBanner() {
+  const isMounted = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
+
   const storedStatus = useSyncExternalStore(
     subscribeCookieConsent,
     getCookieConsentSnapshot,
@@ -25,7 +39,7 @@ export function CookieConsentBanner() {
 
   const consentStatus = localStatus !== undefined ? localStatus : storedStatus;
 
-  if (consentStatus !== "unset") {
+  if (!isMounted || consentStatus !== "unset") {
     return null;
   }
 

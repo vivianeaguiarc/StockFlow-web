@@ -28,6 +28,13 @@ const eslintConfig = defineConfig([
       "react-hooks/rules-of-hooks": "off",
     },
   },
+  {
+    files: ["src/app/layout.tsx"],
+    rules: {
+      // App Router: beforeInteractive é suportado no root layout (Next.js docs).
+      "@next/next/no-before-interactive-script-outside-document": "off",
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

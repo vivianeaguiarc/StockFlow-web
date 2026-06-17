@@ -3,6 +3,7 @@
  * O dashboard em produção consome a API via `dashboardService.getMetrics()`.
  */
 import type { DashboardResponse } from "@/features/dashboard/types/dashboard";
+import { createEmptyExecutiveDashboard } from "@/features/dashboard/utils/executive-dashboard-mappers";
 
 export const dashboardDevMock: DashboardResponse = {
   metrics: {
@@ -52,4 +53,5 @@ export const dashboardDevMock: DashboardResponse = {
       },
     ],
   },
+  executive: createEmptyExecutiveDashboard(),
 };
