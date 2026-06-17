@@ -17,10 +17,11 @@ export default async function RegisterPage() {
       </header>
 
       <Card padding="md" className="bg-muted/30">
-        <p
-          className="text-sm text-muted-foreground"
-          dangerouslySetInnerHTML={{ __html: t.raw("registerDemoHint") }}
-        />
+        <p className="text-sm text-muted-foreground">
+          {t.rich("registerDemoHint", {
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
+        </p>
       </Card>
 
       <Link

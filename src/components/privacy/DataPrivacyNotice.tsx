@@ -1,4 +1,6 @@
-import { getTranslations } from "next-intl/server";
+"use client";
+
+import { useTranslations } from "next-intl";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
 import { Link } from "@/i18n/routing";
@@ -9,9 +11,9 @@ export type DataPrivacyNoticeProps = {
   compact?: boolean;
 };
 
-export async function DataPrivacyNotice({ className, compact = false }: DataPrivacyNoticeProps) {
-  const t = await getTranslations("privacyNotice");
-  const tCommon = await getTranslations("common");
+export function DataPrivacyNotice({ className, compact = false }: DataPrivacyNoticeProps) {
+  const t = useTranslations("privacyNotice");
+  const tCommon = useTranslations("common");
 
   if (compact) {
     return (

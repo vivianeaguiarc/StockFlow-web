@@ -1,3 +1,4 @@
+import { type AppLocale, defaultLocale, locales } from "@/i18n/config";
 import { clearDemoSession, hasDemoSessionMarker } from "@/services/auth/demo-session";
 import { clearTokens } from "@/services/auth/token-storage";
 
@@ -5,8 +6,24 @@ function isBrowser(): boolean {
   return typeof window !== "undefined";
 }
 
+function resolveLocaleFromPathname(pathname: string): AppLocale {
+  const segment = pathname.split("/").filter(Boolean)[0];
+
+  if (segment && locales.includes(segment as AppLocale)) {
+    return segment as AppLocale;
+  }
+
+  return defaultLocale;
+}
+
 function isLoginPath(pathname: string): boolean {
-  return pathname === "/login" || pathname.startsWith("/login/");
+  if (pathname === "/login" || pathname.startsWith("/login/")) {
+    return true;
+  }
+
+  return locales.some(
+    (locale) => pathname === `/${locale}/login` || pathname.startsWith(`/${locale}/login/`),
+  );
 }
 
 function isAuthLoginRequest(url?: string): boolean {
@@ -23,7 +40,7 @@ export function clearSession(): void {
 }
 
 /**
- * Redireciona para login preservando a rota atual (quando aplicável).
+ * Redireciona para login preservando locale e a rota atual (quando aplicável).
  */
 export function redirectToLogin(): void {
   if (!isBrowser()) return;
@@ -32,10 +49,11 @@ export function redirectToLogin(): void {
 
   if (isLoginPath(pathname)) return;
 
+  const locale = resolveLocaleFromPathname(pathname);
   const redirectTarget = `${pathname}${search}`;
   const redirectParam = encodeURIComponent(redirectTarget);
 
-  window.location.assign(`/login?redirect=${redirectParam}`);
+  window.location.assign(`/${locale}/login?redirect=${redirectParam}`);
 }
 
 /**

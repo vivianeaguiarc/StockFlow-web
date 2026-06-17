@@ -7,7 +7,7 @@ Use antes de cada deploy em **Production** na Vercel ou ao publicar uma release 
 ## Qualidade de código
 
 - [ ] **Build passando** — `npm run build`
-- [ ] **Testes passando** — `npm run test` (38+ testes)
+- [ ] **Testes passando** — `npm run test` (43 testes)
 - [ ] **Lint sem erros** — `npm run lint`
 - [ ] **Typecheck OK** — `npm run typecheck`
 - [ ] **CI verde** — GitHub Actions (`.github/workflows/ci.yml`)
@@ -25,10 +25,12 @@ Use antes de cada deploy em **Production** na Vercel ou ao publicar uma release 
 
 ## Variáveis e segurança
 
-- [ ] **Variáveis configuradas** na Vercel:
+- [ ] **Variáveis configuradas** na Vercel (ver [`.env.example`](../.env.example))
   - `NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api`
   - `NEXT_PUBLIC_ENABLE_DEMO_AUTH` (`true` para demo / `false` para JWT exclusivo)
-- [ ] **`.env.local` não commitado** — verificar `git status`
+  - `NEXT_PUBLIC_SENTRY_DSN` (opcional — observabilidade)
+- [ ] **Headers de segurança** — CSP e OWASP aplicados (`src/constants/security-headers.ts`)
+- [ ] **Prontidão para produção** — [`production-readiness.md`](./production-readiness.md) revisado
 - [ ] **Nenhuma credencial** no repositório
 - [ ] **CORS no backend** — origem Vercel autorizada
 
@@ -75,6 +77,7 @@ npm run build && npm run start
 ## Referências
 
 - [`deployment.md`](./deployment.md) — guia completo de deploy Vercel + Render
+- [`production-readiness.md`](./production-readiness.md) — checklist segurança, LGPD, performance, a11y
 - [`.env.example`](../.env.example) — template de variáveis
 
 **Versão:** _preencher (ex.: 0.1.0)_  

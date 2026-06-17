@@ -1,14 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { GuestGuard } from "@/features/auth/components/GuestGuard";
-import { mockRouterReplace } from "@/test/mocks/next-navigation";
+import { mockRouterReplace } from "@/test/mocks/i18n-routing";
 import { createMockSession } from "@/test/mocks/session";
 import { renderWithProviders, screen } from "@/test/test-utils";
-
-vi.mock("next/navigation", async () => {
-  const mocks = await import("@/test/mocks/next-navigation");
-  return mocks.createNextNavigationMocks();
-});
 
 const useSessionMock = vi.fn();
 

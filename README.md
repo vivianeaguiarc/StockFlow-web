@@ -37,7 +37,7 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 | 📖 **Swagger**   | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
 | 🎨 **Storybook** | _[URL_STORYBOOK — Chromatic, GitHub Pages ou Vercel]_                                                | 🔜 Pendente   |
 
-> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: `[docs/deployment.md](docs/deployment.md)` · Auditoria pós-deploy: `[docs/visual-audit-report.md](docs/visual-audit-report.md)`
+> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: `[docs/deployment.md](docs/deployment.md)` · Prontidão para produção: `[docs/production-readiness.md](docs/production-readiness.md)` · Auditoria pós-deploy: `[docs/visual-audit-report.md](docs/visual-audit-report.md)`
 
 ---
 
@@ -798,6 +798,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 #### Added
 
+- Hardening de produção: headers OWASP/CSP, redirect 401 com locale, `.env.example` documentado
+- Checklist de prontidão: [`docs/production-readiness.md`](docs/production-readiness.md)
+
+#### Added
+
 - Observabilidade com Sentry (error tracking, performance, Error Boundary, sanitização de dados sensíveis)
 - Storybook com stories do Design System, feedback e layout
 - Suíte de testes Vitest + React Testing Library
@@ -837,6 +842,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `[docs/production-readiness.md](docs/production-readiness.md)`                 | Checklist segurança, LGPD, performance, deploy    |
 | `[docs/visual-audit-report.md](docs/visual-audit-report.md)`                   | Auditoria visual pós-deploy para recrutadores     |
 | `[docs/deployment.md](docs/deployment.md)`                                     | Deploy Vercel + Render, env vars, troubleshooting |
 | `[docs/release-checklist.md](docs/release-checklist.md)`                       | Checklist antes de cada release                   |

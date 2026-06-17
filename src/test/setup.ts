@@ -3,6 +3,11 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+vi.mock("@/i18n/routing", async () => {
+  const mocks = await import("@/test/mocks/i18n-routing");
+  return mocks.createI18nRoutingMocks();
+});
+
 function createLocalStorageMock() {
   let store: Record<string, string> = {};
 

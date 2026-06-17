@@ -1,8 +1,10 @@
 import { QueryClient, type QueryClientConfig, QueryClientProvider } from "@tanstack/react-query";
 import { render, type RenderOptions } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import type { PropsWithChildren, ReactElement } from "react";
 import { vi } from "vitest";
 
+import messages from "@/i18n/messages/pt-BR.json";
 import type { AuthContextValue } from "@/providers/auth-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 
@@ -35,7 +37,11 @@ export function AllProviders({
   queryClient = createTestQueryClient(),
   withTheme = true,
 }: AllProvidersProps) {
-  const content = <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>;
+  const content = (
+    <NextIntlClientProvider locale="pt-BR" messages={messages}>
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    </NextIntlClientProvider>
+  );
 
   if (withTheme) {
     return <ThemeProvider>{content}</ThemeProvider>;

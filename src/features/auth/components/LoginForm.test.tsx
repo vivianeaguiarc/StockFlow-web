@@ -4,10 +4,9 @@ import { describe, expect, it, vi } from "vitest";
 import { LoginForm } from "@/features/auth/components/LoginForm";
 import { renderWithProviders, screen, waitFor } from "@/test/test-utils";
 
-vi.mock("next/navigation", async () => {
-  const mocks = await import("@/test/mocks/next-navigation");
-  return mocks.createNextNavigationMocks();
-});
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => new URLSearchParams(),
+}));
 
 vi.mock("@/providers/env-config-provider", () => ({
   useIsDemoAuthEnabled: () => false,
