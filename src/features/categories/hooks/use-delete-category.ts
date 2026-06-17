@@ -7,6 +7,7 @@ import { categoryKeys } from "@/features/categories/constants/query-keys";
 import { categoryService } from "@/features/categories/services/category-service";
 import { getCategoryErrorMessage } from "@/features/categories/utils/category-error";
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
+import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useDeleteCategory() {
@@ -19,6 +20,14 @@ export function useDeleteCategory() {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       showSuccess(TOAST_MESSAGES.category.deleted);
+      recordNotificationEvent({
+        title: "Categoria removida",
+        description: "Uma categoria foi excluída do sistema.",
+        type: "WARNING",
+        priority: "MEDIUM",
+        source: "categories",
+        href: "/categories",
+      });
     },
     onError: (error) => {
       showApiError(error, getCategoryErrorMessage, TOAST_MESSAGES.generic.actionFailed);

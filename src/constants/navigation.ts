@@ -5,6 +5,7 @@ export type NavigationIcon =
   | "inventory"
   | "reports"
   | "audit"
+  | "notifications"
   | "settings";
 
 export type NavigationItem = {
@@ -20,5 +21,6 @@ export const mainNavigation: NavigationItem[] = [
   { label: "Estoque", href: "/inventory", icon: "inventory" },
   { label: "Relatórios", href: "/relatorios", icon: "reports" },
   { label: "Auditoria", href: "/audit", icon: "audit" },
+  { label: "Notificações", href: "/notifications", icon: "notifications" },
   { label: "Configurações", href: "/configuracoes", icon: "settings" },
 ];

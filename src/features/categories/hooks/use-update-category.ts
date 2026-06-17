@@ -8,6 +8,7 @@ import { categoryService } from "@/features/categories/services/category-service
 import type { CategoryResponse, UpdateCategoryDTO } from "@/features/categories/types/category";
 import { getCategoryErrorMessage } from "@/features/categories/utils/category-error";
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
+import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import type { NormalizedApiError } from "@/services/api";
 
 type UpdateCategoryVariables = {
@@ -20,11 +21,19 @@ export function useUpdateCategory() {
 
   return useMutation<CategoryResponse, NormalizedApiError, UpdateCategoryVariables>({
     mutationFn: ({ id, payload }) => categoryService.update(id, payload),
-    onSuccess: (_, { id }) => {
+    onSuccess: (category, { id }) => {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.all });
       void queryClient.invalidateQueries({ queryKey: categoryKeys.detail(id) });
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       showSuccess(TOAST_MESSAGES.category.updated);
+      recordNotificationEvent({
+        title: "Categoria atualizada",
+        description: `${category.name} teve seus dados alterados.`,
+        type: "SUCCESS",
+        priority: "LOW",
+        source: "categories",
+        href: "/categories",
+      });
     },
     onError: (error) => {
       showApiError(error, getCategoryErrorMessage, TOAST_MESSAGES.generic.actionFailed);

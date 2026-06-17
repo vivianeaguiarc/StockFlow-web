@@ -2,11 +2,11 @@
 
 > Plataforma SaaS de **gestão de estoque** e catálogo de produtos — do cadastro ao rastreamento de movimentações, com dashboard analítico, auditoria e práticas de segurança alinhadas à LGPD.
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=next.js&logoColor=white)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![Vitest](https://img.shields.io/badge/Vitest-4.x-6E9F18?logo=vitest&logoColor=white)](https://vitest.dev/)
-[![Storybook](https://img.shields.io/badge/Storybook-10-FF4785?logo=storybook&logoColor=white)](https://storybook.js.org/)
+[TypeScript](https://www.typescriptlang.org/)
+[Next.js](https://nextjs.org/)
+[React](https://react.dev/)
+[Vitest](https://vitest.dev/)
+[Storybook](https://storybook.js.org/)
 
 ---
 
@@ -37,7 +37,7 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 | 📖 **Swagger**   | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
 | 🎨 **Storybook** | _[URL_STORYBOOK — Chromatic, GitHub Pages ou Vercel]_                                                | 🔜 Pendente   |
 
-> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: [`docs/deployment.md`](docs/deployment.md) · Auditoria pós-deploy: [`docs/visual-audit-report.md`](docs/visual-audit-report.md)
+> **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: `[docs/deployment.md](docs/deployment.md)` · Auditoria pós-deploy: `[docs/visual-audit-report.md](docs/visual-audit-report.md)`
 
 ---
 
@@ -62,15 +62,15 @@ Screenshots e GIFs deste repositório demonstram **funcionalidades reais** do St
 
 | Tipo           | Pasta                                    | Uso                                                          |
 | -------------- | ---------------------------------------- | ------------------------------------------------------------ |
-| 📸 Screenshots | [`docs/screenshots/`](docs/screenshots/) | Visão estática de cada módulo — ideal para README e LinkedIn |
-| 🎬 GIFs        | [`docs/gifs/`](docs/gifs/)               | Fluxos interativos — CRUD, login, movimentação de estoque    |
-| 🎨 Assets      | [`docs/assets/`](docs/assets/)           | Logos, banners e material auxiliar                           |
+| 📸 Screenshots | `[docs/screenshots/](docs/screenshots/)` | Visão estática de cada módulo — ideal para README e LinkedIn |
+| 🎬 GIFs        | `[docs/gifs/](docs/gifs/)`               | Fluxos interativos — CRUD, login, movimentação de estoque    |
+| 🎨 Assets      | `[docs/assets/](docs/assets/)`           | Logos, banners e material auxiliar                           |
 
 **Guias:**
 
-- [`docs/screenshots-guide.md`](docs/screenshots-guide.md) — quais telas capturar e como nomear
-- [`docs/demo-script.md`](docs/demo-script.md) — roteiro para demo ao vivo ou gravação
-- [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md) — checklist antes de publicar
+- `[docs/screenshots-guide.md](docs/screenshots-guide.md)` — quais telas capturar e como nomear
+- `[docs/demo-script.md](docs/demo-script.md)` — roteiro para demo ao vivo ou gravação
+- `[docs/recruiter-checklist.md](docs/recruiter-checklist.md)` — checklist antes de publicar
 
 > Após adicionar imagens, descomente as linhas `![...]` nas seções abaixo.
 
@@ -82,43 +82,29 @@ Capturas estáticas das principais telas. Salve os arquivos em `docs/screenshots
 
 ### Login
 
-<!-- ![Tela de login](docs/screenshots/login.png) -->
-
 _Placeholder — `docs/screenshots/login.png` · rota `/login`_
 
 ### Dashboard
-
-<!-- ![Dashboard](docs/screenshots/dashboard.png) -->
 
 _Placeholder — `docs/screenshots/dashboard.png` · rota `/dashboard`_
 
 ### Produtos
 
-<!-- ![Produtos](docs/screenshots/products.png) -->
-
 _Placeholder — `docs/screenshots/products.png` · rota `/products`_
 
 ### Categorias
-
-<!-- ![Categorias](docs/screenshots/categories.png) -->
 
 _Placeholder — `docs/screenshots/categories.png` · rota `/categories`_
 
 ### Estoque
 
-<!-- ![Estoque](docs/screenshots/inventory.png) -->
-
 _Placeholder — `docs/screenshots/inventory.png` · rota `/inventory`_
 
 ### Auditoria
 
-<!-- ![Auditoria](docs/screenshots/audit.png) -->
-
 _Placeholder — `docs/screenshots/audit.png` · rota `/audit`_
 
 ### Perfil
-
-<!-- ![Perfil do usuário](docs/screenshots/profile.png) -->
 
 _Placeholder — `docs/screenshots/profile.png` · menu do usuário no header_
 
@@ -130,31 +116,21 @@ GIFs animados dos fluxos principais. Salve os arquivos em `docs/gifs/` e descome
 
 ### Fluxo de Login
 
-<!-- ![Fluxo de login](docs/gifs/login-flow.gif) -->
-
 _Placeholder — `docs/gifs/login-flow.gif` · autenticação JWT ou modo demo_
 
 ### CRUD de Produtos
-
-<!-- ![CRUD de produtos](docs/gifs/products-crud.gif) -->
 
 _Placeholder — `docs/gifs/products-crud.gif` · criar, editar, filtrar e excluir_
 
 ### CRUD de Categorias
 
-<!-- ![CRUD de categorias](docs/gifs/categories-crud.gif) -->
-
 _Placeholder — `docs/gifs/categories-crud.gif` · gestão de categorias_
 
 ### Movimentação de Estoque
 
-<!-- ![Movimentação de estoque](docs/gifs/inventory-movement.gif) -->
-
 _Placeholder — `docs/gifs/inventory-movement.gif` · entrada, saída e ajuste_
 
 ### Dashboard
-
-<!-- ![Dashboard animado](docs/gifs/dashboard-tour.gif) -->
 
 _Placeholder — `docs/gifs/dashboard-tour.gif` · métricas, alertas e gráficos_
 
@@ -248,7 +224,7 @@ _Placeholder — `docs/gifs/dashboard-tour.gif` · métricas, alertas e gráfico
 
 **Fluxo resumido:** o frontend consome endpoints versionados (`/v1/...`) via Axios e React Query. O backend persiste entidades relacionais no PostgreSQL e utiliza Redis para cache e sessões. Logs de auditoria registram operações sensíveis para compliance e observabilidade.
 
-Documentação detalhada de integração: [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md)
+Documentação detalhada de integração: `[docs/frontend-backend-integration.md](docs/frontend-backend-integration.md)`
 
 ---
 
@@ -422,7 +398,7 @@ API local padrão: `http://localhost:8080/api` · Swagger: `http://localhost:808
 
 ### Frontend (`.env.local`)
 
-Template: [`.env.example`](.env.example)
+Template: `[.env.example](.env.example)`
 
 | Variável                       | Obrigatória | Descrição                                     |
 | ------------------------------ | ----------- | --------------------------------------------- |
@@ -440,7 +416,7 @@ NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
 NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 ```
 
-> **Vercel:** configure as mesmas variáveis em Settings → Environment Variables. Alterações exigem **redeploy**. Ver [`docs/deployment.md`](docs/deployment.md).
+> **Vercel:** configure as mesmas variáveis em Settings → Environment Variables. Alterações exigem **redeploy**. Ver `[docs/deployment.md](docs/deployment.md)`.
 
 ### Backend (`.env` — repositório da API)
 
@@ -478,9 +454,9 @@ NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
 npm run lint && npm run typecheck && npm run test && npm run build
 ```
 
-**Documentação completa:** [`docs/deployment.md`](docs/deployment.md) · **Checklist de release:** [`docs/release-checklist.md`](docs/release-checklist.md)
+**Documentação completa:** `[docs/deployment.md](docs/deployment.md)` · **Checklist de release:** `[docs/release-checklist.md](docs/release-checklist.md)`
 
-**CI/CD:** GitHub Actions (lint, typecheck, test, build) em [`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+**CI/CD:** GitHub Actions (lint, typecheck, test, build) em `[.github/workflows/ci.yml](.github/workflows/ci.yml)`
 
 ---
 
@@ -558,6 +534,28 @@ Camada analítica gerencial acima da visão operacional — KPIs, insights autom
 
 ---
 
+## Notification Center
+
+Central de notificações persistente no estilo GitHub/Jira — sino no header, drawer lateral e página `/notifications`.
+
+### Recursos
+
+- Notificações persistentes (localStorage, sem alteração no backend)
+- Lidas e não lidas com badge no sino
+- Activity Feed com histórico consultável
+- Busca e filtros (status, tipo, origem)
+- Integração com produtos, categorias, estoque, auditoria e exportação
+
+### Conceitos Aplicados
+
+- **Event Driven UI** — mutations disparam `recordNotificationEvent` além dos toasts
+- **Notification Center** — drawer + página dedicada com estado read/unread
+- **Activity Feed** — linha do tempo de eventos do sistema
+
+**Implementação:** `src/features/notifications/` · helper `notification-events.ts`
+
+---
+
 ## Reporting & Export
 
 Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.
@@ -624,7 +622,7 @@ PLAYWRIGHT_BASE_URL=https://stock-flow-web-six.vercel.app npm run test:e2e
 
 > Requer `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para os testes de login demo.
 
-**Estrutura:** [`e2e/`](e2e/) · configuração em [`playwright.config.ts`](playwright.config.ts)
+**Estrutura:** `[e2e/](e2e/)` · configuração em `[playwright.config.ts](playwright.config.ts)`
 
 ---
 
@@ -647,9 +645,9 @@ Decorators globais: `ThemeProvider`, `ToastProvider`, CSS global e alternância 
 
 Funcionalidades planejadas para próximas versões:
 
-- [ ] **RBAC visual** — controle de acesso por perfil na UI
-- [ ] **Exportação CSV** — produtos, movimentações e logs de auditoria
-- [ ] **Relatórios avançados** — filtros por período e dashboards customizáveis
+- [x] **RBAC visual** — controle de acesso por perfil na UI
+- [x] **Exportação CSV** — produtos, movimentações e logs de auditoria
+- [x] **Relatórios avançados** — filtros por período e dashboards customizáveis
 - [ ] **Multi-language** — internacionalização (i18n)
 - [ ] **WebSockets** — atualizações em tempo real de estoque
 - [ ] **PWA** — instalação offline e notificações push
@@ -675,8 +673,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 #### Added
 
 - Pipeline CI GitHub Actions (lint, typecheck, test, build)
-- Guia de deploy Vercel ([`docs/deployment.md`](docs/deployment.md))
-- Checklist de release ([`docs/release-checklist.md`](docs/release-checklist.md))
+- Guia de deploy Vercel (`[docs/deployment.md](docs/deployment.md)`)
+- Checklist de release (`[docs/release-checklist.md](docs/release-checklist.md)`)
 - `.env.example` padronizado para Vercel e desenvolvimento local
 - Seções **Live Demo** e **Deployment** no README
 
@@ -704,15 +702,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------- |
-| [`docs/visual-audit-report.md`](docs/visual-audit-report.md)                   | Auditoria visual pós-deploy para recrutadores     |
-| [`docs/deployment.md`](docs/deployment.md)                                     | Deploy Vercel + Render, env vars, troubleshooting |
-| [`docs/release-checklist.md`](docs/release-checklist.md)                       | Checklist antes de cada release                   |
-| [`docs/screenshots-guide.md`](docs/screenshots-guide.md)                       | Guia de capturas de tela                          |
-| [`docs/demo-script.md`](docs/demo-script.md)                                   | Roteiro de demonstração ao vivo                   |
-| [`docs/recruiter-checklist.md`](docs/recruiter-checklist.md)                   | Checklist antes de publicar no GitHub             |
-| [`docs/frontend-backend-integration.md`](docs/frontend-backend-integration.md) | Endpoints, JWT, payloads e troubleshooting        |
-| [`src/README.md`](src/README.md)                                               | Visão da arquitetura frontend                     |
-| [`src/features/*/README.md`](src/features/)                                    | Detalhes por módulo de negócio                    |
+| `[docs/visual-audit-report.md](docs/visual-audit-report.md)`                   | Auditoria visual pós-deploy para recrutadores     |
+| `[docs/deployment.md](docs/deployment.md)`                                     | Deploy Vercel + Render, env vars, troubleshooting |
+| `[docs/release-checklist.md](docs/release-checklist.md)`                       | Checklist antes de cada release                   |
+| `[docs/screenshots-guide.md](docs/screenshots-guide.md)`                       | Guia de capturas de tela                          |
+| `[docs/demo-script.md](docs/demo-script.md)`                                   | Roteiro de demonstração ao vivo                   |
+| `[docs/recruiter-checklist.md](docs/recruiter-checklist.md)`                   | Checklist antes de publicar no GitHub             |
+| `[docs/frontend-backend-integration.md](docs/frontend-backend-integration.md)` | Endpoints, JWT, payloads e troubleshooting        |
+| `[src/README.md](src/README.md)`                                               | Visão da arquitetura frontend                     |
+| `[src/features/*/README.md](src/features/)`                                    | Detalhes por módulo de negócio                    |
 
 ---
 

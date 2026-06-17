@@ -59,5 +59,6 @@ export const NAVIGATION_PERMISSIONS: Partial<Record<string, Permission>> = {
   "/inventory": "inventory:view",
   "/relatorios": "dashboard:view",
   "/audit": "audit:view",
+  "/notifications": "dashboard:view",
   "/configuracoes": "profile:view",
 };

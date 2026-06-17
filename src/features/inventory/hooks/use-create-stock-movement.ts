@@ -11,6 +11,7 @@ import type {
   StockMovementResponse,
 } from "@/features/inventory/types/stock-movement";
 import { getStockMovementErrorMessage } from "@/features/inventory/utils/stock-movement-error";
+import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { productKeys } from "@/features/products/constants/query-keys";
 import type { NormalizedApiError } from "@/services/api";
 
@@ -19,11 +20,24 @@ export function useCreateStockMovement() {
 
   return useMutation<StockMovementResponse, NormalizedApiError, CreateStockMovementDTO>({
     mutationFn: (payload) => stockMovementService.create(payload),
-    onSuccess: () => {
+    onSuccess: (movement) => {
       void queryClient.invalidateQueries({ queryKey: stockMovementKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.all });
       void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
       showSuccess(TOAST_MESSAGES.stockMovement.created);
+      const movementLabels = {
+        ENTRY: "Entrada",
+        EXIT: "Saída",
+        ADJUSTMENT: "Ajuste",
+      } as const;
+      recordNotificationEvent({
+        title: "Movimentação registrada",
+        description: `${movementLabels[movement.movementType]} de ${movement.quantity} unidade(s) registrada no estoque.`,
+        type: "INFO",
+        priority: "MEDIUM",
+        source: "inventory",
+        href: "/inventory",
+      });
     },
     onError: (error) => {
       showApiError(error, getStockMovementErrorMessage, TOAST_MESSAGES.generic.actionFailed);

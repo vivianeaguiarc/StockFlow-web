@@ -14,6 +14,7 @@ test.describe("Navigation", () => {
       { link: "Categorias", heading: "Categorias", path: "/categories" },
       { link: "Estoque", heading: "Movimentação de estoque", path: "/inventory" },
       { link: "Auditoria", heading: "Auditoria", path: "/audit" },
+      { link: "Notificações", heading: "Central de Notificações", path: "/notifications" },
       { link: "Configurações", heading: "Configurações", path: "/configuracoes" },
     ];
 

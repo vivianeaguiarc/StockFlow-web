@@ -8,6 +8,7 @@ import { exportToCsv } from "@/features/export/csv/export-to-csv";
 import { exportToExcel } from "@/features/export/excel/export-to-excel";
 import { exportToPdf } from "@/features/export/pdf/export-to-pdf";
 import type { ExportFormat, ExportSheet } from "@/features/export/utils/types";
+import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { useThemeContext } from "@/providers/theme-provider";
 import { cn } from "@/utils/cn";
 
@@ -86,6 +87,13 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
         });
 
         showSuccess(EXPORT_SUCCESS_MESSAGES[format]);
+        recordNotificationEvent({
+          title: "Exportação concluída",
+          description: `${sheet.title} exportado em ${format.toUpperCase()}.`,
+          type: "SUCCESS",
+          priority: "LOW",
+          source: "export",
+        });
       } catch {
         showError("Não foi possível exportar os dados. Tente novamente.");
       } finally {

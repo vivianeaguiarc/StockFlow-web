@@ -4,6 +4,7 @@ import { Button } from "@/components/ui";
 import { DemoRoleSelector } from "@/features/auth/components/DemoRoleSelector";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { cn } from "@/utils/cn";
 
 import { ThemeToggle } from "./ThemeToggle";
@@ -68,6 +69,8 @@ export function Header({ className, onMenuClick }: HeaderProps) {
             {roleLabel}
           </span>
         ) : null}
+
+        <NotificationBell />
 
         <ThemeToggle />
       </div>

@@ -61,6 +61,18 @@ export function NavigationIconSvg({ name, className }: NavigationIconSvgProps) {
           />
         </svg>
       );
+    case "notifications":
+      return (
+        <svg className={base} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M15 17H9m9 0a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2m11 0V11a5 5 0 0 0-10 0v6m5-9V5a2 2 0 1 0-4 0v2"
+            stroke="currentColor"
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
     case "settings":
       return (
         <svg className={base} viewBox="0 0 24 24" fill="none" aria-hidden="true">
