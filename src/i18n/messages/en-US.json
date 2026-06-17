@@ -135,6 +135,16 @@
     "demoSelectorAria": "Simulate access profile in demo mode",
     "activeProfile": "Active profile: {role}"
   },
+  "tenant": {
+    "activeCompany": "Active company",
+    "switchCompany": "Company",
+    "switcherAria": "Select active company",
+    "demoCompanies": {
+      "stockflow": "StockFlow Demo",
+      "techSolutions": "Tech Solutions",
+      "globalWarehouse": "Global Warehouse"
+    }
+  },
   "products": {
     "loading": "Loading products",
     "eyebrow": "Catalog",

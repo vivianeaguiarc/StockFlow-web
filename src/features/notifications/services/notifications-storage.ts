@@ -1,4 +1,5 @@
 import { resolveDemoLocale } from "@/demo/locale";
+import { DEFAULT_DEMO_TENANT_ID } from "@/demo/tenants";
 import {
   NOTIFICATIONS_CHANGE_EVENT,
   NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX,
@@ -69,9 +70,11 @@ export function getNotificationsSnapshot(storageKey: string): Notification[] {
 export function resolveNotificationsStorageKey(
   isDemoAuthEnabled = false,
   locale: string = defaultLocale,
+  tenantId?: string | null,
 ): string {
   if (isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled)) {
-    return `${NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX}_${resolveDemoLocale(locale)}`;
+    const tenantSegment = tenantId ?? DEFAULT_DEMO_TENANT_ID;
+    return `${NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX}_${resolveDemoLocale(locale)}_${tenantSegment}`;
   }
 
   return NOTIFICATIONS_STORAGE_KEY;

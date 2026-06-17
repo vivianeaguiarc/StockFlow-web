@@ -9,18 +9,20 @@ import { productKeys } from "@/features/products/constants/query-keys";
 import { productService } from "@/features/products/services/product-service";
 import type { ProductListResponse } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
+import { useTenant } from "@/features/tenant/hooks/use-tenant";
 import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useProducts(filters: ProductFilters) {
   const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
+  const { activeTenantId } = useTenant();
 
   return useQuery<ProductListResponse, NormalizedApiError>({
-    queryKey: productKeys.list(filters, locale),
+    queryKey: productKeys.list(filters, locale, activeTenantId),
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
-        return Promise.resolve(getDemoProducts(filters, locale));
+        return Promise.resolve(getDemoProducts(filters, locale, activeTenantId ?? undefined));
       }
 
       return productService.findAll(filters);

@@ -6,9 +6,11 @@ import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import { Button, EmptyState } from "@/components/ui";
 import { buildDemoDashboardMetricCards } from "@/demo/dashboard";
 import { useSession } from "@/features/auth/hooks/use-session";
-import { DashboardChartsGrid } from "@/features/dashboard/components/charts/DashboardChartsGrid";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
-import { ExecutiveDashboardSection } from "@/features/dashboard/components/executive/ExecutiveDashboardSection";
+import {
+  LazyDashboardChartsGrid,
+  LazyExecutiveDashboardSection,
+} from "@/features/dashboard/components/lazy-dashboard-charts";
 import { MetricCardGrid } from "@/features/dashboard/components/MetricCard";
 import { RecentActivityCard } from "@/features/dashboard/components/RecentActivityCard";
 import { StockAlertCard } from "@/features/dashboard/components/StockAlertCard";
@@ -62,7 +64,7 @@ export function DashboardSummary() {
         />
       ) : (
         <>
-          <ExecutiveDashboardSection
+          <LazyExecutiveDashboardSection
             executive={data?.executive}
             isLoading={isLoading}
             isFetching={isFetching && !isLoading}
@@ -80,7 +82,7 @@ export function DashboardSummary() {
             isFetching={isFetching && !isLoading}
           />
 
-          <DashboardChartsGrid charts={data?.charts} isLoading={isLoading} />
+          <LazyDashboardChartsGrid charts={data?.charts} isLoading={isLoading} />
 
           <section className="grid gap-6 xl:grid-cols-2">
             <StockAlertCard alerts={data?.stockAlerts} isLoading={isLoading} />

@@ -11,6 +11,7 @@ import {
 } from "@/features/notifications/services/notification-service";
 import { subscribeNotifications } from "@/features/notifications/services/notifications-storage";
 import type { Notification } from "@/features/notifications/types/notification";
+import { useTenant } from "@/features/tenant/hooks/use-tenant";
 
 function isDemoAuthEnabledFromEnv(): boolean {
   return process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true";
@@ -19,10 +20,11 @@ function isDemoAuthEnabledFromEnv(): boolean {
 export function useNotifications() {
   const locale = useLocale();
   const isDemoAuthEnabled = isDemoAuthEnabledFromEnv();
+  const { activeTenantId } = useTenant();
 
   const getSnapshot = useCallback(
-    (): Notification[] => getNotifications(isDemoAuthEnabled, locale),
-    [isDemoAuthEnabled, locale],
+    (): Notification[] => getNotifications(isDemoAuthEnabled, locale, activeTenantId),
+    [activeTenantId, isDemoAuthEnabled, locale],
   );
 
   const getServerSnapshot = useCallback((): Notification[] => [], []);
@@ -37,14 +39,14 @@ export function useNotifications() {
 
   const markAsRead = useCallback(
     (id: string) => {
-      markNotificationAsRead(id, isDemoAuthEnabled, locale);
+      markNotificationAsRead(id, isDemoAuthEnabled, locale, activeTenantId);
     },
-    [isDemoAuthEnabled, locale],
+    [activeTenantId, isDemoAuthEnabled, locale],
   );
 
   const markAllAsRead = useCallback(() => {
-    markAllNotificationsAsRead(isDemoAuthEnabled, locale);
-  }, [isDemoAuthEnabled, locale]);
+    markAllNotificationsAsRead(isDemoAuthEnabled, locale, activeTenantId);
+  }, [activeTenantId, isDemoAuthEnabled, locale]);
 
   return {
     notifications,

@@ -14,6 +14,7 @@ import { getAuditTotalPages } from "@/features/audit/utils/audit-format";
 import { Can } from "@/features/auth/components/Can";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
 import { buildAuditExportSheet } from "@/features/export/utils/map-audit-export";
+import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function AuditPage() {
   const {
@@ -44,6 +45,7 @@ export function AuditPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
+          <ActiveTenantBadge />
           <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t("title")}

@@ -3,7 +3,8 @@
 Checklist de prontidão para divulgação pública do frontend. Use junto com [`release-checklist.md`](./release-checklist.md) antes de cada deploy em Production.
 
 **Última revisão:** 2026-06-16  
-**Ambiente alvo:** Vercel (Production) + API Render
+**Ambiente alvo:** Vercel (Production) + API Render  
+**Status geral:** ✅ **Pronto para divulgação** (com melhorias futuras documentadas abaixo)
 
 ---
 
@@ -24,7 +25,7 @@ Checklist de prontidão para divulgação pública do frontend. Use junto com [`
 | Headers OWASP (Next.js)                     | ✅     | X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, CSP básica |
 | AuthGuard em rotas privadas                 | ✅     | `(private)` layout                                                        |
 | RBAC visual na UI                           | ✅     | Oculta ações por perfil                                                   |
-| CORS configurado no backend                 | ⚠️     | Validar origem Vercel no Render                                           |
+| CORS documentado para o backend             | ✅     | [`backend-cors.md`](./backend-cors.md) — aplicar no repositório API       |
 
 ### Headers de segurança
 
@@ -39,8 +40,8 @@ A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js e
 | Item                               | Status | Notas                                         |
 | ---------------------------------- | ------ | --------------------------------------------- |
 | Banner de consentimento de cookies | ✅     | `CookieConsentBanner`                         |
-| Política de privacidade            | ✅     | `/privacy`                                    |
-| Termos de uso                      | ✅     | `/terms`                                      |
+| Política de privacidade            | ✅     | `/privacy-policy`                             |
+| Termos de uso                      | ✅     | `/terms-of-use`                               |
 | Aviso de dados / minimização       | ✅     | Formulários coletam apenas campos necessários |
 | Links legais no rodapé/login       | ✅     | Footer público e autenticado                  |
 | Dados demo fictícios               | ✅     | Sem PII real no modo demonstração             |
@@ -55,7 +56,7 @@ A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js e
 | Imagens via `next/image` onde aplicável | ✅     | Ícones PWA estáticos em `/public`            |
 | Fontes self-hosted (`next/font`)        | ✅     | Geist — sem CDN externo em runtime           |
 | Code splitting / App Router             | ✅     | Rotas por segmento                           |
-| Lazy load de gráficos (Recharts)        | ⚠️     | Oportunidade: `dynamic()` no dashboard       |
+| Lazy load de gráficos (Recharts)        | ✅     | `dynamic()` em `lazy-dashboard-charts.tsx`   |
 | Bundle analysis                         | ⚠️     | Rodar `@next/bundle-analyzer` periodicamente |
 | Service Worker / PWA                    | ✅     | Cache estático; SW com `no-cache`            |
 
@@ -76,15 +77,15 @@ A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js e
 
 ## Testes
 
-| Item                    | Status | Notas                                            |
-| ----------------------- | ------ | ------------------------------------------------ |
-| `npm run lint`          | ✅     | 0 erros (6 warnings conhecidos)                  |
-| `npm run typecheck`     | ✅     | tsc --noEmit                                     |
-| `npm run test` (Vitest) | ✅     | 43 testes unitários/integração                   |
-| `npm run build`         | ✅     | Turbopack production (2026-06-16)                |
-| E2E Playwright          | ⚠️     | `test:e2e` — ajustar base URL com prefixo locale |
-| Storybook stories       | ✅     | Design system documentado localmente             |
-| Storybook publicado     | 🔜     | URL pendente (Chromatic / Pages)                 |
+| Item                    | Status | Notas                                 |
+| ----------------------- | ------ | ------------------------------------- |
+| `npm run lint`          | ✅     | 0 erros (warnings conhecidos)         |
+| `npm run typecheck`     | ✅     | tsc --noEmit                          |
+| `npm run test` (Vitest) | ✅     | 43 testes unitários/integração        |
+| `npm run build`         | ✅     | Turbopack production                  |
+| E2E Playwright          | ✅     | `localePath()` + baseURL com `/pt-BR` |
+| Storybook stories       | ✅     | Design system documentado localmente  |
+| Storybook publicado     | 🔜     | URL pendente (Chromatic / Pages)      |
 
 ---
 
@@ -109,8 +110,40 @@ A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js e
 | Tunnel `/monitoring` (prod)   | ✅     | Contorna bloqueadores de ads                        |
 | Sanitização de eventos Sentry | ✅     | `sanitize-event.ts`                                 |
 | Error Boundary global         | ✅     | `AppErrorBoundary`, `error.tsx`, `global-error.tsx` |
-| Source maps no CI             | ⚠️     | Requer `SENTRY_AUTH_TOKEN` nos secrets              |
+| Source maps no CI             | ⚠️     | Requer secrets — ver `deployment.md` § Sentry       |
 | Logs estruturados server      | ⚠️     | Sem APM dedicado além do Sentry                     |
+
+---
+
+## Pendências por prioridade
+
+### Critical
+
+Nenhum bloqueador identificado para divulgação do frontend, desde que:
+
+- Login real funcione na Vercel (CORS aplicado no backend conforme [`backend-cors.md`](./backend-cors.md))
+- `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` para demos a recrutadores
+
+### Recommended
+
+| Item                         | Ação                                                                                                  |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **CORS no backend (Render)** | Aplicar `CORS_ORIGIN` com origem explícita da Vercel — guia em [`backend-cors.md`](./backend-cors.md) |
+| **Source maps Sentry**       | `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` nos secrets do CI/Vercel                          |
+| **Auditoria a11y**           | Lighthouse / axe antes de apresentações ao vivo                                                       |
+| **Bundle analysis**          | `@next/bundle-analyzer` em release maior                                                              |
+
+### Future Improvements
+
+| Item                         | Descrição                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| **HttpOnly cookies**         | Migrar tokens de `localStorage` quando o backend suportar cookie-based auth  |
+| **CSP com nonces**           | Remover `unsafe-eval` / restringir `unsafe-inline` quando o Next.js permitir |
+| **Storybook hospedado**      | Publicar URL (Chromatic, GitHub Pages ou Vercel separado)                    |
+| **WebSockets em tempo real** | Atualizações live de estoque (infra parcial em `src/services/realtime/`)     |
+| **Perfil completo**          | Edição de dados e alteração de senha na UI                                   |
+| **Rate limiting / WAF**      | Camada edge se o tráfego público exigir                                      |
+| **E2E no CI**                | Rodar Playwright no GitHub Actions contra Preview URL                        |
 
 ---
 
@@ -126,23 +159,19 @@ Preview local de produção:
 npm run build && npm run start
 ```
 
----
+E2E (locale `pt-BR` por padrão):
 
-## Pendências conhecidas (pós-MVP)
-
-1. **HttpOnly cookies** — tokens hoje em `localStorage` (XSS surface); migrar quando o backend suportar cookie-based auth.
-2. **CSP mais restritiva** — remover `unsafe-eval` quando o framework permitir nonces/hashes.
-3. **Storybook hospedado** — publicar URL no README Live Demo.
-4. **E2E com locale** — atualizar `PLAYWRIGHT_BASE_URL` para `/pt-BR/login`.
-5. **Lazy load Recharts** — reduzir JS inicial do dashboard.
-6. **Auditoria a11y automatizada** — axe no CI ou Lighthouse CI.
-7. **Rate limiting / WAF** — camada na Vercel ou edge middleware se necessário.
+```bash
+npm run test:e2e
+PLAYWRIGHT_BASE_URL=https://stock-flow-web-six.vercel.app npm run test:e2e
+```
 
 ---
 
 ## Referências
 
 - [`deployment.md`](./deployment.md)
+- [`backend-cors.md`](./backend-cors.md)
 - [`release-checklist.md`](./release-checklist.md)
 - [`frontend-backend-integration.md`](./frontend-backend-integration.md)
 - [`.env.example`](../.env.example)

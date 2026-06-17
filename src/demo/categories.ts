@@ -1,5 +1,7 @@
+import { filterByTenant } from "@/demo/filter-by-tenant";
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoCategoryCopy } from "@/demo/messages";
+import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Category } from "@/features/categories/types/category";
 import type { CategoryFilters } from "@/features/categories/types/category-filters";
 import type { AppLocale } from "@/i18n/config";
@@ -7,15 +9,66 @@ import type { AppLocale } from "@/i18n/config";
 import { normalizeSearch, paginate } from "./paginate";
 
 const CATEGORY_SEEDS = [
-  { id: "cat-eletronicos", status: "active" as const, createdAt: "2025-11-01T10:00:00.000Z" },
-  { id: "cat-perifericos", status: "active" as const, createdAt: "2025-11-02T10:00:00.000Z" },
-  { id: "cat-escritorio", status: "active" as const, createdAt: "2025-11-03T10:00:00.000Z" },
-  { id: "cat-informatica", status: "active" as const, createdAt: "2025-11-04T10:00:00.000Z" },
-  { id: "cat-acessorios", status: "active" as const, createdAt: "2025-11-05T10:00:00.000Z" },
-];
+  {
+    id: "cat-eletronicos",
+    tenantId: DEMO_TENANT_IDS.stockflow,
+    status: "active" as const,
+    createdAt: "2025-11-01T10:00:00.000Z",
+  },
+  {
+    id: "cat-perifericos",
+    tenantId: DEMO_TENANT_IDS.stockflow,
+    status: "active" as const,
+    createdAt: "2025-11-02T10:00:00.000Z",
+  },
+  {
+    id: "cat-acessorios",
+    tenantId: DEMO_TENANT_IDS.stockflow,
+    status: "active" as const,
+    createdAt: "2025-11-05T10:00:00.000Z",
+  },
+  {
+    id: "cat-ts-notebooks",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    status: "active" as const,
+    createdAt: "2025-10-10T10:00:00.000Z",
+  },
+  {
+    id: "cat-ts-servidores",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    status: "active" as const,
+    createdAt: "2025-10-11T10:00:00.000Z",
+  },
+  {
+    id: "cat-ts-rede",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    status: "active" as const,
+    createdAt: "2025-10-12T10:00:00.000Z",
+  },
+  {
+    id: "cat-gw-embalagens",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    status: "active" as const,
+    createdAt: "2025-09-01T10:00:00.000Z",
+  },
+  {
+    id: "cat-gw-logistica",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    status: "active" as const,
+    createdAt: "2025-09-02T10:00:00.000Z",
+  },
+  {
+    id: "cat-gw-materiais",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    status: "active" as const,
+    createdAt: "2025-09-03T10:00:00.000Z",
+  },
+] as const;
 
-export function buildDemoCategories(locale: AppLocale): Category[] {
-  return CATEGORY_SEEDS.map((seed) => {
+export function buildDemoCategories(locale: AppLocale, tenantId?: string): Category[] {
+  const seeds = tenantId ? filterByTenant(CATEGORY_SEEDS, tenantId) : [...CATEGORY_SEEDS];
+
+  return seeds.map((seed) => {
     const copy = getDemoCategoryCopy(seed.id, locale);
 
     return {
@@ -29,13 +82,14 @@ export function buildDemoCategories(locale: AppLocale): Category[] {
 }
 
 /** @deprecated Use buildDemoCategories(locale) */
-export const DEMO_CATEGORIES: Category[] = buildDemoCategories("pt-BR");
+export const DEMO_CATEGORIES: Category[] = buildDemoCategories("pt-BR", DEMO_TENANT_IDS.stockflow);
 
 export function filterDemoCategories(
   filters: CategoryFilters | undefined,
   locale: AppLocale,
+  tenantId?: string,
 ): Category[] {
-  let items = buildDemoCategories(locale);
+  let items = buildDemoCategories(locale, tenantId);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -53,9 +107,9 @@ export function filterDemoCategories(
   return items;
 }
 
-export function getDemoCategories(filters?: CategoryFilters, locale?: string) {
+export function getDemoCategories(filters?: CategoryFilters, locale?: string, tenantId?: string) {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoCategories(filters, resolvedLocale);
+  const filtered = filterDemoCategories(filters, resolvedLocale, tenantId);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

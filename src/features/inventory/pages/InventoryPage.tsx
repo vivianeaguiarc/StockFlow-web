@@ -14,6 +14,7 @@ import { StockMovementTableCard } from "@/features/inventory/components/StockMov
 import { useStockMovementFilters } from "@/features/inventory/hooks/use-stock-movement-filters";
 import { useStockMovements } from "@/features/inventory/hooks/use-stock-movements";
 import { getTotalPages } from "@/features/inventory/utils/stock-movement-list";
+import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function InventoryPage() {
   const {
@@ -41,6 +42,7 @@ export function InventoryPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <header className="flex flex-col gap-2">
+          <ActiveTenantBadge />
           <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t("title")}

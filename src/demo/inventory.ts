@@ -264,6 +264,54 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     previousQuantity: 65,
     createdAt: "2026-06-01T08:30:00.000Z",
   },
+  {
+    id: "mov-ts-001",
+    productId: "ts-prod-002",
+    movementType: "ENTRY",
+    quantity: 2,
+    previousQuantity: 4,
+    createdAt: "2026-06-15T10:00:00.000Z",
+  },
+  {
+    id: "mov-ts-002",
+    productId: "prod-006",
+    movementType: "EXIT",
+    quantity: 1,
+    previousQuantity: 13,
+    createdAt: "2026-06-14T09:30:00.000Z",
+  },
+  {
+    id: "mov-ts-003",
+    productId: "prod-017",
+    movementType: "ENTRY",
+    quantity: 3,
+    previousQuantity: 2,
+    createdAt: "2026-06-13T14:15:00.000Z",
+  },
+  {
+    id: "mov-gw-001",
+    productId: "gw-prod-001",
+    movementType: "ENTRY",
+    quantity: 200,
+    previousQuantity: 280,
+    createdAt: "2026-06-15T07:45:00.000Z",
+  },
+  {
+    id: "mov-gw-002",
+    productId: "gw-prod-003",
+    movementType: "EXIT",
+    quantity: 4,
+    previousQuantity: 40,
+    createdAt: "2026-06-14T11:20:00.000Z",
+  },
+  {
+    id: "mov-gw-003",
+    productId: "gw-prod-004",
+    movementType: "ADJUSTMENT",
+    quantity: 8,
+    previousQuantity: 12,
+    createdAt: "2026-06-12T16:00:00.000Z",
+  },
 ];
 
 function toMovement(
@@ -294,9 +342,13 @@ function toMovement(
   };
 }
 
-export function buildDemoStockMovements(locale: AppLocale): StockMovement[] {
-  const products = buildDemoProducts(locale);
-  return MOVEMENT_SEEDS.map((seed) => toMovement(seed, locale, products));
+export function buildDemoStockMovements(locale: AppLocale, tenantId?: string): StockMovement[] {
+  const products = buildDemoProducts(locale, tenantId);
+  const productIds = new Set(products.map((item) => item.id));
+
+  return MOVEMENT_SEEDS.filter((seed) => productIds.has(seed.productId)).map((seed) =>
+    toMovement(seed, locale, products),
+  );
 }
 
 /** @deprecated Use buildDemoStockMovements(locale) */
@@ -305,8 +357,9 @@ export const DEMO_STOCK_MOVEMENTS: StockMovement[] = buildDemoStockMovements("pt
 export function filterDemoStockMovements(
   filters: StockMovementFilters | undefined,
   locale: AppLocale,
+  tenantId?: string,
 ): StockMovement[] {
-  let items = buildDemoStockMovements(locale);
+  let items = buildDemoStockMovements(locale, tenantId);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -332,9 +385,10 @@ export function filterDemoStockMovements(
 export function getDemoStockMovements(
   filters?: StockMovementFilters,
   locale?: string,
+  tenantId?: string,
 ): StockMovementListResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoStockMovements(filters, resolvedLocale);
+  const filtered = filterDemoStockMovements(filters, resolvedLocale, tenantId);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

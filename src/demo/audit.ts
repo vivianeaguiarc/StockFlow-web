@@ -1,5 +1,8 @@
+import { buildDemoCategories } from "@/demo/categories";
+import { buildDemoStockMovements } from "@/demo/inventory";
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoAuditCopy, getDemoCategoryCopy, getDemoProductName } from "@/demo/messages";
+import { buildDemoProducts } from "@/demo/products";
 import { DEMO_PROFILE } from "@/demo/profile";
 import type { AuditLog, AuditLogResponse } from "@/features/audit/types/audit";
 import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
@@ -212,8 +215,35 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
   return seeds.map((seed) => ({ ...seed, userName: demoUser }));
 }
 
-export function buildDemoAuditLogs(locale: AppLocale): AuditLog[] {
-  return buildAuditSeeds(locale);
+export function buildDemoAuditLogs(locale: AppLocale, tenantId?: string): AuditLog[] {
+  const logs = buildAuditSeeds(locale);
+  return filterAuditByTenant(logs, locale, tenantId);
+}
+
+function filterAuditByTenant(logs: AuditLog[], locale: AppLocale, tenantId?: string): AuditLog[] {
+  if (!tenantId) return logs;
+
+  const productIds = new Set(buildDemoProducts(locale, tenantId).map((item) => item.id));
+  const categoryIds = new Set(buildDemoCategories(locale, tenantId).map((item) => item.id));
+  const movementIds = new Set(buildDemoStockMovements(locale, tenantId).map((item) => item.id));
+
+  return logs.filter((log) => {
+    if (log.entity === "AUTH") return true;
+
+    if (log.entity === "PRODUCT" && log.entityId) {
+      return productIds.has(log.entityId);
+    }
+
+    if (log.entity === "CATEGORY" && log.entityId) {
+      return categoryIds.has(log.entityId);
+    }
+
+    if (log.entity === "INVENTORY_MOVEMENT" && log.entityId) {
+      return movementIds.has(log.entityId);
+    }
+
+    return false;
+  });
 }
 
 /** @deprecated Use buildDemoAuditLogs(locale) */
@@ -229,8 +259,9 @@ function isWithinDateRange(isoDate: string, startDate?: string, endDate?: string
 export function filterDemoAuditLogs(
   filters: AuditFilters | undefined,
   locale: AppLocale,
+  tenantId?: string,
 ): AuditLog[] {
-  let items = buildDemoAuditLogs(locale);
+  let items = buildDemoAuditLogs(locale, tenantId);
 
   if (filters?.action) {
     items = items.filter((log) => log.action === filters.action);
@@ -254,9 +285,13 @@ export function filterDemoAuditLogs(
   return items;
 }
 
-export function getDemoAuditLogs(filters?: AuditFilters, locale?: string): AuditLogResponse {
+export function getDemoAuditLogs(
+  filters?: AuditFilters,
+  locale?: string,
+  tenantId?: string,
+): AuditLogResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoAuditLogs(filters, resolvedLocale);
+  const filtered = filterDemoAuditLogs(filters, resolvedLocale, tenantId);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

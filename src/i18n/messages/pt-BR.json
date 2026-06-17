@@ -135,6 +135,16 @@
     "demoSelectorAria": "Simular perfil de acesso no modo demo",
     "activeProfile": "Perfil ativo: {role}"
   },
+  "tenant": {
+    "activeCompany": "Empresa ativa",
+    "switchCompany": "Empresa",
+    "switcherAria": "Selecionar empresa ativa",
+    "demoCompanies": {
+      "stockflow": "StockFlow Demo",
+      "techSolutions": "Tech Solutions",
+      "globalWarehouse": "Global Warehouse"
+    }
+  },
   "products": {
     "loading": "Carregando produtos",
     "eyebrow": "Catálogo",

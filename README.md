@@ -41,6 +41,24 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 ---
 
+## Status do projeto
+
+| Área                     | Status                                     |
+| ------------------------ | ------------------------------------------ |
+| **Frontend (Vercel)**    | ✅ Publicado e funcional                   |
+| **API (Render)**         | ✅ Publicada — Swagger disponível          |
+| **Modo demo**            | ✅ Ativo para avaliação sem API            |
+| **i18n (pt-BR / en-US)** | ✅ Implementado                            |
+| **PWA**                  | ✅ Manifest, SW e página offline           |
+| **Segurança / LGPD**     | ✅ Headers OWASP, políticas, consentimento |
+| **Observabilidade**      | ✅ Sentry configurado                      |
+| **Testes**               | ✅ 43 Vitest · E2E Playwright com locale   |
+| **Storybook**            | 🔜 Local OK — hospedagem pendente          |
+
+**Veredito:** pronto para **divulgação pública** e portfólio. Melhorias futuras (HttpOnly cookies, CSP com nonces, Storybook hospedado) estão em [Future Improvements](#future-improvements).
+
+---
+
 ## Demo Mode
 
 O projeto possui **modo demonstração** com dados simulados para avaliação sem dependência da API.
@@ -239,11 +257,63 @@ _Placeholder — `docs/gifs/dashboard-tour.gif` · métricas, alertas e gráfico
 
 - Dark Mode com persistência e tokens CSS
 - Design System — Button, Input, Card, Badge, Alert, Modal, DataTable, Skeleton e mais
-- Storybook — catálogo visual com suporte a tema claro/escuro
+- Storybook — catálogo visual com suporte a tema claro/escuro (local)
 - Toasts globais (Sonner) para feedback de ações
 - Layout responsivo com sidebar, header e estados loading/empty/error
 
----
+### Internationalization (i18n)
+
+- **next-intl** com rotas `/pt-BR/*` e `/en-US/*`
+- Dicionários em `src/i18n/messages/`
+- `LanguageSwitcher` no header e telas públicas
+- Cookie `NEXT_LOCALE` para persistência de idioma
+
+### Progressive Web App (PWA)
+
+- Web App Manifest e ícones de instalação
+- Service worker com cache apenas de assets estáticos
+- Página offline (`/offline`) e `InstallPrompt` em Configurações
+- Dados autenticados **não** cacheados pelo SW
+
+### Multi-Tenant
+
+Suporte visual a múltiplas empresas (B2B SaaS) com contexto de tenant isolado na UI.
+
+#### Recursos
+
+- **Tenant Switcher** — seletor no header para trocar a empresa ativa
+- **Tenant Context** — `TenantProvider` com empresa ativa e lista de memberships
+- **Empresa ativa** — badge nas telas de Dashboard, Produtos, Categorias, Estoque e Auditoria
+- **Preparado para `X-Tenant-Id`** — header HTTP enviado automaticamente pelo `apiClient`
+
+#### Conceitos Aplicados
+
+- **Multi-Tenant Architecture** — um usuário, várias empresas
+- **B2B SaaS** — fluxo típico de troca de organização
+- **Tenant Isolation** — contexto e requisições escopadas por tenant (frontend)
+
+**Implementação:** `src/features/tenant/` · demo: `src/demo/tenants.ts`
+
+### Multi-Tenant Demo Data
+
+O modo demo segmenta dados por empresa ativa — trocar no `TenantSwitcher` altera produtos, categorias, estoque, auditoria, notificações e métricas do dashboard.
+
+#### Recursos
+
+- Produtos por tenant
+- Categorias por tenant
+- Movimentações por tenant
+- Auditoria por tenant
+- Notificações por tenant (storage isolado por empresa)
+- Dashboard recalculado por tenant
+
+#### Conceitos Aplicados
+
+- **Tenant Data Isolation** — fixtures com `tenantId` e `filterByTenant()`
+- **Tenant Context** — `activeTenantId` nos hooks e query keys do React Query
+- **Multi-Tenant UX** — invalidação de cache ao trocar empresa
+
+**Helpers:** `src/demo/filter-by-tenant.ts` · `src/demo/get-demo-data-by-tenant.ts`
 
 ## Arquitetura
 
@@ -742,7 +812,7 @@ npm run test:e2e:headed    # navegador visível
 npm run test:e2e:ui        # modo interativo (UI do Playwright)
 ```
 
-Variável `PLAYWRIGHT_BASE_URL` (padrão: `http://localhost:3000`).
+Variável `PLAYWRIGHT_BASE_URL` — origem do app (padrão: `http://localhost:3000`). O locale padrão dos testes é **`pt-BR`** (`PLAYWRIGHT_LOCALE` para alterar). Rotas usam `localePath()` → ex.: `/pt-BR/login`.
 
 ### Testar a versão publicada (Vercel)
 
@@ -777,16 +847,27 @@ Decorators globais: `ThemeProvider`, `ToastProvider`, CSS global e alternância 
 
 ## Roadmap
 
-Funcionalidades planejadas para próximas versões:
+Funcionalidades já entregues:
 
 - [x] **RBAC visual** — controle de acesso por perfil na UI
 - [x] **Exportação CSV** — produtos, movimentações e logs de auditoria
 - [x] **Relatórios avançados** — filtros por período e dashboards customizáveis
-- [ ] **Multi-language** — internacionalização (i18n)
+- [x] **Multi-language (i18n)** — `pt-BR` e `en-US` com next-intl
+- [x] **PWA** — manifest, service worker, página offline e install prompt
+- [x] **Observabilidade** — Sentry com sanitização de dados sensíveis
+- [x] **Hardening de produção** — headers OWASP/CSP, checklist de prontidão
+
+## Future Improvements
+
+Itens planejados — não bloqueiam divulgação:
+
+- [ ] **HttpOnly cookies** — migrar tokens de `localStorage` (requer suporte no backend)
+- [ ] **CSP com nonces** — política mais restritiva quando o Next.js permitir
+- [ ] **Deploy Storybook** — documentação hospedada (Chromatic / GitHub Pages / Vercel)
+- [ ] **Source maps Sentry no CI** — `SENTRY_AUTH_TOKEN` nos secrets para stacks legíveis
 - [ ] **WebSockets** — atualizações em tempo real de estoque
-- [ ] **PWA** — instalação offline e notificações push
 - [ ] **Perfil completo** — edição de dados e alteração de senha na UI
-- [ ] **Deploy Storybook** — documentação hospedada (Chromatic / GitHub Pages)
+- [ ] **E2E no CI** — Playwright contra Preview Deployments
 
 ---
 
@@ -795,6 +876,10 @@ Funcionalidades planejadas para próximas versões:
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 ### [Unreleased]
+
+#### Added
+
+- Pós-hardening: lazy load Recharts, Playwright com locale, docs CORS/Sentry, status do projeto no README
 
 #### Added
 
@@ -842,6 +927,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `[docs/backend-cors.md](docs/backend-cors.md)`                                 | Configuração CORS do backend NestJS               |
 | `[docs/production-readiness.md](docs/production-readiness.md)`                 | Checklist segurança, LGPD, performance, deploy    |
 | `[docs/visual-audit-report.md](docs/visual-audit-report.md)`                   | Auditoria visual pós-deploy para recrutadores     |
 | `[docs/deployment.md](docs/deployment.md)`                                     | Deploy Vercel + Render, env vars, troubleshooting |

@@ -18,6 +18,7 @@ import { useProductFilters } from "@/features/products/hooks/use-product-filters
 import { useProducts } from "@/features/products/hooks/use-products";
 import type { Product } from "@/features/products/types/product";
 import { getCategoryFilterOptions, getTotalPages } from "@/features/products/utils/product-list";
+import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function ProductsPage() {
   const {
@@ -53,6 +54,7 @@ export function ProductsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <header className="flex flex-col gap-2">
+          <ActiveTenantBadge />
           <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             {t("title")}

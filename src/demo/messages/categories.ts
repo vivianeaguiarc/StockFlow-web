@@ -22,6 +22,30 @@ export const DEMO_CATEGORY_COPY = {
     { name: "Acessórios", description: "Cabos, adaptadores e acessórios diversos" },
     { name: "Accessories", description: "Cables, adapters, and assorted accessories" },
   ),
+  "cat-ts-notebooks": loc(
+    { name: "Notebooks", description: "Laptops corporativos e estações móveis" },
+    { name: "Laptops", description: "Corporate laptops and mobile workstations" },
+  ),
+  "cat-ts-servidores": loc(
+    { name: "Servidores", description: "Racks, blades e infraestrutura de datacenter" },
+    { name: "Servers", description: "Racks, blades, and datacenter infrastructure" },
+  ),
+  "cat-ts-rede": loc(
+    { name: "Equipamentos de rede", description: "Switches, roteadores e fibra óptica" },
+    { name: "Network equipment", description: "Switches, routers, and fiber optics" },
+  ),
+  "cat-gw-embalagens": loc(
+    { name: "Embalagens", description: "Caixas, envelopes e materiais de proteção" },
+    { name: "Packaging", description: "Boxes, mailers, and protective materials" },
+  ),
+  "cat-gw-logistica": loc(
+    { name: "Logística", description: "Paletes, stretch e itens de movimentação" },
+    { name: "Logistics", description: "Pallets, stretch wrap, and handling items" },
+  ),
+  "cat-gw-materiais": loc(
+    { name: "Materiais operacionais", description: "EPIs, consumíveis e suprimentos de armazém" },
+    { name: "Operational supplies", description: "PPE, consumables, and warehouse supplies" },
+  ),
 } as const;
 
 export function getDemoCategoryCopy(

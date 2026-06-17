@@ -1,3 +1,4 @@
+import { buildDemoStockMovements } from "@/demo/inventory";
 import { resolveDemoLocale } from "@/demo/locale";
 import {
   formatDemoTemplate,
@@ -5,6 +6,8 @@ import {
   getDemoDashboardMetricLabel,
   getDemoMisc,
 } from "@/demo/messages";
+import { buildDemoProducts } from "@/demo/products";
+import { DEFAULT_DEMO_TENANT_ID } from "@/demo/tenants";
 import type {
   DashboardMetric,
   DashboardMetrics,
@@ -19,10 +22,9 @@ import {
 import { buildExecutiveDashboardData } from "@/features/dashboard/utils/executive-dashboard-mappers";
 import type { AppLocale } from "@/i18n/config";
 
-import { buildDemoStockMovements } from "./inventory";
-import { buildDemoProducts } from "./products";
+import { buildDemoCategories } from "./categories";
 
-/** Métricas de showcase para recrutadores (escala ampliada). */
+/** Métricas de showcase para recrutadores (escala ampliada) — fallback sem tenant. */
 export const DEMO_DASHBOARD_METRICS = {
   totalProducts: 120,
   lowStockProducts: 8,
@@ -31,6 +33,31 @@ export const DEMO_DASHBOARD_METRICS = {
   recentMovementsCount: 30,
   estimatedStockValue: 245_000,
 } as const;
+
+function computeTenantMetrics(
+  products: ReturnType<typeof buildDemoProducts>,
+  categories: ReturnType<typeof buildDemoCategories>,
+  movements: ReturnType<typeof buildDemoStockMovements>,
+  stockAlerts: ReturnType<typeof buildStockAlerts>,
+): DashboardMetrics {
+  const lowStockProducts = products.filter(
+    (product) => product.status === "low_stock" || product.status === "out_of_stock",
+  ).length;
+  const criticalAlertsCount = stockAlerts.filter((alert) => alert.severity === "critical").length;
+  const estimatedStockValue = products.reduce(
+    (total, product) => total + (product.price ?? 0) * product.quantity,
+    0,
+  );
+
+  return {
+    totalProducts: products.length,
+    lowStockProducts,
+    criticalAlertsCount,
+    totalCategories: categories.length,
+    recentMovementsCount: movements.length,
+    estimatedStockValue: Math.round(estimatedStockValue),
+  };
+}
 
 export function buildDemoDashboardMetricCards(
   metrics: DashboardMetrics,
@@ -69,8 +96,9 @@ export function buildDemoDashboardMetricCards(
 function localizeRecentActivities(
   response: DashboardResponse,
   locale: AppLocale,
+  tenantId?: string,
 ): DashboardResponse {
-  const movements = buildDemoStockMovements(locale);
+  const movements = buildDemoStockMovements(locale, tenantId);
   const productFallback = getDemoMisc("product", locale);
 
   return {
@@ -103,37 +131,30 @@ function localizeRecentActivities(
       };
     }),
     stockAlerts: response.stockAlerts.map((alert) => {
-      const product = buildDemoProducts(locale).find((item) => item.id === alert.id);
+      const product = buildDemoProducts(locale, tenantId).find((item) => item.id === alert.id);
       return product ? { ...alert, productName: product.name } : alert;
     }),
   };
 }
 
-export function getDemoDashboardMetrics(locale?: string): DashboardResponse {
+export function getDemoDashboardMetrics(locale?: string, tenantId?: string): DashboardResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const products = buildDemoProducts(resolvedLocale);
-  const movements = buildDemoStockMovements(resolvedLocale);
+  const resolvedTenantId = tenantId ?? DEFAULT_DEMO_TENANT_ID;
+  const products = buildDemoProducts(resolvedLocale, resolvedTenantId);
+  const categories = buildDemoCategories(resolvedLocale, resolvedTenantId);
+  const movements = buildDemoStockMovements(resolvedLocale, resolvedTenantId);
   const stockAlerts = buildStockAlerts(products).slice(0, 8);
-  const criticalAlertsCount = stockAlerts.filter((alert) => alert.severity === "critical").length;
   const recentMovements = movements.slice(0, 8);
 
+  const metrics = computeTenantMetrics(products, categories, movements, stockAlerts);
+
   const base: DashboardResponse = {
-    metrics: {
-      totalProducts: DEMO_DASHBOARD_METRICS.totalProducts,
-      lowStockProducts: DEMO_DASHBOARD_METRICS.lowStockProducts,
-      criticalAlertsCount: Math.max(
-        criticalAlertsCount,
-        DEMO_DASHBOARD_METRICS.criticalAlertsCount,
-      ),
-      totalCategories: DEMO_DASHBOARD_METRICS.totalCategories,
-      recentMovementsCount: DEMO_DASHBOARD_METRICS.recentMovementsCount,
-      estimatedStockValue: DEMO_DASHBOARD_METRICS.estimatedStockValue,
-    },
+    metrics,
     stockAlerts,
     recentActivities: mapMovementsToRecentActivities(recentMovements),
     charts: buildDashboardChartData(products, movements, stockAlerts),
     executive: buildExecutiveDashboardData(products, movements),
   };
 
-  return localizeRecentActivities(base, resolvedLocale);
+  return localizeRecentActivities(base, resolvedLocale, resolvedTenantId);
 }

@@ -1,3 +1,4 @@
+import { clearActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import { type AppLocale, defaultLocale, locales } from "@/i18n/config";
 import { clearDemoSession, hasDemoSessionMarker } from "@/services/auth/demo-session";
 import { clearTokens } from "@/services/auth/token-storage";
@@ -37,6 +38,7 @@ function isAuthLoginRequest(url?: string): boolean {
 export function clearSession(): void {
   clearTokens();
   clearDemoSession();
+  clearActiveTenantId();
 }
 
 /**

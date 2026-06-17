@@ -1,6 +1,7 @@
 import { expect, test } from "./fixtures";
 import { loginViaDemo } from "./helpers/auth";
 import { expectPageHeading, navigateViaSidebar } from "./helpers/navigation";
+import { localePathPattern } from "./helpers/paths";
 
 test.describe("Navigation", () => {
   test.beforeEach(async ({ page }) => {
@@ -20,7 +21,7 @@ test.describe("Navigation", () => {
 
     for (const route of routes) {
       await navigateViaSidebar(page, route.link);
-      await expect(page).toHaveURL(new RegExp(`${route.path}$`));
+      await expect(page).toHaveURL(localePathPattern(route.path));
       await expectPageHeading(page, route.heading);
     }
   });

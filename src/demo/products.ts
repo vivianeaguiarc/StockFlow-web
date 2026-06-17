@@ -1,6 +1,8 @@
 import { buildDemoCategories } from "@/demo/categories";
+import { filterByTenant } from "@/demo/filter-by-tenant";
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoProductName } from "@/demo/messages";
+import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Product, ProductListResponse } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
 import type { AppLocale } from "@/i18n/config";
@@ -9,6 +11,7 @@ import { normalizeSearch, paginate } from "./paginate";
 
 type DemoProductSeed = {
   id: string;
+  tenantId: string;
   sku: string;
   categoryId: string;
   quantity: number;
@@ -19,8 +22,10 @@ type DemoProductSeed = {
 };
 
 const PRODUCT_SEEDS: DemoProductSeed[] = [
+  // StockFlow Demo — eletrônicos, periféricos, acessórios
   {
     id: "prod-001",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "MS-RGB-001",
     categoryId: "cat-perifericos",
     quantity: 48,
@@ -29,6 +34,7 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-002",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "TC-MEC-014",
     categoryId: "cat-perifericos",
     quantity: 32,
@@ -37,6 +43,7 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-003",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "MN-27-4K",
     categoryId: "cat-eletronicos",
     quantity: 18,
@@ -45,6 +52,7 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-004",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "HS-WL-220",
     categoryId: "cat-perifericos",
     quantity: 26,
@@ -53,6 +61,7 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-005",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "WC-HD-108",
     categoryId: "cat-perifericos",
     quantity: 41,
@@ -60,23 +69,8 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     price: 259.0,
   },
   {
-    id: "prod-006",
-    sku: "NB-PRO-15",
-    categoryId: "cat-informatica",
-    quantity: 12,
-    minQuantity: 4,
-    price: 5499.0,
-  },
-  {
-    id: "prod-007",
-    sku: "SSD-1TB-NV",
-    categoryId: "cat-informatica",
-    quantity: 55,
-    minQuantity: 15,
-    price: 499.9,
-  },
-  {
     id: "prod-008",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "HB-USBC-07",
     categoryId: "cat-acessorios",
     quantity: 3,
@@ -85,23 +79,8 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     status: "low_stock",
   },
   {
-    id: "prod-009",
-    sku: "CD-ERG-01",
-    categoryId: "cat-escritorio",
-    quantity: 9,
-    minQuantity: 5,
-    price: 1299.0,
-  },
-  {
-    id: "prod-010",
-    sku: "IMP-LZ-200",
-    categoryId: "cat-escritorio",
-    quantity: 7,
-    minQuantity: 3,
-    price: 2199.0,
-  },
-  {
     id: "prod-011",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "TB-10-WF",
     categoryId: "cat-eletronicos",
     quantity: 2,
@@ -110,16 +89,8 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     status: "low_stock",
   },
   {
-    id: "prod-012",
-    sku: "RT-W6-500",
-    categoryId: "cat-informatica",
-    quantity: 0,
-    minQuantity: 6,
-    price: 699.0,
-    status: "out_of_stock",
-  },
-  {
     id: "prod-013",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "SP-MN-ART",
     categoryId: "cat-acessorios",
     quantity: 4,
@@ -128,15 +99,8 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     status: "low_stock",
   },
   {
-    id: "prod-014",
-    sku: "PP-A4-500",
-    categoryId: "cat-escritorio",
-    quantity: 120,
-    minQuantity: 30,
-    price: 32.9,
-  },
-  {
     id: "prod-015",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "CX-BT-360",
     categoryId: "cat-eletronicos",
     quantity: 1,
@@ -146,6 +110,7 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-016",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "MP-EXT-01",
     categoryId: "cat-acessorios",
     quantity: 65,
@@ -153,16 +118,8 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     price: 89.9,
   },
   {
-    id: "prod-017",
-    sku: "SW-24-GB",
-    categoryId: "cat-informatica",
-    quantity: 5,
-    minQuantity: 4,
-    price: 899.0,
-    status: "low_stock",
-  },
-  {
     id: "prod-018",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "ORG-CB-12",
     categoryId: "cat-acessorios",
     quantity: 0,
@@ -171,22 +128,175 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
     status: "out_of_stock",
   },
   {
-    id: "prod-019",
-    sku: "LM-LED-02",
-    categoryId: "cat-escritorio",
-    quantity: 6,
-    minQuantity: 8,
-    price: 179.0,
-    status: "low_stock",
-  },
-  {
     id: "prod-020",
+    tenantId: DEMO_TENANT_IDS.stockflow,
     sku: "SW-FT-100",
     categoryId: "cat-eletronicos",
     quantity: 3,
     minQuantity: 6,
     price: 799.0,
     status: "low_stock",
+  },
+  // Tech Solutions — notebooks, servidores, rede
+  {
+    id: "prod-006",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "NB-PRO-15",
+    categoryId: "cat-ts-notebooks",
+    quantity: 12,
+    minQuantity: 4,
+    price: 5499.0,
+  },
+  {
+    id: "ts-prod-001",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "NB-UL-14",
+    categoryId: "cat-ts-notebooks",
+    quantity: 22,
+    minQuantity: 6,
+    price: 4299.0,
+  },
+  {
+    id: "ts-prod-002",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "SR-RK-2U",
+    categoryId: "cat-ts-servidores",
+    quantity: 6,
+    minQuantity: 2,
+    price: 18999.0,
+  },
+  {
+    id: "prod-007",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "SSD-1TB-NV",
+    categoryId: "cat-ts-servidores",
+    quantity: 55,
+    minQuantity: 15,
+    price: 499.9,
+  },
+  {
+    id: "ts-prod-003",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "FW-ENT-01",
+    categoryId: "cat-ts-servidores",
+    quantity: 4,
+    minQuantity: 2,
+    price: 7999.0,
+    status: "low_stock",
+  },
+  {
+    id: "prod-012",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "RT-W6-500",
+    categoryId: "cat-ts-rede",
+    quantity: 0,
+    minQuantity: 6,
+    price: 699.0,
+    status: "out_of_stock",
+  },
+  {
+    id: "prod-017",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "SW-24-GB",
+    categoryId: "cat-ts-rede",
+    quantity: 5,
+    minQuantity: 4,
+    price: 899.0,
+    status: "low_stock",
+  },
+  {
+    id: "ts-prod-004",
+    tenantId: DEMO_TENANT_IDS.techSolutions,
+    sku: "AP-W6E-01",
+    categoryId: "cat-ts-rede",
+    quantity: 14,
+    minQuantity: 5,
+    price: 1299.0,
+  },
+  // Global Warehouse — embalagens, logística, materiais
+  {
+    id: "gw-prod-001",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "CX-PP-P",
+    categoryId: "cat-gw-embalagens",
+    quantity: 480,
+    minQuantity: 100,
+    price: 4.9,
+  },
+  {
+    id: "gw-prod-002",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "ENV-BOL-01",
+    categoryId: "cat-gw-embalagens",
+    quantity: 1200,
+    minQuantity: 200,
+    price: 1.2,
+  },
+  {
+    id: "prod-014",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "PP-A4-500",
+    categoryId: "cat-gw-materiais",
+    quantity: 120,
+    minQuantity: 30,
+    price: 32.9,
+  },
+  {
+    id: "gw-prod-003",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "PL-IND-01",
+    categoryId: "cat-gw-logistica",
+    quantity: 36,
+    minQuantity: 10,
+    price: 189.0,
+  },
+  {
+    id: "prod-009",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "CD-ERG-01",
+    categoryId: "cat-gw-logistica",
+    quantity: 9,
+    minQuantity: 5,
+    price: 1299.0,
+  },
+  {
+    id: "gw-prod-004",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "ST-50CM",
+    categoryId: "cat-gw-logistica",
+    quantity: 8,
+    minQuantity: 12,
+    price: 59.9,
+    status: "low_stock",
+  },
+  {
+    id: "prod-010",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "IMP-LZ-200",
+    categoryId: "cat-gw-materiais",
+    quantity: 7,
+    minQuantity: 3,
+    price: 2199.0,
+  },
+  {
+    id: "prod-019",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "LM-LED-02",
+    categoryId: "cat-gw-materiais",
+    quantity: 6,
+    minQuantity: 8,
+    price: 179.0,
+    status: "low_stock",
+  },
+  {
+    id: "gw-prod-005",
+    tenantId: DEMO_TENANT_IDS.globalWarehouse,
+    sku: "LV-NIT-100",
+    categoryId: "cat-gw-materiais",
+    quantity: 0,
+    minQuantity: 50,
+    price: 24.5,
+    status: "out_of_stock",
   },
 ];
 
@@ -197,12 +307,13 @@ function resolveProductStatus(seed: DemoProductSeed): Product["status"] {
   return "active";
 }
 
-export function buildDemoProducts(locale: AppLocale): Product[] {
+export function buildDemoProducts(locale: AppLocale, tenantId?: string): Product[] {
+  const seeds = tenantId ? filterByTenant(PRODUCT_SEEDS, tenantId) : PRODUCT_SEEDS;
   const categoryNameById = Object.fromEntries(
-    buildDemoCategories(locale).map((category) => [category.id, category.name]),
+    buildDemoCategories(locale, tenantId).map((category) => [category.id, category.name]),
   );
 
-  return PRODUCT_SEEDS.map((seed) => ({
+  return seeds.map((seed) => ({
     id: seed.id,
     name: getDemoProductName(seed.id, locale),
     sku: seed.sku,
@@ -219,13 +330,14 @@ export function buildDemoProducts(locale: AppLocale): Product[] {
 }
 
 /** @deprecated Use buildDemoProducts(locale) */
-export const DEMO_PRODUCTS: Product[] = buildDemoProducts("pt-BR");
+export const DEMO_PRODUCTS: Product[] = buildDemoProducts("pt-BR", DEMO_TENANT_IDS.stockflow);
 
 export function filterDemoProducts(
   filters: ProductFilters | undefined,
   locale: AppLocale,
+  tenantId?: string,
 ): Product[] {
-  let items = buildDemoProducts(locale);
+  let items = buildDemoProducts(locale, tenantId);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -256,16 +368,24 @@ export function filterDemoProducts(
   return items;
 }
 
-export function getDemoProducts(filters?: ProductFilters, locale?: string): ProductListResponse {
+export function getDemoProducts(
+  filters?: ProductFilters,
+  locale?: string,
+  tenantId?: string,
+): ProductListResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoProducts(filters, resolvedLocale);
+  const filtered = filterDemoProducts(filters, resolvedLocale, tenantId);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 
   return paginate(filtered, page, limit);
 }
 
-export function getDemoProductById(id: string, locale?: string): Product | undefined {
+export function getDemoProductById(
+  id: string,
+  locale?: string,
+  tenantId?: string,
+): Product | undefined {
   const resolvedLocale = resolveDemoLocale(locale);
-  return buildDemoProducts(resolvedLocale).find((product) => product.id === id);
+  return buildDemoProducts(resolvedLocale, tenantId).find((product) => product.id === id);
 }

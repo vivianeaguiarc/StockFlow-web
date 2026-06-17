@@ -1,5 +1,6 @@
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoNotificationCopy } from "@/demo/messages";
+import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Notification } from "@/features/notifications/types/notification";
 
 function daysAgo(days: number, hours = 10): string {
@@ -191,11 +192,38 @@ const NOTIFICATION_SEEDS = [
   },
 ] as const;
 
-/** 20 notificações de showcase — 3 não lidas para o badge do sino. */
-export function createDemoNotifications(locale?: string): Notification[] {
+const DEMO_NOTIFICATION_TENANTS: Record<string, string> = {
+  "demo-notif-001": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-002": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-003": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-004": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-005": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-006": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-007": DEMO_TENANT_IDS.stockflow,
+  "demo-notif-008": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-009": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-010": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-011": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-012": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-013": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-014": DEMO_TENANT_IDS.techSolutions,
+  "demo-notif-015": DEMO_TENANT_IDS.globalWarehouse,
+  "demo-notif-016": DEMO_TENANT_IDS.globalWarehouse,
+  "demo-notif-017": DEMO_TENANT_IDS.globalWarehouse,
+  "demo-notif-018": DEMO_TENANT_IDS.globalWarehouse,
+  "demo-notif-019": DEMO_TENANT_IDS.globalWarehouse,
+  "demo-notif-020": DEMO_TENANT_IDS.globalWarehouse,
+};
+
+/** Notificações de showcase — 3 não lidas por tenant no badge do sino. */
+export function createDemoNotifications(locale?: string, tenantId?: string): Notification[] {
   const resolvedLocale = resolveDemoLocale(locale);
 
-  return NOTIFICATION_SEEDS.map((seed) => {
+  const scopedSeeds = tenantId
+    ? NOTIFICATION_SEEDS.filter((seed) => DEMO_NOTIFICATION_TENANTS[seed.id] === tenantId)
+    : NOTIFICATION_SEEDS;
+
+  return scopedSeeds.map((seed) => {
     const copy = getDemoNotificationCopy(seed.id, resolvedLocale);
 
     return {

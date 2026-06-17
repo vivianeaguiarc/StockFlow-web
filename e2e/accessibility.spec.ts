@@ -1,4 +1,5 @@
 import { expect, test } from "./fixtures";
+import { localePath } from "./helpers/paths";
 
 test.describe("Accessibility — área autenticada", () => {
   test.beforeEach(async ({ page }) => {
@@ -40,7 +41,7 @@ test.describe("Accessibility — área autenticada", () => {
 
 test.describe("Accessibility — páginas públicas", () => {
   test("página de login possui landmarks e labels de formulário", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto(localePath("/login"));
 
     await expect(page.getByRole("heading", { name: "Entrar no StockFlow" })).toBeVisible();
     await expect(page.getByLabel("E-mail")).toBeVisible();

@@ -92,7 +92,7 @@ O backend é um repositório separado (NestJS + Prisma). Já publicado em:
 
 ### Checklist pós-deploy do frontend
 
-- [ ] **CORS** — backend deve permitir a origem Vercel (`https://*.vercel.app` e domínio customizado)
+- [ ] **CORS** — backend deve permitir origem explícita da Vercel (`https://stock-flow-web-six.vercel.app`) e `http://localhost:3000` — ver [`backend-cors.md`](./backend-cors.md)
 - [ ] **Cold start** — primeiro request após inatividade pode levar 30–60 s no plano free
 - [ ] **Health check** — testar `GET /api/docs` ou endpoint de health antes de demo ao vivo
 
@@ -102,21 +102,19 @@ O backend é um repositório separado (NestJS + Prisma). Já publicado em:
 
 ### Frontend
 
-| Variável                       | Obrigatória | Descrição                                            |
-| ------------------------------ | ----------- | ---------------------------------------------------- |
-| `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final                  |
-| `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` ou `1` — embutida no build + lida no servidor |
-| `ENABLE_DEMO_AUTH`             | Não         | `true` ou `1` — **runtime** no servidor (Vercel)     |
-| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN público do Sentry — habilita error tracking      |
-| `SENTRY_ORG`                   | Não         | Slug da org (upload de source maps no CI)            |
-| `SENTRY_PROJECT`               | Não         | Slug do projeto (upload de source maps no CI)        |
-| `SENTRY_AUTH_TOKEN`            | Não         | Token de upload — **apenas CI/CD**, nunca commitar   |
-| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN do Sentry para error tracking em produção        |
-| `SENTRY_ORG`                   | Não         | Organização Sentry (upload de source maps no CI)     |
-| `SENTRY_PROJECT`               | Não         | Projeto Sentry (upload de source maps no CI)         |
-| `SENTRY_AUTH_TOKEN`            | Não         | Token de upload — **somente CI/CD**, nunca no repo   |
+| Variável                       | Obrigatória | Descrição                                                                |
+| ------------------------------ | ----------- | ------------------------------------------------------------------------ |
+| `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final                                      |
+| `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` ou `1` — embutida no build + lida no servidor                     |
+| `ENABLE_DEMO_AUTH`             | Não         | `true` ou `1` — **runtime** no servidor (Vercel)                         |
+| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN público do Sentry — habilita error tracking no browser               |
+| `SENTRY_ORG`                   | Não         | Slug da org — **somente CI/CD** (upload de source maps)                  |
+| `SENTRY_PROJECT`               | Não         | Slug do projeto — **somente CI/CD**                                      |
+| `SENTRY_AUTH_TOKEN`            | Não         | Token de upload — **secrets do GitHub Actions / Vercel**, nunca commitar |
 
 Arquivo de referência: [`.env.example`](../.env.example)
+
+> **Source maps:** sem `SENTRY_AUTH_TOKEN`, o Sentry ainda captura erros, mas stack traces em produção ficam minificados. Configure os três secrets (`SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT`) no CI para uploads automáticos via `withSentryConfig` — melhoria **recomendada**, não bloqueante para divulgação.
 
 **Local:**
 
@@ -132,14 +130,14 @@ cp .env.example .env.local
 
 ### Backend (referência)
 
-| Variável         | Descrição                               |
-| ---------------- | --------------------------------------- |
-| `DATABASE_URL`   | PostgreSQL                              |
-| `REDIS_URL`      | Redis                                   |
-| `JWT_SECRET`     | Assinatura dos tokens                   |
-| `JWT_EXPIRES_IN` | Expiração do access token               |
-| `CORS_ORIGIN`    | Origens permitidas (incluir URL Vercel) |
-| `PORT`           | Porta (ex.: `8080`)                     |
+| Variável         | Descrição                                                                             |
+| ---------------- | ------------------------------------------------------------------------------------- |
+| `DATABASE_URL`   | PostgreSQL                                                                            |
+| `REDIS_URL`      | Redis                                                                                 |
+| `JWT_SECRET`     | Assinatura dos tokens                                                                 |
+| `JWT_EXPIRES_IN` | Expiração do access token                                                             |
+| `CORS_ORIGIN`    | Origens permitidas separadas por vírgula — ver [`backend-cors.md`](./backend-cors.md) |
+| `PORT`           | Porta (ex.: `8080`)                                                                   |
 
 Consulte o `.env.example` do repositório backend.
 
@@ -282,12 +280,16 @@ npm run dev:clean
 
 1. Crie um projeto em [sentry.io](https://sentry.io) (plataforma **Next.js**).
 2. Configure `NEXT_PUBLIC_SENTRY_DSN` na Vercel (Production + Preview).
-3. Opcional no CI: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` para source maps legíveis.
-4. Valide em desenvolvimento: `/pt-BR/sentry-test` (rota oculta em produção).
+3. **Source maps (recomendado):** adicione nos **secrets do CI** (GitHub Actions) ou variáveis de build na Vercel:
+   - `SENTRY_AUTH_TOKEN` — token com escopo `project:releases` (criar em Sentry → Settings → Auth Tokens)
+   - `SENTRY_ORG` — slug da organização
+   - `SENTRY_PROJECT` — slug do projeto
+4. **Nunca** commite `SENTRY_AUTH_TOKEN` no repositório ou em `.env.local` versionado.
+5. Valide em desenvolvimento: `/pt-BR/sentry-test` (rota oculta em produção).
 
 **Privacidade:** tokens, senhas e headers `Authorization` são filtrados antes do envio (`src/lib/sentry/sanitize-event.ts`).
 
-Melhorias futuras: Vercel Speed Insights, LogRocket.
+Sem source maps configurados, o error tracking funciona; stacks em produção aparecem minificados até os secrets serem adicionados.
 
 ---
 

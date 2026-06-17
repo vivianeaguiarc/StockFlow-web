@@ -7,6 +7,7 @@ import { DemoRoleSelector } from "@/features/auth/components/DemoRoleSelector";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
+import { TenantSwitcher } from "@/features/tenant/components/TenantSwitcher";
 import { cn } from "@/utils/cn";
 
 import { LanguageSwitcher } from "./LanguageSwitcher";
@@ -65,6 +66,8 @@ export function Header({ className, onMenuClick }: HeaderProps) {
         ) : null}
 
         <LanguageSwitcher compact className="hidden sm:inline-flex" />
+
+        <TenantSwitcher />
 
         {isDemoMode ? <DemoRoleSelector /> : null}
 

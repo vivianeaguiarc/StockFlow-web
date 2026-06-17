@@ -32,7 +32,7 @@ Use antes de cada deploy em **Production** na Vercel ou ao publicar uma release 
 - [ ] **Headers de segurança** — CSP e OWASP aplicados (`src/constants/security-headers.ts`)
 - [ ] **Prontidão para produção** — [`production-readiness.md`](./production-readiness.md) revisado
 - [ ] **Nenhuma credencial** no repositório
-- [ ] **CORS no backend** — origem Vercel autorizada
+- [ ] **CORS no backend** — aplicar [`backend-cors.md`](./backend-cors.md) no repositório API (Render)
 
 ---
 

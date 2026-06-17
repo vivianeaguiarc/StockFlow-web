@@ -22,4 +22,7 @@ export const API_PATHS = {
   audit: {
     logs: "/v1/audit-logs",
   },
+  tenants: {
+    memberships: "/v1/tenants/memberships",
+  },
 } as const;

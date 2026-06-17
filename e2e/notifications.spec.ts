@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
 import { loginViaDemo } from "./helpers/auth";
 import { expectPageHeading, navigateViaSidebar } from "./helpers/navigation";
+import { localePathPattern } from "./helpers/paths";
 
 const NOTIFICATIONS_DEMO_STORAGE_KEY = "stockflow_notifications_demo";
 
@@ -48,7 +49,7 @@ test.describe("Notifications", () => {
 
   test("navega para a página completa pela sidebar", async ({ page }) => {
     await navigateViaSidebar(page, "Notificações");
-    await expect(page).toHaveURL(/\/notifications$/);
+    await expect(page).toHaveURL(localePathPattern("/notifications"));
     await expectPageHeading(page, "Central de Notificações");
     await expect(page.getByText("20 notificações")).toBeVisible();
   });

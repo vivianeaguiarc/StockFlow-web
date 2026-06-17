@@ -1,6 +1,7 @@
 import axios, { type AxiosError, AxiosHeaders, type AxiosInstance } from "axios";
 
 import { env } from "@/constants/env";
+import { getActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import { handleUnauthorizedSession } from "@/services/auth/session-cleanup";
 import { getAccessToken } from "@/services/auth/token-storage";
 
@@ -29,6 +30,14 @@ apiClient.interceptors.request.use((config) => {
   if (accessToken) {
     const headers = config.headers ?? new AxiosHeaders();
     headers.set("Authorization", `Bearer ${accessToken}`);
+    config.headers = headers;
+  }
+
+  const tenantId = getActiveTenantId();
+
+  if (tenantId) {
+    const headers = config.headers ?? new AxiosHeaders();
+    headers.set("X-Tenant-Id", tenantId);
     config.headers = headers;
   }
 

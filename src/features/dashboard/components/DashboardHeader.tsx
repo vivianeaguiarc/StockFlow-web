@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 import { cn } from "@/utils/cn";
 
 function getDisplayName(
@@ -40,6 +41,7 @@ export function DashboardHeader() {
       )}
     >
       <div className="flex flex-col gap-2">
+        <ActiveTenantBadge />
         <p className="text-sm font-medium text-primary">{greeting},</p>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
           {displayName}

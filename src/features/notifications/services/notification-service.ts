@@ -40,7 +40,11 @@ function isDemoStorageKey(storageKey: string): boolean {
   return storageKey.startsWith(NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX);
 }
 
-export function ensureDemoNotificationsSeeded(storageKey: string, locale?: string): Notification[] {
+export function ensureDemoNotificationsSeeded(
+  storageKey: string,
+  locale?: string,
+  tenantId?: string | null,
+): Notification[] {
   const existing = getNotificationsSnapshot(storageKey);
 
   if (existing.length > 0) {
@@ -51,17 +55,21 @@ export function ensureDemoNotificationsSeeded(storageKey: string, locale?: strin
     return existing;
   }
 
-  const seeded = createDemoNotifications(locale);
+  const seeded = createDemoNotifications(locale, tenantId ?? undefined);
   writeNotifications(storageKey, seeded);
   return seeded;
 }
 
-export function getNotifications(isDemoAuthEnabled = false, locale?: string): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale);
+export function getNotifications(
+  isDemoAuthEnabled = false,
+  locale?: string,
+  tenantId?: string | null,
+): Notification[] {
+  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
   const items = getNotificationsSnapshot(storageKey);
 
   if (isDemoStorageKey(storageKey) && items.length === 0) {
-    return ensureDemoNotificationsSeeded(storageKey, locale);
+    return ensureDemoNotificationsSeeded(storageKey, locale, tenantId);
   }
 
   return items;
@@ -71,9 +79,10 @@ export function pushNotification(
   input: CreateNotificationInput,
   isDemoAuthEnabled = false,
   locale?: string,
+  tenantId?: string | null,
 ): Notification {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale);
-  const current = getNotifications(isDemoAuthEnabled, locale);
+  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
+  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
   const notification = buildNotification(input);
   const next = [notification, ...current].slice(0, NOTIFICATIONS_MAX_STORED);
 
@@ -85,9 +94,10 @@ export function markNotificationAsRead(
   id: string,
   isDemoAuthEnabled = false,
   locale?: string,
+  tenantId?: string | null,
 ): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale);
-  const current = getNotifications(isDemoAuthEnabled, locale);
+  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
+  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
   const next = current.map((item) => (item.id === id ? { ...item, read: true } : item));
 
   writeNotifications(storageKey, next);
@@ -97,9 +107,10 @@ export function markNotificationAsRead(
 export function markAllNotificationsAsRead(
   isDemoAuthEnabled = false,
   locale?: string,
+  tenantId?: string | null,
 ): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale);
-  const current = getNotifications(isDemoAuthEnabled, locale);
+  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
+  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
   const next = current.map((item) => ({ ...item, read: true }));
 
   writeNotifications(storageKey, next);

@@ -232,15 +232,15 @@ Arquivos: `src/providers/auth-provider.tsx`, `src/services/auth/demo-session.ts`
 
 ## Tratamento de erros
 
-| Cenário            | Onde                    | Mensagem                                 |
-| ------------------ | ----------------------- | ---------------------------------------- |
-| API offline / rede | `sanitize-api-error.ts` | API fora do ar ou inacessível            |
-| CORS               | `sanitize-api-error.ts` | Erro de CORS                             |
-| 404 endpoint       | `sanitize-api-error.ts` | Recurso/endpoint não encontrado          |
-| 401 sessão         | `sanitize-api-error.ts` | Sessão expirada / token inválido         |
-| Login credenciais  | `login-error.ts`        | E-mail ou senha incorretos               |
-| Login 422          | `login-error.ts`        | Dados inválidos (ex.: e-mail malformado) |
-| 5xx                | Ambos                   | API indisponível                         |
+| Cenário            | Onde                    | Mensagem                                                        |
+| ------------------ | ----------------------- | --------------------------------------------------------------- |
+| API offline / rede | `sanitize-api-error.ts` | API fora do ar ou inacessível                                   |
+| CORS               | `sanitize-api-error.ts` | Erro de CORS — ver [`backend-cors.md`](../docs/backend-cors.md) |
+| 404 endpoint       | `sanitize-api-error.ts` | Recurso/endpoint não encontrado                                 |
+| 401 sessão         | `sanitize-api-error.ts` | Sessão expirada / token inválido                                |
+| Login credenciais  | `login-error.ts`        | E-mail ou senha incorretos                                      |
+| Login 422          | `login-error.ts`        | Dados inválidos (ex.: e-mail malformado)                        |
+| 5xx                | Ambos                   | API indisponível                                                |
 
 Erros da API NestJS: `{ "status": "error", "message": "..." }` — extraídos por `extractApiErrorMessage`.
 
@@ -279,7 +279,7 @@ npm run dev:clean
 
 - Cold start: primeira requisição pode demorar ~30s
 - Swagger: [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs)
-- CORS: backend permite `*` (validado)
+- CORS: backend deve listar origens explícitas (`https://stock-flow-web-six.vercel.app`, `http://localhost:3000`) — ver [`backend-cors.md`](./backend-cors.md)
 
 ### Comandos de qualidade
 

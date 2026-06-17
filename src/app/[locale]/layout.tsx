@@ -10,6 +10,7 @@ import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { resolveDemoAuthEnabled } from "@/constants/env.server";
 import { parseThemeCookie, resolveTheme, THEME_STORAGE_KEY } from "@/constants/theme";
+import { TenantProvider } from "@/features/tenant/context/tenant-provider";
 import { routing } from "@/i18n/routing";
 import { SentryUserSync } from "@/lib/sentry/SentryUserSync";
 import { AuthProvider } from "@/providers/auth-provider";
@@ -51,12 +52,14 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
             <AuthProvider>
               <SentryUserSync />
               <RealtimeProvider>
-                <DemoRoleProvider>
-                  <AppErrorBoundary>{children}</AppErrorBoundary>
-                  <CookieConsentBanner />
-                  <ToastProvider />
-                  <ServiceWorkerRegistration />
-                </DemoRoleProvider>
+                <TenantProvider>
+                  <DemoRoleProvider>
+                    <AppErrorBoundary>{children}</AppErrorBoundary>
+                    <CookieConsentBanner />
+                    <ToastProvider />
+                    <ServiceWorkerRegistration />
+                  </DemoRoleProvider>
+                </TenantProvider>
               </RealtimeProvider>
             </AuthProvider>
           </ReactQueryProvider>
