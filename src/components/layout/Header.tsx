@@ -71,14 +71,6 @@ export function Header({ className, onMenuClick }: HeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-          {isDemoMode ? (
-            <span
-              className="inline-flex size-2 shrink-0 rounded-full bg-warning lg:hidden"
-              title="Modo demo ativo"
-              aria-label="Modo demo ativo"
-            />
-          ) : null}
-
           <div className="lg:hidden">
             <RealtimeStatusBadge iconOnly />
           </div>

@@ -93,7 +93,14 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
         aria-modal="true"
       >
         <div className="flex h-16 shrink-0 items-center justify-between border-b border-border px-4">
-          <StockFlowLogo />
+          <div className="flex min-w-0 flex-col gap-1">
+            <StockFlowLogo />
+            {isDemoMode ? (
+              <span className="w-fit rounded-full border border-warning/30 bg-warning/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-warning">
+                Demo Mode
+              </span>
+            ) : null}
+          </div>
           <Button
             variant="ghost"
             size="sm"
