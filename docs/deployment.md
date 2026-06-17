@@ -6,14 +6,14 @@ Guia de deploy do **frontend** (Vercel) e referência do **backend** (Render), v
 
 ## Visão geral
 
-| Camada        | Plataforma                        | URL (produção)                                                                                       |
-| ------------- | --------------------------------- | ---------------------------------------------------------------------------------------------------- |
-| Frontend      | Vercel                            | _[preencher após deploy]_                                                                            |
-| Backend (API) | Render                            | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           |
-| Swagger       | Render                            | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) |
-| PostgreSQL    | Render / Docker                   | Gerenciado pelo backend                                                                              |
-| Redis         | Render / Docker                   | Gerenciado pelo backend                                                                              |
-| Storybook     | Vercel / Chromatic / GitHub Pages | _[opcional — ver seção Storybook]_                                                                   |
+| Camada        | Plataforma                             | URL (produção)                                                                                       |
+| ------------- | -------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Frontend      | Vercel                                 | _[preencher após deploy]_                                                                            |
+| Backend (API) | Render                                 | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           |
+| Swagger       | Render                                 | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) |
+| PostgreSQL    | Render / Docker                        | Gerenciado pelo backend                                                                              |
+| Redis         | Render / Docker                        | Gerenciado pelo backend                                                                              |
+| Storybook     | Vercel (projeto `stockflow-storybook`) | [https://stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app)                     |
 
 ---
 
@@ -160,17 +160,16 @@ A Vercel pode conectar ao mesmo repositório para **deploy automático** a cada 
 
 ## Storybook em produção
 
-O Storybook **não** faz parte do deploy Next.js na Vercel por padrão.
+O Storybook **não** faz parte do deploy Next.js na Vercel — roda em projeto separado.
 
-Opções:
+| Ambiente   | URL / ação                                                                       |
+| ---------- | -------------------------------------------------------------------------------- |
+| **Online** | [https://stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app) |
+| **Local**  | `npm run storybook` → http://localhost:6006                                      |
+| **Build**  | `npm run build-storybook` → `storybook-static/`                                  |
+| **Deploy** | `npm run deploy-storybook` ou workflow `storybook-deploy.yml`                    |
 
-| Opção                       | Comando / ação                                                |
-| --------------------------- | ------------------------------------------------------------- |
-| **Local**                   | `npm run storybook` → http://localhost:6006                   |
-| **Build estático**          | `npm run build-storybook` → pasta `storybook-static/`         |
-| **Chromatic**               | Publicar via [Chromatic](https://www.chromatic.com/)          |
-| **GitHub Pages**            | Deploy manual de `storybook-static/`                          |
-| **Projeto Vercel separado** | Build: `npm run build-storybook` · Output: `storybook-static` |
+Guia completo: [`storybook-deployment.md`](./storybook-deployment.md)
 
 ---
 

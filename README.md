@@ -35,7 +35,7 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 | 🌐 **Frontend**  | [https://stock-flow-web-six.vercel.app/dashboard](https://stock-flow-web-six.vercel.app/dashboard)   | ✅ Publicado  |
 | ⚙️ **Backend**   | [https://stockflow-api-l4x4.onrender.com/api](https://stockflow-api-l4x4.onrender.com/api)           | ✅ Publicado  |
 | 📖 **Swagger**   | [https://stockflow-api-l4x4.onrender.com/api/docs](https://stockflow-api-l4x4.onrender.com/api/docs) | ✅ Disponível |
-| 🎨 **Storybook** | _[URL_STORYBOOK — Chromatic, GitHub Pages ou Vercel]_                                                | 🔜 Pendente   |
+| 🎨 **Storybook** | [https://stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app)                     | ✅ Publicado  |
 
 > **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: `[docs/deployment.md](docs/deployment.md)` · Prontidão para produção: `[docs/production-readiness.md](docs/production-readiness.md)` · Auditoria pós-deploy: `[docs/visual-audit-report.md](docs/visual-audit-report.md)`
 
@@ -43,19 +43,19 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 ## Status do projeto
 
-| Área                     | Status                                     |
-| ------------------------ | ------------------------------------------ |
-| **Frontend (Vercel)**    | ✅ Publicado e funcional                   |
-| **API (Render)**         | ✅ Publicada — Swagger disponível          |
-| **Modo demo**            | ✅ Ativo para avaliação sem API            |
-| **i18n (pt-BR / en-US)** | ✅ Implementado                            |
-| **PWA**                  | ✅ Manifest, SW e página offline           |
-| **Segurança / LGPD**     | ✅ Headers OWASP, políticas, consentimento |
-| **Observabilidade**      | ✅ Sentry configurado                      |
-| **Testes**               | ✅ 43 Vitest · E2E Playwright com locale   |
-| **Storybook**            | 🔜 Local OK — hospedagem pendente          |
+| Área                     | Status                                                                        |
+| ------------------------ | ----------------------------------------------------------------------------- |
+| **Frontend (Vercel)**    | ✅ Publicado e funcional                                                      |
+| **API (Render)**         | ✅ Publicada — Swagger disponível                                             |
+| **Modo demo**            | ✅ Ativo para avaliação sem API                                               |
+| **i18n (pt-BR / en-US)** | ✅ Implementado                                                               |
+| **PWA**                  | ✅ Manifest, SW e página offline                                              |
+| **Segurança / LGPD**     | ✅ Headers OWASP, políticas, consentimento                                    |
+| **Observabilidade**      | ✅ Sentry configurado                                                         |
+| **Testes**               | ✅ 43 Vitest · E2E Playwright com locale                                      |
+| **Storybook**            | ✅ Publicado — [storybook.vercel.app](https://stockflow-storybook.vercel.app) |
 
-**Veredito:** pronto para **divulgação pública** e portfólio. Melhorias futuras (HttpOnly cookies, CSP com nonces, Storybook hospedado) estão em [Future Improvements](#future-improvements).
+**Veredito:** pronto para **divulgação pública** e portfólio. Melhorias futuras (HttpOnly cookies, CSP com nonces) estão em [Future Improvements](#future-improvements).
 
 ---
 
@@ -859,16 +859,27 @@ PLAYWRIGHT_BASE_URL=https://stock-flow-web-six.vercel.app npm run test:e2e
 
 ## Storybook
 
-Catálogo visual do Design System, componentes de feedback e layout.
+Catálogo visual do Design System publicado em **[https://stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app)**.
+
+### Rodar localmente
 
 ```bash
 npm run storybook          # http://localhost:6006
 npm run build-storybook    # Build estático em storybook-static/
+npm run deploy-storybook   # Build + deploy na Vercel (projeto stockflow-storybook)
 ```
 
-**Stories disponíveis:** Button, Input, Card, Badge, Alert, Modal, Spinner, Skeleton, EmptyState, DataTable, SafeErrorMessage, CookieConsentBanner, Header, Sidebar, ThemeToggle.
+### Componentes documentados
 
-Decorators globais: `ThemeProvider`, `ToastProvider`, CSS global e alternância light/dark.
+| Categoria    | Stories                                                                            |
+| ------------ | ---------------------------------------------------------------------------------- |
+| **UI**       | Button, Input, Card, Badge, Alert, Modal, Spinner, Skeleton, EmptyState, DataTable |
+| **Layout**   | Header, Sidebar, ThemeToggle                                                       |
+| **Feedback** | SafeErrorMessage, CookieConsentBanner                                              |
+
+Decorators globais: `ThemeProvider`, `ToastProvider`, CSS global e alternância light/dark (addon Themes).
+
+Guia completo de deploy: [`docs/storybook-deployment.md`](docs/storybook-deployment.md)
 
 ---
 
@@ -890,7 +901,7 @@ Itens planejados — não bloqueiam divulgação:
 
 - [ ] **HttpOnly cookies** — migrar tokens de `localStorage` (requer suporte no backend)
 - [ ] **CSP com nonces** — política mais restritiva quando o Next.js permitir
-- [ ] **Deploy Storybook** — documentação hospedada (Chromatic / GitHub Pages / Vercel)
+- [x] **Deploy Storybook** — [stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app)
 - [ ] **Source maps Sentry no CI** — `SENTRY_AUTH_TOKEN` nos secrets para stacks legíveis
 - [ ] **WebSockets** — atualizações em tempo real de estoque
 - [ ] **Perfil completo** — edição de dados e alteração de senha na UI
@@ -958,6 +969,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 | `[docs/production-readiness.md](docs/production-readiness.md)`                 | Checklist segurança, LGPD, performance, deploy    |
 | `[docs/visual-audit-report.md](docs/visual-audit-report.md)`                   | Auditoria visual pós-deploy para recrutadores     |
 | `[docs/deployment.md](docs/deployment.md)`                                     | Deploy Vercel + Render, env vars, troubleshooting |
+| `[docs/storybook-deployment.md](docs/storybook-deployment.md)`                 | Storybook online, build local e deploy Vercel     |
 | `[docs/release-checklist.md](docs/release-checklist.md)`                       | Checklist antes de cada release                   |
 | `[docs/screenshots-guide.md](docs/screenshots-guide.md)`                       | Guia de capturas de tela                          |
 | `[docs/demo-script.md](docs/demo-script.md)`                                   | Roteiro de demonstração ao vivo                   |

@@ -4,10 +4,11 @@ export function useSession() {
       id: "storybook-user",
       name: "Usuário Storybook",
       email: "storybook@stockflow.app",
+      role: "ADMIN",
     },
     isAuthenticated: true,
     isLoading: false,
-    isDemoMode: false,
+    isDemoMode: true,
     logout: async () => {},
     tokens: null,
   };

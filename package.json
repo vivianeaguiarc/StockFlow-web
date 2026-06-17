@@ -21,6 +21,7 @@
     "test:e2e:headed": "playwright test --headed",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "deploy-storybook": "npm run build-storybook && vercel deploy storybook-static --prod --yes",
     "lint-staged": "lint-staged",
     "prepare": "husky"
   },

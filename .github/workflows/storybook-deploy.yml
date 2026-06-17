@@ -1,0 +1,55 @@
+name: Storybook Deploy
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - ".storybook/**"
+      - "src/**/*.stories.@(ts|tsx)"
+      - "src/components/**"
+      - "vercel.storybook.json"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+concurrency:
+  group: storybook-deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy Storybook
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_STORYBOOK_PROJECT_ID }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Pull Vercel environment
+        if: env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy to Vercel
+        if: env.VERCEL_ORG_ID != '' && env.VERCEL_PROJECT_ID != ''
+        run: npx vercel deploy storybook-static --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Skip deploy (secrets missing)
+        if: env.VERCEL_ORG_ID == '' || env.VERCEL_PROJECT_ID == ''
+        run: |
+          echo "::notice::Storybook build OK. Configure VERCEL_TOKEN, VERCEL_ORG_ID and VERCEL_STORYBOOK_PROJECT_ID to enable auto-deploy."
+          echo "See docs/storybook-deployment.md"

@@ -77,15 +77,15 @@ A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js e
 
 ## Testes
 
-| Item                    | Status | Notas                                 |
-| ----------------------- | ------ | ------------------------------------- |
-| `npm run lint`          | ✅     | 0 erros (warnings conhecidos)         |
-| `npm run typecheck`     | ✅     | tsc --noEmit                          |
-| `npm run test` (Vitest) | ✅     | 43 testes unitários/integração        |
-| `npm run build`         | ✅     | Turbopack production                  |
-| E2E Playwright          | ✅     | `localePath()` + baseURL com `/pt-BR` |
-| Storybook stories       | ✅     | Design system documentado localmente  |
-| Storybook publicado     | 🔜     | URL pendente (Chromatic / Pages)      |
+| Item                    | Status | Notas                                                                    |
+| ----------------------- | ------ | ------------------------------------------------------------------------ |
+| `npm run lint`          | ✅     | 0 erros (warnings conhecidos)                                            |
+| `npm run typecheck`     | ✅     | tsc --noEmit                                                             |
+| `npm run test` (Vitest) | ✅     | 43 testes unitários/integração                                           |
+| `npm run build`         | ✅     | Turbopack production                                                     |
+| E2E Playwright          | ✅     | `localePath()` + baseURL com `/pt-BR`                                    |
+| Storybook stories       | ✅     | Design system documentado localmente                                     |
+| Storybook publicado     | ✅     | [stockflow-storybook.vercel.app](https://stockflow-storybook.vercel.app) |
 
 ---
 
@@ -139,7 +139,6 @@ Nenhum bloqueador identificado para divulgação do frontend, desde que:
 | ---------------------------- | ---------------------------------------------------------------------------- |
 | **HttpOnly cookies**         | Migrar tokens de `localStorage` quando o backend suportar cookie-based auth  |
 | **CSP com nonces**           | Remover `unsafe-eval` / restringir `unsafe-inline` quando o Next.js permitir |
-| **Storybook hospedado**      | Publicar URL (Chromatic, GitHub Pages ou Vercel separado)                    |
 | **WebSockets em tempo real** | Atualizações live de estoque (infra parcial em `src/services/realtime/`)     |
 | **Perfil completo**          | Edição de dados e alteração de senha na UI                                   |
 | **Rate limiting / WAF**      | Camada edge se o tráfego público exigir                                      |
