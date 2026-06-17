@@ -33,12 +33,12 @@ export function ChartCard({
   children,
 }: ChartCardProps) {
   return (
-    <Card elevated className={cn("h-full", className)}>
+    <Card elevated className={cn("h-full min-w-0", className)}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="min-w-0">
         {isLoading ? (
           <Skeleton
             variant="rectangular"
@@ -49,7 +49,7 @@ export function ChartCard({
         ) : isEmpty ? (
           <EmptyState compact className="py-10" title={emptyTitle} description={emptyDescription} />
         ) : (
-          <div className="h-[220px] w-full sm:h-[280px]">{children}</div>
+          <div className="h-[220px] min-w-0 w-full overflow-hidden sm:h-[280px]">{children}</div>
         )}
       </CardContent>
     </Card>

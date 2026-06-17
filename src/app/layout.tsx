@@ -75,7 +75,7 @@ export default async function RootLayout({
       data-theme={themePreference ?? "system"}
     >
       <body
-        className="flex min-h-full flex-col bg-background text-foreground"
+        className="flex min-h-full w-full max-w-full flex-col overflow-x-clip bg-background text-foreground"
         suppressHydrationWarning
       >
         {children}

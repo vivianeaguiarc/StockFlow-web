@@ -52,7 +52,7 @@ export function LowStockChart({ data = [], isLoading = false, className }: LowSt
           <YAxis
             type="category"
             dataKey="productName"
-            width={120}
+            width={88}
             tick={{ fontSize: 11, fill: "var(--sf-muted-foreground)" }}
             tickFormatter={(value: string) => truncateProductName(value)}
           />

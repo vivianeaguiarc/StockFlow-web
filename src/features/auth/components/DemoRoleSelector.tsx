@@ -18,7 +18,7 @@ export function DemoRoleSelector({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        "flex items-center gap-1 rounded-lg border border-border/70 bg-muted/40 p-0.5",
+        "flex min-w-0 flex-1 flex-col gap-1 rounded-lg border border-border/70 bg-muted/40 p-1 sm:flex-row sm:flex-wrap sm:items-center",
         className,
       )}
       role="group"
@@ -30,7 +30,9 @@ export function DemoRoleSelector({ className }: { className?: string }) {
           type="button"
           size="sm"
           variant={demoRole === role ? "primary" : "ghost"}
-          className={cn("h-7 px-2 text-[10px] font-semibold uppercase tracking-wide")}
+          className={cn(
+            "h-9 min-h-9 flex-1 px-2 text-[10px] font-semibold uppercase tracking-wide sm:flex-none sm:h-7 sm:min-h-7",
+          )}
           aria-pressed={demoRole === role}
           onClick={() => setDemoRole(role as AppRole)}
         >

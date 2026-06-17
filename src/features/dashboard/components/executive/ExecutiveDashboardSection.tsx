@@ -28,9 +28,9 @@ export function ExecutiveDashboardSection({
   const t = useTranslations("dashboard");
 
   return (
-    <section className={cn("flex flex-col gap-6", className)}>
-      <div className="flex flex-col gap-3 border-b border-border/70 pb-6">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <section className={cn("flex min-w-0 flex-col gap-6", className)}>
+      <div className="flex min-w-0 flex-col gap-3 border-b border-border/70 pb-6">
+        <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
             <p className="text-sm font-medium text-primary">{t("executiveEyebrow")}</p>
             <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
@@ -46,7 +46,7 @@ export function ExecutiveDashboardSection({
 
       <ExecutiveSummary insights={executive?.insights} isLoading={isLoading} />
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid min-w-0 gap-6 lg:grid-cols-2">
         <InventoryValueChart
           className="lg:col-span-2"
           data={executive?.charts.inventoryValue}

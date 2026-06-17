@@ -8,12 +8,12 @@ export function MainContent({ className, children, ...props }: MainContentProps)
   return (
     <main
       className={cn(
-        "flex-1 overflow-auto px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-6 md:py-8 lg:px-8",
+        "min-w-0 flex-1 overflow-x-clip overflow-y-auto px-4 py-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] md:px-6 md:py-8 lg:px-8",
         className,
       )}
       {...props}
     >
-      <div className="mx-auto w-full max-w-7xl">{children}</div>
+      <div className="mx-auto w-full min-w-0 max-w-7xl">{children}</div>
     </main>
   );
 }

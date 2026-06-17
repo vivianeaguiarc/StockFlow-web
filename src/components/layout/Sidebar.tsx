@@ -13,7 +13,7 @@ export function Sidebar({ className, onNavigate }: SidebarProps) {
   return (
     <aside
       className={cn(
-        "sticky top-0 flex h-screen w-[17.5rem] shrink-0 flex-col border-r border-border bg-sidebar shadow-sm",
+        "sticky top-0 hidden h-dvh w-[17.5rem] shrink-0 flex-col border-r border-border bg-sidebar shadow-sm lg:flex",
         className,
       )}
       aria-label="Barra lateral"

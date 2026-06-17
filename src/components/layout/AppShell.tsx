@@ -23,12 +23,12 @@ export function AppShell({ children }: AppShellProps) {
   };
 
   return (
-    <div className="flex min-h-screen bg-background">
-      <Sidebar className="hidden lg:flex" />
+    <div className="flex min-h-screen w-full max-w-[100dvw] overflow-x-clip bg-background">
+      <Sidebar />
 
       <MobileSidebar open={mobileSidebarOpen} onOpenChange={handleMobileSidebarOpenChange} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 flex-col overflow-x-clip">
         <Header onMenuClick={() => handleMobileSidebarOpenChange(true)} />
         <MainContent>{children}</MainContent>
       </div>

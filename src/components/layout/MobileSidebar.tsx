@@ -109,7 +109,7 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
 
         <SidebarNav onNavigate={handleClose} />
 
-        <div className="border-t border-border px-4 py-3 sm:hidden">
+        <div className="border-t border-border px-4 py-3 lg:hidden">
           <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
             Preferências
           </p>
@@ -120,7 +120,7 @@ export function MobileSidebar({ open, onOpenChange }: MobileSidebarProps) {
         </div>
 
         {isDemoMode ? (
-          <div className="border-t border-border px-4 py-3 md:hidden">
+          <div className="border-t border-border px-4 py-3 lg:hidden">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
               Perfil demo
             </p>

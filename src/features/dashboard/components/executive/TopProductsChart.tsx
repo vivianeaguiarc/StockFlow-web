@@ -44,7 +44,7 @@ export function TopProductsChart({
           <YAxis
             type="category"
             dataKey="productName"
-            width={120}
+            width={88}
             tick={{ fontSize: 11, fill: "var(--sf-muted-foreground)" }}
             tickFormatter={(value: string) => truncateLabel(value)}
           />
