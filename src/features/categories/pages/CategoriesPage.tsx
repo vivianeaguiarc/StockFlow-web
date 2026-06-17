@@ -15,6 +15,8 @@ import { useCategories } from "@/features/categories/hooks/use-categories";
 import { useCategoryFilters } from "@/features/categories/hooks/use-category-filters";
 import type { Category } from "@/features/categories/types/category";
 import { getTotalPages } from "@/features/categories/utils/category-list";
+import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { buildCategoriesExportSheet } from "@/features/export/utils/map-categories-export";
 
 export function CategoriesPage() {
   const {
@@ -53,23 +55,32 @@ export function CategoriesPage() {
           </p>
         </header>
 
-        <Can permission="categories:create">
-          <Button
-            onClick={() => setIsCreateOpen(true)}
-            leftIcon={
-              <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <path
-                  d="M12 5v14M5 12h14"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                />
-              </svg>
-            }
-          >
-            Nova categoria
-          </Button>
-        </Can>
+        <div className="flex flex-wrap items-center gap-2">
+          <Can permission="reports:export">
+            <ExportMenu
+              sheet={buildCategoriesExportSheet(categories)}
+              disabled={isLoading || isFetching}
+            />
+          </Can>
+
+          <Can permission="categories:create">
+            <Button
+              onClick={() => setIsCreateOpen(true)}
+              leftIcon={
+                <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path
+                    d="M12 5v14M5 12h14"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              }
+            >
+              Nova categoria
+            </Button>
+          </Can>
+        </div>
       </div>
 
       <CategoryFilters

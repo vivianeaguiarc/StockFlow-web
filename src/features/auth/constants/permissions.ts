@@ -21,6 +21,7 @@ export const PERMISSIONS = [
   "audit:view",
   "profile:view",
   "dashboard:view",
+  "reports:export",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -38,6 +39,7 @@ export const ROLE_PERMISSIONS: Record<AppRole, readonly Permission[]> = {
     "inventory:view",
     "inventory:create",
     "profile:view",
+    "reports:export",
   ],
   OPERATOR: [
     "dashboard:view",

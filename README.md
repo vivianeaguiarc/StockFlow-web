@@ -528,6 +528,35 @@ O RBAC visual **não substitui** validação no backend. Ocultar um botão melho
 
 ---
 
+## Reporting & Export
+
+Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.
+
+### Supported Formats
+
+| Formato          | Biblioteca         | Uso típico                             |
+| ---------------- | ------------------ | -------------------------------------- |
+| **CSV**          | Browser API + Blob | Planilhas, integrações, análise rápida |
+| **Excel (XLSX)** | SheetJS (`xlsx`)   | Relatórios corporativos editáveis      |
+| **PDF**          | jsPDF + AutoTable  | Impressão e compartilhamento formal    |
+
+### Modules
+
+- Produtos (`/products`)
+- Categorias (`/categories`)
+- Estoque (`/inventory`)
+- Auditoria (`/audit`)
+
+### Concepts Applied
+
+- **Reporting** — snapshots tabulares dos módulos operacionais
+- **File Generation** — geração no navegador via Blob / ArrayBuffer
+- **Data Transformation** — mapeamento de entidades para colunas exportáveis
+
+Componente reutilizável: `ExportMenu` em `src/features/export/components/`. Permissão RBAC: `reports:export` (ADMIN e MANAGER; OPERATOR não exporta).
+
+---
+
 ## E2E Testing
 
 O projeto utiliza **Playwright** para testar fluxos críticos de ponta a ponta no navegador.

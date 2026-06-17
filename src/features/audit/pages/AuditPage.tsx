@@ -10,6 +10,9 @@ import { useAuditFilters } from "@/features/audit/hooks/use-audit-filters";
 import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
 import type { AuditLog } from "@/features/audit/types/audit";
 import { getAuditTotalPages } from "@/features/audit/utils/audit-format";
+import { Can } from "@/features/auth/components/Can";
+import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { buildAuditExportSheet } from "@/features/export/utils/map-audit-export";
 
 export function AuditPage() {
   const {
@@ -37,17 +40,23 @@ export function AuditPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <header className="flex flex-col gap-2 border-b border-border/70 pb-6">
-        <p className="text-sm font-medium text-primary">Segurança e conformidade</p>
-        <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-          Auditoria
-        </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          Visualize a trilha de operações registradas pelo backend para rastreabilidade,
-          transparência de segurança e suporte a requisitos de conformidade (LGPD). Os registros
-          podem incluir ação, entidade afetada, usuário, metadados e informações técnicas como IP e
-          user agent.
-        </p>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-medium text-primary">Segurança e conformidade</p>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Auditoria
+          </h1>
+          <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
+            Visualize a trilha de operações registradas pelo backend para rastreabilidade,
+            transparência de segurança e suporte a requisitos de conformidade (LGPD). Os registros
+            podem incluir ação, entidade afetada, usuário, metadados e informações técnicas como IP
+            e user agent.
+          </p>
+        </div>
+
+        <Can permission="reports:export">
+          <ExportMenu sheet={buildAuditExportSheet(logs)} disabled={isLoading || isFetching} />
+        </Can>
       </header>
 
       <AuditFilters
