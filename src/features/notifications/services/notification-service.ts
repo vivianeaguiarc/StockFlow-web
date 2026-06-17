@@ -40,24 +40,22 @@ function isDemoStorageKey(storageKey: string): boolean {
   return storageKey.startsWith(NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX);
 }
 
-export function ensureDemoNotificationsSeeded(
+/** Referência estável para leitura em getSnapshot — sem efeitos colaterais. */
+const demoNotificationsFallback = new Map<string, Notification[]>();
+
+function getDemoNotificationsFallback(
   storageKey: string,
   locale?: string,
   tenantId?: string | null,
 ): Notification[] {
-  const existing = getNotificationsSnapshot(storageKey);
+  let fallback = demoNotificationsFallback.get(storageKey);
 
-  if (existing.length > 0) {
-    return existing;
+  if (!fallback) {
+    fallback = createDemoNotifications(locale, tenantId ?? undefined);
+    demoNotificationsFallback.set(storageKey, fallback);
   }
 
-  if (!isDemoStorageKey(storageKey)) {
-    return existing;
-  }
-
-  const seeded = createDemoNotifications(locale, tenantId ?? undefined);
-  writeNotifications(storageKey, seeded);
-  return seeded;
+  return fallback;
 }
 
 export function getNotifications(
@@ -68,11 +66,31 @@ export function getNotifications(
   const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
   const items = getNotificationsSnapshot(storageKey);
 
-  if (isDemoStorageKey(storageKey) && items.length === 0) {
-    return ensureDemoNotificationsSeeded(storageKey, locale, tenantId);
+  if (items.length > 0) {
+    return items;
+  }
+
+  if (isDemoStorageKey(storageKey)) {
+    return getDemoNotificationsFallback(storageKey, locale, tenantId);
   }
 
   return items;
+}
+
+/** Persiste seed demo fora do render (ex.: useEffect). */
+export function persistDemoNotificationsIfNeeded(
+  isDemoAuthEnabled = false,
+  locale?: string,
+  tenantId?: string | null,
+): void {
+  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
+  const items = getNotificationsSnapshot(storageKey);
+
+  if (!isDemoStorageKey(storageKey) || items.length > 0) {
+    return;
+  }
+
+  writeNotifications(storageKey, getDemoNotificationsFallback(storageKey, locale, tenantId));
 }
 
 export function pushNotification(

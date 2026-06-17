@@ -1,13 +1,14 @@
 "use client";
 
 import { useLocale } from "next-intl";
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import {
   getNotifications,
   getUnreadCount,
   markAllNotificationsAsRead,
   markNotificationAsRead,
+  persistDemoNotificationsIfNeeded,
 } from "@/features/notifications/services/notification-service";
 import { subscribeNotifications } from "@/features/notifications/services/notifications-storage";
 import type { Notification } from "@/features/notifications/types/notification";
@@ -26,6 +27,10 @@ export function useNotifications() {
     (): Notification[] => getNotifications(isDemoAuthEnabled, locale, activeTenantId),
     [activeTenantId, isDemoAuthEnabled, locale],
   );
+
+  useEffect(() => {
+    persistDemoNotificationsIfNeeded(isDemoAuthEnabled, locale, activeTenantId);
+  }, [activeTenantId, isDemoAuthEnabled, locale]);
 
   const getServerSnapshot = useCallback((): Notification[] => [], []);
 
