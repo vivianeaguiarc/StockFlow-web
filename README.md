@@ -39,6 +39,8 @@ Oferecer um painel administrativo completo para **cadastrar produtos**, **organi
 
 > **Modo demo:** configure `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` na Vercel para recrutadores explorarem a UI sem depender da API (cold start Render). Guia completo: `[docs/deployment.md](docs/deployment.md)` · Prontidão para produção: `[docs/production-readiness.md](docs/production-readiness.md)` · Auditoria pós-deploy: `[docs/visual-audit-report.md](docs/visual-audit-report.md)`
 
+📋 **[Case Study completo](docs/case-study.md)** — problema de negócio, arquitetura, desafios técnicos e soluções (ideal para recrutadores e portfólio).
+
 ---
 
 ## Status do projeto
@@ -965,6 +967,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 | Recurso                                                                        | Descrição                                         |
 | ------------------------------------------------------------------------------ | ------------------------------------------------- |
+| `[docs/case-study.md](docs/case-study.md)`                                     | Case study — problema, arquitetura e soluções     |
 | `[docs/backend-cors.md](docs/backend-cors.md)`                                 | Configuração CORS do backend NestJS               |
 | `[docs/production-readiness.md](docs/production-readiness.md)`                 | Checklist segurança, LGPD, performance, deploy    |
 | `[docs/visual-audit-report.md](docs/visual-audit-report.md)`                   | Auditoria visual pós-deploy para recrutadores     |
