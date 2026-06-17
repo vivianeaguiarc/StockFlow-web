@@ -30,6 +30,7 @@ jobs:
           node-version: "20"
           cache: npm
 
+      # package-lock.json deve ser gerado com npm 10 (bundled no Node 20) — npm 11 produz lock incompatível com npm ci no CI
       - name: Install dependencies
         run: npm ci
 
