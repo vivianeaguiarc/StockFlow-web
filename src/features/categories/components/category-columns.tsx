@@ -1,13 +1,15 @@
 "use client";
 
 import type { ColumnDef } from "@tanstack/react-table";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 
 import { Badge, Button, DataTableColumnHeader } from "@/components/ui";
 import type { Category, CategoryStatus } from "@/features/categories/types/category";
 
-const statusConfig: Record<CategoryStatus, { label: string; variant: "success" | "secondary" }> = {
-  active: { label: "Ativa", variant: "success" },
-  inactive: { label: "Inativa", variant: "secondary" },
+const statusVariant: Record<CategoryStatus, "success" | "secondary"> = {
+  active: "success",
+  inactive: "secondary",
 };
 
 export type CategoryColumnActions = {
@@ -15,74 +17,78 @@ export type CategoryColumnActions = {
   onDelete?: (category: Category) => void;
 };
 
-export function getCategoryColumns({
+export function useCategoryColumns({
   onEdit,
   onDelete,
 }: CategoryColumnActions): ColumnDef<Category, unknown>[] {
-  return [
-    {
-      accessorKey: "name",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Nome" />,
-      cell: ({ row }) => <span className="font-medium text-foreground">{row.original.name}</span>,
-    },
-    {
-      accessorKey: "description",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Descrição" />,
-      cell: ({ row }) => (
-        <span className="max-w-xs truncate text-muted-foreground">
-          {row.original.description?.trim() || "—"}
-        </span>
-      ),
-    },
-    {
-      accessorKey: "status",
-      header: ({ column }) => <DataTableColumnHeader column={column} title="Status" />,
-      cell: ({ row }) => {
-        const status = statusConfig[row.original.status];
+  const t = useTranslations("categories");
+  const tTable = useTranslations("common.table");
 
-        return (
-          <Badge variant={status.variant} dot>
-            {status.label}
+  return useMemo(
+    () => [
+      {
+        accessorKey: "name",
+        header: ({ column }) => <DataTableColumnHeader column={column} title={tTable("name")} />,
+        cell: ({ row }) => <span className="font-medium text-foreground">{row.original.name}</span>,
+      },
+      {
+        accessorKey: "description",
+        header: ({ column }) => (
+          <DataTableColumnHeader column={column} title={tTable("description")} />
+        ),
+        cell: ({ row }) => (
+          <span className="max-w-xs truncate text-muted-foreground">
+            {row.original.description?.trim() || tTable("noData")}
+          </span>
+        ),
+      },
+      {
+        accessorKey: "status",
+        header: ({ column }) => <DataTableColumnHeader column={column} title={tTable("status")} />,
+        cell: ({ row }) => (
+          <Badge variant={statusVariant[row.original.status]} dot>
+            {t(`status.${row.original.status}`)}
           </Badge>
-        );
+        ),
       },
-    },
-    {
-      id: "actions",
-      enableSorting: false,
-      header: () => <span className="sr-only">Ações</span>,
-      cell: ({ row }) => {
-        const category = row.original;
+      {
+        id: "actions",
+        enableSorting: false,
+        header: () => <span className="sr-only">{tTable("actions")}</span>,
+        cell: ({ row }) => {
+          const category = row.original;
 
-        return (
-          <div className="flex justify-end gap-1">
-            {onEdit ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                onClick={() => onEdit(category)}
-                aria-label={`Editar ${category.name}`}
-              >
-                Editar
-              </Button>
-            ) : null}
-            {onDelete ? (
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                onClick={() => onDelete(category)}
-                aria-label={`Excluir ${category.name}`}
-              >
-                Excluir
-              </Button>
-            ) : null}
-          </div>
-        );
+          return (
+            <div className="flex justify-end gap-1">
+              {onEdit ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onEdit(category)}
+                  aria-label={tTable("editAria", { name: category.name })}
+                >
+                  {tTable("edit")}
+                </Button>
+              ) : null}
+              {onDelete ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  onClick={() => onDelete(category)}
+                  aria-label={tTable("deleteAria", { name: category.name })}
+                >
+                  {tTable("delete")}
+                </Button>
+              ) : null}
+            </div>
+          );
+        },
+        meta: { align: "right" },
       },
-      meta: { align: "right" },
-    },
-  ];
+    ],
+    [onDelete, onEdit, t, tTable],
+  );
 }

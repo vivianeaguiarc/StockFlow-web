@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { ProductStatus } from "@/features/products/types/product";
@@ -12,6 +12,7 @@ import {
   productFiltersToSearchParams,
 } from "@/features/products/types/product-filters";
 import { useDebounce } from "@/hooks/use-debounce";
+import { usePathname, useRouter } from "@/i18n/routing";
 
 type UseProductFiltersOptions = {
   syncWithUrl?: boolean;

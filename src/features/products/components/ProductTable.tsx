@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
 
 import {
   Badge,
@@ -13,7 +13,7 @@ import {
   CardTitle,
   DataTable,
 } from "@/components/ui";
-import { getProductColumns } from "@/features/products/components/product-columns";
+import { useProductColumns } from "@/features/products/components/product-columns";
 import type { Product } from "@/features/products/types/product";
 import type { NormalizedApiError } from "@/services/api";
 
@@ -57,7 +57,9 @@ export function ProductTable({
   onDelete,
   className,
 }: ProductTableProps) {
-  const columns = useMemo(() => getProductColumns({ onEdit, onDelete }), [onEdit, onDelete]);
+  const t = useTranslations("products");
+  const tTable = useTranslations("common.table");
+  const columns = useProductColumns({ onEdit, onDelete });
 
   return (
     <DataTable
@@ -69,20 +71,18 @@ export function ProductTable({
       isError={isError}
       getRowId={(row) => row.id}
       errorState={{
-        title: "Erro ao carregar produtos",
+        title: t("errorTitle"),
         message: error?.message,
         onRetry,
       }}
       emptyState={{
         icon: <ProductEmptyIcon />,
-        title: hasActiveFilters ? "Nenhum produto encontrado" : "Nenhum produto cadastrado",
-        description: hasActiveFilters
-          ? "Nenhum resultado corresponde aos filtros aplicados. Ajuste a busca ou limpe os filtros."
-          : "Quando produtos forem adicionados ao sistema, eles aparecerão nesta listagem com status e quantidade em estoque.",
+        title: hasActiveFilters ? t("emptyFilteredTitle") : t("emptyTitle"),
+        description: hasActiveFilters ? tTable("noResultsFiltered") : t("emptyDescription"),
         action:
           hasActiveFilters && onResetFilters ? (
             <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
-              Limpar filtros
+              {tTable("clearFilters")}
             </Button>
           ) : undefined,
       }}
@@ -104,26 +104,28 @@ export function ProductTableCard({
   total,
   footer,
 }: ProductTableProps & { total?: number; footer?: ReactNode }) {
+  const t = useTranslations("products");
+  const tTable = useTranslations("common.table");
   const resolvedTotal = total ?? products?.length ?? 0;
 
   return (
     <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
-          <CardTitle>Listagem de produtos</CardTitle>
+          <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>
             {isLoading && !products?.length
-              ? "Carregando produtos..."
+              ? t("loading")
               : isError && !products?.length
-                ? "Não foi possível obter os dados."
+                ? tTable("loadError")
                 : isFetching
-                  ? "Atualizando resultados..."
-                  : `${resolvedTotal} produto(s) encontrado(s)`}
+                  ? tTable("updating")
+                  : t("countFound", { count: resolvedTotal })}
           </CardDescription>
         </div>
         {!isLoading && !isError ? (
           <Badge variant="outline" size="md">
-            {resolvedTotal} itens
+            {tTable("itemsBadge", { count: resolvedTotal })}
           </Badge>
         ) : null}
       </CardHeader>

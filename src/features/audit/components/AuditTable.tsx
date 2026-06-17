@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
 
 import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import {
@@ -14,7 +14,7 @@ import {
   CardTitle,
   DataTable,
 } from "@/components/ui";
-import { getAuditColumns } from "@/features/audit/components/audit-columns";
+import { useAuditColumns } from "@/features/audit/components/audit-columns";
 import type { AuditLog } from "@/features/audit/types/audit";
 import type { NormalizedApiError } from "@/services/api";
 
@@ -57,16 +57,14 @@ export function AuditTable({
   onViewDetails,
   className,
 }: AuditTableProps) {
-  const columns = useMemo(() => getAuditColumns({ onViewDetails }), [onViewDetails]);
+  const t = useTranslations("audit");
+  const tTable = useTranslations("common.table");
+  const columns = useAuditColumns({ onViewDetails });
 
   return (
     <div className="flex flex-col gap-4">
       {isError && error ? (
-        <SafeErrorMessage
-          error={error}
-          title="Não foi possível carregar os logs de auditoria"
-          className="mb-1"
-        />
+        <SafeErrorMessage error={error} title={t("errorTitle")} className="mb-1" />
       ) : null}
 
       <DataTable
@@ -78,20 +76,18 @@ export function AuditTable({
         isError={isError}
         getRowId={(row) => row.id}
         errorState={{
-          title: "Erro ao carregar auditoria",
+          title: t("errorTitle"),
           message: error?.message,
           onRetry,
         }}
         emptyState={{
           icon: <AuditEmptyIcon />,
-          title: hasActiveFilters ? "Nenhum log encontrado" : "Nenhum registro de auditoria",
-          description: hasActiveFilters
-            ? "Nenhum resultado corresponde aos filtros aplicados. Ajuste os critérios ou limpe os filtros."
-            : "Quando operações forem registradas pelo backend, elas aparecerão aqui para rastreabilidade.",
+          title: hasActiveFilters ? t("emptyFilteredTitle") : t("emptyTitle"),
+          description: hasActiveFilters ? tTable("noResultsFiltered") : t("emptyDescription"),
           action:
             hasActiveFilters && onResetFilters ? (
               <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
-                Limpar filtros
+                {tTable("clearFilters")}
               </Button>
             ) : undefined,
         }}
@@ -113,26 +109,28 @@ export function AuditTableCard({
   total,
   footer,
 }: AuditTableProps & { total?: number; footer?: ReactNode }) {
+  const t = useTranslations("audit");
+  const tTable = useTranslations("common.table");
   const resolvedTotal = total ?? logs?.length ?? 0;
 
   return (
     <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
-          <CardTitle>Logs de auditoria</CardTitle>
+          <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>
             {isLoading && !logs?.length
-              ? "Carregando registros..."
+              ? t("loading")
               : isError && !logs?.length
-                ? "Não foi possível obter os dados."
+                ? tTable("loadError")
                 : isFetching
-                  ? "Atualizando resultados..."
-                  : `${resolvedTotal} registro(s) encontrado(s)`}
+                  ? tTable("updating")
+                  : t("countFound", { count: resolvedTotal })}
           </CardDescription>
         </div>
         {!isLoading && !isError ? (
           <Badge variant="outline" size="md">
-            {resolvedTotal} itens
+            {tTable("itemsBadge", { count: resolvedTotal })}
           </Badge>
         ) : null}
       </CardHeader>

@@ -1,13 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Input, Label } from "@/components/ui";
 import type { CategoryStatus } from "@/features/categories/types/category";
 import { cn } from "@/utils/cn";
 
-const statusOptions: { value: CategoryStatus; label: string }[] = [
-  { value: "active", label: "Ativa" },
-  { value: "inactive", label: "Inativa" },
-];
+const CATEGORY_STATUSES: CategoryStatus[] = ["active", "inactive"];
 
 const selectClassName = cn(
   "flex h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-sm",
@@ -48,42 +47,43 @@ export function CategoryFilters({
   onStatusChange,
   onReset,
 }: CategoryFiltersProps) {
+  const t = useTranslations("categories");
+  const tTable = useTranslations("common.table");
+
   return (
     <section
       className="flex flex-col gap-4 rounded-xl border border-border/80 bg-surface/50 p-4 shadow-sm"
-      aria-label="Filtros de categorias"
+      aria-label={t("filtersAria")}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Filtros</h2>
-          <p className="text-xs text-muted-foreground">
-            Busque por nome ou filtre pelo status da categoria.
-          </p>
+          <h2 className="text-sm font-semibold text-foreground">{tTable("filters")}</h2>
+          <p className="text-xs text-muted-foreground">{t("filtersDescription")}</p>
         </div>
 
         {hasActiveFilters ? (
           <Button type="button" variant="outline" size="sm" onClick={onReset} disabled={isFetching}>
-            Limpar filtros
+            {tTable("clearFilters")}
           </Button>
         ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="category-search">Buscar</Label>
+          <Label htmlFor="category-search">{tTable("search")}</Label>
           <Input
             id="category-search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Nome da categoria..."
-            aria-label="Buscar categorias por nome"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchAria")}
             leftIcon={<SearchIcon />}
             disabled={isFetching}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="category-status-filter">Status</Label>
+          <Label htmlFor="category-status-filter">{tTable("status")}</Label>
           <select
             id="category-status-filter"
             value={status ?? ""}
@@ -95,10 +95,10 @@ export function CategoryFilters({
             className={selectClassName}
             disabled={isFetching}
           >
-            <option value="">Todos os status</option>
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{tTable("allStatuses")}</option>
+            {CATEGORY_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {t(`status.${value}`)}
               </option>
             ))}
           </select>

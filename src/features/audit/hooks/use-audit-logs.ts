@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 
 import { getDemoAuditLogs } from "@/demo";
 import { shouldUseDemoData } from "@/demo/is-demo-enabled";
@@ -12,13 +13,14 @@ import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useAuditLogs(filters: AuditFilters) {
+  const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
 
   return useQuery<AuditLogResponse, NormalizedApiError>({
-    queryKey: auditKeys.list(filters),
+    queryKey: auditKeys.list(filters, locale),
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
-        return Promise.resolve(getDemoAuditLogs(filters));
+        return Promise.resolve(getDemoAuditLogs(filters, locale));
       }
 
       return auditService.findAll(filters);

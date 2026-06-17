@@ -1,14 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { NotificationTypeIcon } from "@/features/notifications/components/NotificationTypeIcon";
-import {
-  NOTIFICATION_PRIORITY_LABELS,
-  NOTIFICATION_SOURCE_LABELS,
-} from "@/features/notifications/constants/notifications";
 import type { Notification } from "@/features/notifications/types/notification";
 import { formatNotificationDate } from "@/features/notifications/utils/format-notification-date";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/utils/cn";
 
 type NotificationItemProps = {
@@ -22,6 +19,8 @@ export function NotificationItem({
   onMarkAsRead,
   compact = false,
 }: NotificationItemProps) {
+  const t = useTranslations("notifications");
+
   const handleClick = () => {
     if (!notification.read) {
       onMarkAsRead?.(notification.id);
@@ -74,11 +73,11 @@ export function NotificationItem({
 
         {!compact && (
           <div className="mt-2 flex flex-wrap gap-2 text-xs text-surface-500">
-            <span>{NOTIFICATION_SOURCE_LABELS[notification.source]}</span>
+            <span>{t(`sources.${notification.source}`)}</span>
             <span aria-hidden>·</span>
-            <span>{NOTIFICATION_PRIORITY_LABELS[notification.priority]}</span>
+            <span>{t(`priorities.${notification.priority}`)}</span>
             <span aria-hidden>·</span>
-            <span>{notification.read ? "Lida" : "Não lida"}</span>
+            <span>{notification.read ? t("readStatus.read") : t("readStatus.unread")}</span>
           </div>
         )}
       </div>

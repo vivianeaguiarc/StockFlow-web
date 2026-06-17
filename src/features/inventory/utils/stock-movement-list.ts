@@ -31,14 +31,14 @@ export function getTotalPages(total: number, limit: number, apiTotalPages?: numb
   return Math.max(1, Math.ceil(total / limit));
 }
 
-export function formatMovementDate(value?: string): string {
+export function formatMovementDate(value?: string, locale = "pt-BR"): string {
   if (!value) return "—";
 
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) return "—";
 
-  return new Intl.DateTimeFormat("pt-BR", {
+  return new Intl.DateTimeFormat(locale, {
     dateStyle: "short",
     timeStyle: "short",
   }).format(date);

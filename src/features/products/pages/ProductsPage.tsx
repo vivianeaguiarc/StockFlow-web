@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui";
@@ -35,6 +36,7 @@ export function ProductsPage() {
 
   const { data, isLoading, isFetching, isError, error, refetch } = useProducts(filters);
   const { hasPermission } = usePermissions();
+  const t = useTranslations("products");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
@@ -51,12 +53,12 @@ export function ProductsPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <header className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-primary">Catálogo</p>
+          <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Produtos
+            {t("title")}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Consulte, filtre e gerencie o catálogo de produtos do StockFlow.
+            {t("description")}
           </p>
         </header>
 
@@ -82,7 +84,7 @@ export function ProductsPage() {
                 </svg>
               }
             >
-              Novo produto
+              {t("newProduct")}
             </Button>
           </Can>
         </div>

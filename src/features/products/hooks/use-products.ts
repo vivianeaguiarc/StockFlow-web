@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 
 import { getDemoProducts } from "@/demo";
 import { shouldUseDemoData } from "@/demo/is-demo-enabled";
@@ -12,13 +13,14 @@ import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useProducts(filters: ProductFilters) {
+  const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
 
   return useQuery<ProductListResponse, NormalizedApiError>({
-    queryKey: productKeys.list(filters),
+    queryKey: productKeys.list(filters, locale),
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
-        return Promise.resolve(getDemoProducts(filters));
+        return Promise.resolve(getDemoProducts(filters, locale));
       }
 
       return productService.findAll(filters);

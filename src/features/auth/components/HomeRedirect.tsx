@@ -1,10 +1,10 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 
 import { AuthLoadingScreen } from "@/features/auth/components/AuthLoadingScreen";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { useRouter } from "@/i18n/routing";
 
 export function HomeRedirect() {
   const router = useRouter();

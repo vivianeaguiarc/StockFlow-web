@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { ExecutiveIndicatorLegend } from "@/features/dashboard/components/executive/ExecutiveIndicatorBadge";
 import { ExecutiveKpiGrid } from "@/features/dashboard/components/executive/ExecutiveKpiGrid";
 import { ExecutiveSummary } from "@/features/dashboard/components/executive/ExecutiveSummary";
@@ -23,18 +25,18 @@ export function ExecutiveDashboardSection({
   isFetching = false,
   className,
 }: ExecutiveDashboardSectionProps) {
+  const t = useTranslations("dashboard");
+
   return (
     <section className={cn("flex flex-col gap-6", className)}>
       <div className="flex flex-col gap-3 border-b border-border/70 pb-6">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div className="flex flex-col gap-1">
-            <p className="text-sm font-medium text-primary">Business Intelligence</p>
+            <p className="text-sm font-medium text-primary">{t("executiveEyebrow")}</p>
             <h2 className="text-xl font-semibold tracking-tight text-foreground sm:text-2xl">
-              Dashboard Executivo
+              {t("executiveTitle")}
             </h2>
-            <p className="max-w-3xl text-sm text-muted-foreground">
-              Visão gerencial com KPIs, tendências e risco operacional para apoio à decisão.
-            </p>
+            <p className="max-w-3xl text-sm text-muted-foreground">{t("executiveDescription")}</p>
           </div>
           <ExecutiveIndicatorLegend className="shrink-0" />
         </div>

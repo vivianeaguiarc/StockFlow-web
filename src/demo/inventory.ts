@@ -1,11 +1,18 @@
+import { resolveDemoLocale } from "@/demo/locale";
+import {
+  DEMO_MOVEMENT_CREATORS,
+  getDemoMovementReason,
+  getDemoOperatorName,
+} from "@/demo/messages";
+import { buildDemoProducts } from "@/demo/products";
 import type {
   StockMovement,
   StockMovementListResponse,
 } from "@/features/inventory/types/stock-movement";
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
+import type { AppLocale } from "@/i18n/config";
 
 import { normalizeSearch, paginate } from "./paginate";
-import { DEMO_PRODUCTS } from "./products";
 
 type MovementSeed = {
   id: string;
@@ -13,9 +20,7 @@ type MovementSeed = {
   movementType: StockMovement["movementType"];
   quantity: number;
   previousQuantity: number;
-  reason: string;
   createdAt: string;
-  createdBy: string;
 };
 
 const MOVEMENT_SEEDS: MovementSeed[] = [
@@ -25,9 +30,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 20,
     previousQuantity: 28,
-    reason: "Reposição fornecedor",
     createdAt: "2026-06-15T14:20:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-002",
@@ -35,9 +38,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 5,
     previousQuantity: 37,
-    reason: "Venda B2B",
     createdAt: "2026-06-15T11:05:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-003",
@@ -45,9 +46,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 6,
     previousQuantity: 12,
-    reason: "Entrada NF 4582",
     createdAt: "2026-06-14T16:40:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-004",
@@ -55,9 +54,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ADJUSTMENT",
     quantity: 3,
     previousQuantity: 8,
-    reason: "Inventário cíclico",
     createdAt: "2026-06-14T10:15:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-005",
@@ -65,9 +62,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 4,
     previousQuantity: 30,
-    reason: "Saída e-commerce",
     createdAt: "2026-06-13T18:30:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-006",
@@ -75,9 +70,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 2,
     previousQuantity: 2,
-    reason: "Últimas unidades vendidas",
     createdAt: "2026-06-13T09:00:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-007",
@@ -85,9 +78,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 15,
     previousQuantity: 26,
-    reason: "Compra emergencial",
     createdAt: "2026-06-12T15:45:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-008",
@@ -95,9 +86,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ADJUSTMENT",
     quantity: 2,
     previousQuantity: 5,
-    reason: "Correção pós-auditoria",
     createdAt: "2026-06-12T08:20:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-009",
@@ -105,9 +94,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 4,
     previousQuantity: 8,
-    reason: "Recebimento importação",
     createdAt: "2026-06-11T17:10:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-010",
@@ -115,9 +102,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 30,
     previousQuantity: 150,
-    reason: "Consumo interno",
     createdAt: "2026-06-11T13:00:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-011",
@@ -125,9 +110,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 25,
     previousQuantity: 30,
-    reason: "NF 4570",
     createdAt: "2026-06-10T16:55:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-012",
@@ -135,9 +118,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 3,
     previousQuantity: 7,
-    reason: "Pedido corporativo",
     createdAt: "2026-06-10T10:30:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-013",
@@ -145,9 +126,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ADJUSTMENT",
     quantity: 1,
     previousQuantity: 3,
-    reason: "Ajuste inventário",
     createdAt: "2026-06-09T14:00:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-014",
@@ -155,9 +134,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 40,
     previousQuantity: 25,
-    reason: "Reposição",
     createdAt: "2026-06-09T09:15:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-015",
@@ -165,9 +142,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 2,
     previousQuantity: 7,
-    reason: "Projeto rede",
     createdAt: "2026-06-08T17:40:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-016",
@@ -175,9 +150,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 5,
     previousQuantity: 5,
-    reason: "Esgotamento",
     createdAt: "2026-06-08T11:25:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-017",
@@ -185,9 +158,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 10,
     previousQuantity: 4,
-    reason: "NF 4555",
     createdAt: "2026-06-07T15:50:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-018",
@@ -195,9 +166,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ADJUSTMENT",
     quantity: 3,
     previousQuantity: 6,
-    reason: "Contagem física",
     createdAt: "2026-06-07T08:05:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-019",
@@ -205,9 +174,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 1,
     previousQuantity: 10,
-    reason: "Showroom",
     createdAt: "2026-06-06T12:30:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-020",
@@ -215,9 +182,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 3,
     previousQuantity: 4,
-    reason: "NF 4540",
     createdAt: "2026-06-06T09:45:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-021",
@@ -225,9 +190,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 8,
     previousQuantity: 48,
-    reason: "Campanha promocional",
     createdAt: "2026-06-05T18:00:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-022",
@@ -235,9 +198,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 12,
     previousQuantity: 20,
-    reason: "NF 4532",
     createdAt: "2026-06-05T14:10:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-023",
@@ -245,9 +206,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 2,
     previousQuantity: 18,
-    reason: "Cliente premium",
     createdAt: "2026-06-04T16:25:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-024",
@@ -255,9 +214,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ADJUSTMENT",
     quantity: 26,
     previousQuantity: 28,
-    reason: "Reconciliação WMS",
     createdAt: "2026-06-04T10:00:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-025",
@@ -265,9 +222,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 6,
     previousQuantity: 41,
-    reason: "Marketplace",
     createdAt: "2026-06-03T17:35:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-026",
@@ -275,9 +230,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 1,
     previousQuantity: 12,
-    reason: "Venda direta",
     createdAt: "2026-06-03T11:50:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-027",
@@ -285,9 +238,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 10,
     previousQuantity: 55,
-    reason: "Upgrade parque TI",
     createdAt: "2026-06-02T15:20:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-028",
@@ -295,9 +246,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 5,
     previousQuantity: 3,
-    reason: "NF 4510",
     createdAt: "2026-06-02T09:40:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
   {
     id: "mov-029",
@@ -305,9 +254,7 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "ENTRY",
     quantity: 50,
     previousQuantity: 70,
-    reason: "Compra mensal",
     createdAt: "2026-06-01T13:15:00.000Z",
-    createdBy: "Operador Estoque",
   },
   {
     id: "mov-030",
@@ -315,14 +262,17 @@ const MOVEMENT_SEEDS: MovementSeed[] = [
     movementType: "EXIT",
     quantity: 15,
     previousQuantity: 65,
-    reason: "Kit onboarding",
     createdAt: "2026-06-01T08:30:00.000Z",
-    createdBy: "Viviane Aguiar",
   },
 ];
 
-function toMovement(seed: MovementSeed): StockMovement {
-  const product = DEMO_PRODUCTS.find((item) => item.id === seed.productId);
+function toMovement(
+  seed: MovementSeed,
+  locale: AppLocale,
+  products: ReturnType<typeof buildDemoProducts>,
+): StockMovement {
+  const product = products.find((item) => item.id === seed.productId);
+  const creatorKey = DEMO_MOVEMENT_CREATORS[seed.id] ?? "viviane";
 
   return {
     id: seed.id,
@@ -331,7 +281,7 @@ function toMovement(seed: MovementSeed): StockMovement {
     productSku: product?.sku,
     movementType: seed.movementType,
     quantity: seed.quantity,
-    reason: seed.reason,
+    reason: getDemoMovementReason(seed.id, locale),
     previousQuantity: seed.previousQuantity,
     newQuantity:
       seed.movementType === "ENTRY"
@@ -340,14 +290,23 @@ function toMovement(seed: MovementSeed): StockMovement {
           ? seed.previousQuantity - seed.quantity
           : seed.quantity,
     createdAt: seed.createdAt,
-    createdBy: seed.createdBy,
+    createdBy: getDemoOperatorName(creatorKey, locale),
   };
 }
 
-export const DEMO_STOCK_MOVEMENTS: StockMovement[] = MOVEMENT_SEEDS.map(toMovement);
+export function buildDemoStockMovements(locale: AppLocale): StockMovement[] {
+  const products = buildDemoProducts(locale);
+  return MOVEMENT_SEEDS.map((seed) => toMovement(seed, locale, products));
+}
 
-export function filterDemoStockMovements(filters?: StockMovementFilters): StockMovement[] {
-  let items = [...DEMO_STOCK_MOVEMENTS];
+/** @deprecated Use buildDemoStockMovements(locale) */
+export const DEMO_STOCK_MOVEMENTS: StockMovement[] = buildDemoStockMovements("pt-BR");
+
+export function filterDemoStockMovements(
+  filters: StockMovementFilters | undefined,
+  locale: AppLocale,
+): StockMovement[] {
+  let items = buildDemoStockMovements(locale);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -370,8 +329,12 @@ export function filterDemoStockMovements(filters?: StockMovementFilters): StockM
   return items;
 }
 
-export function getDemoStockMovements(filters?: StockMovementFilters): StockMovementListResponse {
-  const filtered = filterDemoStockMovements(filters);
+export function getDemoStockMovements(
+  filters?: StockMovementFilters,
+  locale?: string,
+): StockMovementListResponse {
+  const resolvedLocale = resolveDemoLocale(locale);
+  const filtered = filterDemoStockMovements(filters, resolvedLocale);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

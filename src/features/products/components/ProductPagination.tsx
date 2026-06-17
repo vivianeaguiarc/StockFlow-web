@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Label } from "@/components/ui";
 import { PRODUCT_PAGE_SIZE_OPTIONS } from "@/features/products/types/product-filters";
 import { getProductPageRange } from "@/features/products/utils/product-list";
@@ -60,6 +62,8 @@ export function ProductPagination({
   onLimitChange,
   className,
 }: ProductPaginationProps) {
+  const t = useTranslations("products");
+  const tTable = useTranslations("common.table");
   const { from, to } = getProductPageRange(page, limit, total);
   const canGoPrevious = page > 1;
   const canGoNext = page < totalPages;
@@ -72,27 +76,25 @@ export function ProductPagination({
         "flex flex-col gap-4 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
-      aria-label="Paginação de produtos"
+      aria-label={t("paginationAria")}
     >
       <p className="text-sm text-muted-foreground">
-        Exibindo <span className="font-medium text-foreground">{from}</span>–
-        <span className="font-medium text-foreground">{to}</span> de{" "}
-        <span className="font-medium text-foreground">{total}</span> produto(s)
+        {tTable("showing", { from, to, total })} ({t("paginationCount", { count: total })})
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
           <Label htmlFor="product-page-size" className="sr-only">
-            Itens por página
+            {tTable("perPageAria")}
           </Label>
-          <span className="text-sm text-muted-foreground">Por página</span>
+          <span className="text-sm text-muted-foreground">{tTable("perPage")}</span>
           <select
             id="product-page-size"
             value={limit}
             onChange={(event) => onLimitChange(Number(event.target.value))}
             className={selectClassName}
             disabled={isFetching}
-            aria-label="Itens por página"
+            aria-label={tTable("perPageAria")}
           >
             {PRODUCT_PAGE_SIZE_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -109,14 +111,14 @@ export function ProductPagination({
             size="sm"
             onClick={() => onPageChange(page - 1)}
             disabled={!canGoPrevious || isFetching}
-            aria-label="Página anterior"
+            aria-label={tTable("previousPage")}
             leftIcon={<ChevronLeftIcon />}
           >
-            Anterior
+            {tTable("previous")}
           </Button>
 
           <span className="min-w-[5.5rem] text-center text-sm text-muted-foreground">
-            Página {page} de {totalPages}
+            {tTable("pageOf", { page, totalPages })}
           </span>
 
           <Button
@@ -125,10 +127,10 @@ export function ProductPagination({
             size="sm"
             onClick={() => onPageChange(page + 1)}
             disabled={!canGoNext || isFetching}
-            aria-label="Próxima página"
+            aria-label={tTable("nextPage")}
             rightIcon={<ChevronRightIcon />}
           >
-            Próxima
+            {tTable("next")}
           </Button>
         </div>
       </div>

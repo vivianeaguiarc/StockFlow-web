@@ -1,16 +1,13 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Input, Label } from "@/components/ui";
 import type { ProductStatus } from "@/features/products/types/product";
 import type { CategoryFilterOption } from "@/features/products/utils/product-list";
 import { cn } from "@/utils/cn";
 
-const statusOptions: { value: ProductStatus; label: string }[] = [
-  { value: "active", label: "Ativo" },
-  { value: "inactive", label: "Inativo" },
-  { value: "low_stock", label: "Estoque baixo" },
-  { value: "out_of_stock", label: "Sem estoque" },
-];
+const PRODUCT_STATUSES: ProductStatus[] = ["active", "inactive", "low_stock", "out_of_stock"];
 
 const selectClassName = cn(
   "flex h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-sm",
@@ -73,42 +70,43 @@ export function ProductFilters({
   onMaxStockChange,
   onReset,
 }: ProductFiltersProps) {
+  const t = useTranslations("products");
+  const tTable = useTranslations("common.table");
+
   return (
     <section
       className="flex flex-col gap-4 rounded-xl border border-border/80 bg-surface/50 p-4 shadow-sm"
-      aria-label="Filtros de produtos"
+      aria-label={t("filtersAria")}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Filtros</h2>
-          <p className="text-xs text-muted-foreground">
-            Refine a listagem por nome, status, categoria ou faixa de estoque.
-          </p>
+          <h2 className="text-sm font-semibold text-foreground">{tTable("filters")}</h2>
+          <p className="text-xs text-muted-foreground">{t("filtersDescription")}</p>
         </div>
 
         {hasActiveFilters ? (
           <Button type="button" variant="outline" size="sm" onClick={onReset} disabled={isFetching}>
-            Limpar filtros
+            {tTable("clearFilters")}
           </Button>
         ) : null}
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         <div className="flex flex-col gap-2 md:col-span-2 xl:col-span-1">
-          <Label htmlFor="product-search">Buscar</Label>
+          <Label htmlFor="product-search">{tTable("search")}</Label>
           <Input
             id="product-search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Nome ou SKU..."
-            aria-label="Buscar produtos por nome ou SKU"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchAria")}
             leftIcon={<SearchIcon />}
             disabled={isFetching}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="product-status-filter">Status</Label>
+          <Label htmlFor="product-status-filter">{tTable("status")}</Label>
           <select
             id="product-status-filter"
             value={status ?? ""}
@@ -118,10 +116,10 @@ export function ProductFilters({
             className={selectClassName}
             disabled={isFetching}
           >
-            <option value="">Todos os status</option>
-            {statusOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{tTable("allStatuses")}</option>
+            {PRODUCT_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {t(`status.${value}`)}
               </option>
             ))}
           </select>
@@ -129,7 +127,7 @@ export function ProductFilters({
 
         {categories.length > 0 ? (
           <div className="flex flex-col gap-2">
-            <Label htmlFor="product-category-filter">Categoria</Label>
+            <Label htmlFor="product-category-filter">{tTable("category")}</Label>
             <select
               id="product-category-filter"
               value={categoryId ?? ""}
@@ -137,7 +135,7 @@ export function ProductFilters({
               className={selectClassName}
               disabled={isFetching}
             >
-              <option value="">Todas as categorias</option>
+              <option value="">{tTable("allCategories")}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.label}
@@ -148,7 +146,7 @@ export function ProductFilters({
         ) : null}
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="product-min-stock">Estoque mínimo</Label>
+          <Label htmlFor="product-min-stock">{tTable("minStock")}</Label>
           <Input
             id="product-min-stock"
             type="number"
@@ -157,13 +155,13 @@ export function ProductFilters({
             inputMode="numeric"
             value={minStock ?? ""}
             onChange={(event) => onMinStockChange(parseStockInput(event.target.value))}
-            placeholder="De"
+            placeholder={tTable("from")}
             disabled={isFetching}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="product-max-stock">Estoque máximo</Label>
+          <Label htmlFor="product-max-stock">{tTable("maxStock")}</Label>
           <Input
             id="product-max-stock"
             type="number"
@@ -172,7 +170,7 @@ export function ProductFilters({
             inputMode="numeric"
             value={maxStock ?? ""}
             onChange={(event) => onMaxStockChange(parseStockInput(event.target.value))}
-            placeholder="Até"
+            placeholder={tTable("to")}
             disabled={isFetching}
           />
         </div>

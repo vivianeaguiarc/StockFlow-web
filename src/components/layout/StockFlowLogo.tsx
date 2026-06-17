@@ -1,3 +1,7 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+
 import { cn } from "@/utils/cn";
 
 export interface StockFlowLogoProps {
@@ -7,6 +11,8 @@ export interface StockFlowLogoProps {
 }
 
 export function StockFlowLogo({ showText = true, className, iconClassName }: StockFlowLogoProps) {
+  const t = useTranslations("common");
+
   return (
     <div className={cn("flex items-center gap-3", className)}>
       <div
@@ -23,10 +29,10 @@ export function StockFlowLogo({ showText = true, className, iconClassName }: Sto
       {showText ? (
         <div className="flex flex-col">
           <span className="text-base font-semibold leading-none tracking-tight text-foreground">
-            StockFlow
+            {t("appName")}
           </span>
           <span className="mt-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-            Gestão de estoque
+            {t("appTagline")}
           </span>
         </div>
       ) : null}

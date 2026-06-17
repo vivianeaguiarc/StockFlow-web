@@ -1,38 +1,55 @@
 import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
 
-export const AUDIT_ACTION_OPTIONS: { value: AuditAction; label: string }[] = [
-  { value: "CREATE", label: "Criação" },
-  { value: "UPDATE", label: "Atualização" },
-  { value: "DELETE", label: "Exclusão" },
-  { value: "LOGIN", label: "Login" },
-  { value: "LOGOUT", label: "Logout" },
-  { value: "READ", label: "Consulta" },
-  { value: "EXPORT", label: "Exportação" },
-  { value: "OTHER", label: "Outra" },
+export const AUDIT_ACTION_VALUES: AuditAction[] = [
+  "CREATE",
+  "UPDATE",
+  "DELETE",
+  "LOGIN",
+  "LOGOUT",
+  "READ",
+  "EXPORT",
+  "OTHER",
 ];
 
-export const AUDIT_ENTITY_OPTIONS: { value: AuditEntity; label: string }[] = [
-  { value: "PRODUCT", label: "Produto" },
-  { value: "CATEGORY", label: "Categoria" },
-  { value: "INVENTORY_MOVEMENT", label: "Movimentação de estoque" },
-  { value: "USER", label: "Usuário" },
-  { value: "AUTH", label: "Autenticação" },
-  { value: "COMPANY", label: "Empresa" },
-  { value: "OTHER", label: "Outro" },
+export const AUDIT_ENTITY_VALUES: AuditEntity[] = [
+  "PRODUCT",
+  "CATEGORY",
+  "INVENTORY_MOVEMENT",
+  "USER",
+  "AUTH",
+  "COMPANY",
+  "OTHER",
 ];
 
-export const AUDIT_ACTION_LABELS = Object.fromEntries(
-  AUDIT_ACTION_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<AuditAction, string>;
+/** @deprecated Use i18n keys under audit.actions instead */
+export const AUDIT_ACTION_LABELS: Record<AuditAction, string> = {
+  CREATE: "Criação",
+  UPDATE: "Atualização",
+  DELETE: "Exclusão",
+  LOGIN: "Login",
+  LOGOUT: "Logout",
+  READ: "Consulta",
+  EXPORT: "Exportação",
+  OTHER: "Outra",
+};
 
-export const AUDIT_ENTITY_LABELS = Object.fromEntries(
-  AUDIT_ENTITY_OPTIONS.map((option) => [option.value, option.label]),
-) as Record<AuditEntity, string>;
+/** @deprecated Use i18n keys under audit.entities instead */
+export const AUDIT_ENTITY_LABELS: Record<AuditEntity, string> = {
+  PRODUCT: "Produto",
+  CATEGORY: "Categoria",
+  INVENTORY_MOVEMENT: "Movimentação de estoque",
+  USER: "Usuário",
+  AUTH: "Autenticação",
+  COMPANY: "Empresa",
+  OTHER: "Outro",
+};
 
+/** @deprecated Use i18n keys under audit.actions instead */
 export function getAuditActionLabel(action: AuditAction): string {
   return AUDIT_ACTION_LABELS[action] ?? action;
 }
 
+/** @deprecated Use i18n keys under audit.entities instead */
 export function getAuditEntityLabel(entity: AuditEntity): string {
   return AUDIT_ENTITY_LABELS[entity] ?? entity;
 }

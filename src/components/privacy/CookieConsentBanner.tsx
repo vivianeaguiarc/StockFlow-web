@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useState, useSyncExternalStore } from "react";
 
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/privacy/cookie-consent-storage";
 import { Button } from "@/components/ui";
 import type { CookieConsentStatus } from "@/constants/privacy";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/utils/cn";
 
 function subscribeNoop() {
@@ -25,6 +26,7 @@ function getServerSnapshot() {
 }
 
 export function CookieConsentBanner() {
+  const t = useTranslations("cookieConsent");
   const isMounted = useSyncExternalStore(subscribeNoop, getClientSnapshot, getServerSnapshot);
 
   const storedStatus = useSyncExternalStore(
@@ -60,30 +62,31 @@ export function CookieConsentBanner() {
       <div className="mx-auto flex max-w-5xl flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-col gap-2">
           <p id="cookie-consent-title" className="text-sm font-semibold text-foreground">
-            Privacidade e cookies
+            {t("title")}
           </p>
           <p
             id="cookie-consent-description"
             className="text-sm leading-relaxed text-muted-foreground"
           >
-            Utilizamos armazenamento local essencial para autenticação e preferências. Cookies de
-            analytics ainda não estão ativos nesta versão. Consulte a{" "}
-            <Link
-              href="/privacy-policy"
-              className="font-medium text-primary underline-offset-4 hover:underline"
-            >
-              Política de Privacidade
-            </Link>
-            .
+            {t.rich("description", {
+              privacyLink: (chunks) => (
+                <Link
+                  href="/privacy-policy"
+                  className="font-medium text-primary underline-offset-4 hover:underline"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
           </p>
         </div>
 
         <div className="flex shrink-0 flex-wrap gap-2">
           <Button variant="outline" size="sm" onClick={() => handleChoice("rejected")}>
-            Recusar opcionais
+            {t("reject")}
           </Button>
           <Button size="sm" onClick={() => handleChoice("accepted")}>
-            Aceitar
+            {t("accept")}
           </Button>
         </div>
       </div>

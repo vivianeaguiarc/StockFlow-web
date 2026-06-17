@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { StockMovementType } from "@/features/inventory/types/stock-movement";
@@ -12,6 +12,7 @@ import {
   stockMovementFiltersToSearchParams,
 } from "@/features/inventory/types/stock-movement-filters";
 import { useDebounce } from "@/hooks/use-debounce";
+import { usePathname, useRouter } from "@/i18n/routing";
 
 type UseStockMovementFiltersOptions = {
   syncWithUrl?: boolean;

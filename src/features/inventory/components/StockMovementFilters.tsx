@@ -1,15 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Input, Label } from "@/components/ui";
 import type { StockMovementType } from "@/features/inventory/types/stock-movement";
-import { movementTypeLabels } from "@/features/inventory/utils/stock-movement-list";
 import { cn } from "@/utils/cn";
 
-const movementTypeFilterOptions: { value: StockMovementType; label: string }[] = [
-  { value: "ENTRY", label: movementTypeLabels.ENTRY },
-  { value: "EXIT", label: movementTypeLabels.EXIT },
-  { value: "ADJUSTMENT", label: movementTypeLabels.ADJUSTMENT },
-];
+const MOVEMENT_TYPES: StockMovementType[] = ["ENTRY", "EXIT", "ADJUSTMENT"];
 
 const selectClassName = cn(
   "flex h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-sm",
@@ -50,42 +47,43 @@ export function StockMovementFilters({
   onMovementTypeChange,
   onReset,
 }: StockMovementFiltersProps) {
+  const t = useTranslations("inventory");
+  const tTable = useTranslations("common.table");
+
   return (
     <section
       className="flex flex-col gap-4 rounded-xl border border-border/80 bg-surface/50 p-4 shadow-sm"
-      aria-label="Filtros de movimentações"
+      aria-label={t("filtersAria")}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Filtros</h2>
-          <p className="text-xs text-muted-foreground">
-            Busque por produto ou filtre pelo tipo de movimentação.
-          </p>
+          <h2 className="text-sm font-semibold text-foreground">{tTable("filters")}</h2>
+          <p className="text-xs text-muted-foreground">{t("filtersDescription")}</p>
         </div>
 
         {hasActiveFilters ? (
           <Button type="button" variant="outline" size="sm" onClick={onReset} disabled={isFetching}>
-            Limpar filtros
+            {tTable("clearFilters")}
           </Button>
         ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="stock-movement-search">Buscar</Label>
+          <Label htmlFor="stock-movement-search">{tTable("search")}</Label>
           <Input
             id="stock-movement-search"
             value={search}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Produto ou SKU..."
-            aria-label="Buscar movimentações por produto"
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("searchAria")}
             leftIcon={<SearchIcon />}
             disabled={isFetching}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="stock-movement-type-filter">Tipo</Label>
+          <Label htmlFor="stock-movement-type-filter">{tTable("type")}</Label>
           <select
             id="stock-movement-type-filter"
             value={movementType ?? ""}
@@ -97,10 +95,10 @@ export function StockMovementFilters({
             className={selectClassName}
             disabled={isFetching}
           >
-            <option value="">Todos os tipos</option>
-            {movementTypeFilterOptions.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{tTable("allTypes")}</option>
+            {MOVEMENT_TYPES.map((value) => (
+              <option key={value} value={value}>
+                {t(`movementTypes.${value}`)}
               </option>
             ))}
           </select>

@@ -3,6 +3,6 @@ import { serializeStockMovementFilters } from "@/features/inventory/types/stock-
 
 export const stockMovementKeys = {
   all: ["stock-movements"] as const,
-  list: (filters: StockMovementFilters) =>
-    [...stockMovementKeys.all, serializeStockMovementFilters(filters)] as const,
+  list: (filters: StockMovementFilters, locale: string) =>
+    [...stockMovementKeys.all, serializeStockMovementFilters(filters), locale] as const,
 };

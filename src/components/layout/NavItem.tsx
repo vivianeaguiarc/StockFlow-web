@@ -1,9 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
+import { Link, usePathname } from "@/i18n/routing";
 import { cn } from "@/utils/cn";
 
 export interface NavItemProps {

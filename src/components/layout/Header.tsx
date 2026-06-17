@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui";
 import { DemoRoleSelector } from "@/features/auth/components/DemoRoleSelector";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
@@ -7,6 +9,7 @@ import { useSession } from "@/features/auth/hooks/use-session";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { cn } from "@/utils/cn";
 
+import { LanguageSwitcher } from "./LanguageSwitcher";
 import { RealtimeStatusBadge } from "./RealtimeStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -18,6 +21,7 @@ export interface HeaderProps {
 export function Header({ className, onMenuClick }: HeaderProps) {
   const { isDemoMode } = useSession();
   const { roleLabel } = usePermissions();
+  const t = useTranslations("common");
 
   return (
     <header
@@ -45,8 +49,8 @@ export function Header({ className, onMenuClick }: HeaderProps) {
         </Button>
 
         <div className="lg:hidden">
-          <p className="text-sm font-semibold text-foreground">StockFlow</p>
-          <p className="text-xs text-muted-foreground">Painel administrativo</p>
+          <p className="text-sm font-semibold text-foreground">{t("appName")}</p>
+          <p className="text-xs text-muted-foreground">{t("adminPanel")}</p>
         </div>
       </div>
 
@@ -59,6 +63,8 @@ export function Header({ className, onMenuClick }: HeaderProps) {
             Demo Mode
           </span>
         ) : null}
+
+        <LanguageSwitcher compact className="hidden sm:inline-flex" />
 
         {isDemoMode ? <DemoRoleSelector /> : null}
 

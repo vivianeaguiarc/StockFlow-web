@@ -1,12 +1,14 @@
+import { buildDemoCategories } from "@/demo/categories";
+import { resolveDemoLocale } from "@/demo/locale";
+import { getDemoProductName } from "@/demo/messages";
 import type { Product, ProductListResponse } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
+import type { AppLocale } from "@/i18n/config";
 
-import { DEMO_CATEGORIES } from "./categories";
 import { normalizeSearch, paginate } from "./paginate";
 
 type DemoProductSeed = {
   id: string;
-  name: string;
   sku: string;
   categoryId: string;
   quantity: number;
@@ -16,12 +18,9 @@ type DemoProductSeed = {
   description?: string;
 };
 
-const categoryNameById = Object.fromEntries(DEMO_CATEGORIES.map((c) => [c.id, c.name]));
-
 const PRODUCT_SEEDS: DemoProductSeed[] = [
   {
     id: "prod-001",
-    name: "Mouse Gamer RGB",
     sku: "MS-RGB-001",
     categoryId: "cat-perifericos",
     quantity: 48,
@@ -30,7 +29,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-002",
-    name: "Teclado Mecânico",
     sku: "TC-MEC-014",
     categoryId: "cat-perifericos",
     quantity: 32,
@@ -39,7 +37,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-003",
-    name: 'Monitor 27"',
     sku: "MN-27-4K",
     categoryId: "cat-eletronicos",
     quantity: 18,
@@ -48,7 +45,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-004",
-    name: "Headset Wireless",
     sku: "HS-WL-220",
     categoryId: "cat-perifericos",
     quantity: 26,
@@ -57,7 +53,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-005",
-    name: "Webcam HD",
     sku: "WC-HD-108",
     categoryId: "cat-perifericos",
     quantity: 41,
@@ -66,7 +61,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-006",
-    name: "Notebook Pro 15",
     sku: "NB-PRO-15",
     categoryId: "cat-informatica",
     quantity: 12,
@@ -75,7 +69,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-007",
-    name: "SSD 1TB NVMe",
     sku: "SSD-1TB-NV",
     categoryId: "cat-informatica",
     quantity: 55,
@@ -84,7 +77,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-008",
-    name: "Hub USB-C 7 portas",
     sku: "HB-USBC-07",
     categoryId: "cat-acessorios",
     quantity: 3,
@@ -94,7 +86,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-009",
-    name: "Cadeira Ergonômica",
     sku: "CD-ERG-01",
     categoryId: "cat-escritorio",
     quantity: 9,
@@ -103,7 +94,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-010",
-    name: "Impressora Laser",
     sku: "IMP-LZ-200",
     categoryId: "cat-escritorio",
     quantity: 7,
@@ -112,7 +102,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-011",
-    name: "Tablet 10 polegadas",
     sku: "TB-10-WF",
     categoryId: "cat-eletronicos",
     quantity: 2,
@@ -122,7 +111,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-012",
-    name: "Roteador Wi-Fi 6",
     sku: "RT-W6-500",
     categoryId: "cat-informatica",
     quantity: 0,
@@ -132,7 +120,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-013",
-    name: "Suporte Monitor Articulado",
     sku: "SP-MN-ART",
     categoryId: "cat-acessorios",
     quantity: 4,
@@ -142,7 +129,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-014",
-    name: "Papel A4 500 folhas",
     sku: "PP-A4-500",
     categoryId: "cat-escritorio",
     quantity: 120,
@@ -151,7 +137,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-015",
-    name: "Caixa de Som Bluetooth",
     sku: "CX-BT-360",
     categoryId: "cat-eletronicos",
     quantity: 1,
@@ -161,7 +146,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-016",
-    name: "Mousepad Extended",
     sku: "MP-EXT-01",
     categoryId: "cat-acessorios",
     quantity: 65,
@@ -170,7 +154,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-017",
-    name: "Switch 24 portas Gigabit",
     sku: "SW-24-GB",
     categoryId: "cat-informatica",
     quantity: 5,
@@ -180,7 +163,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-018",
-    name: "Organizador de Cabos",
     sku: "ORG-CB-12",
     categoryId: "cat-acessorios",
     quantity: 0,
@@ -190,7 +172,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-019",
-    name: "Luminária LED Mesa",
     sku: "LM-LED-02",
     categoryId: "cat-escritorio",
     quantity: 6,
@@ -200,7 +181,6 @@ const PRODUCT_SEEDS: DemoProductSeed[] = [
   },
   {
     id: "prod-020",
-    name: "Smartwatch Fitness",
     sku: "SW-FT-100",
     categoryId: "cat-eletronicos",
     quantity: 3,
@@ -217,23 +197,35 @@ function resolveProductStatus(seed: DemoProductSeed): Product["status"] {
   return "active";
 }
 
-export const DEMO_PRODUCTS: Product[] = PRODUCT_SEEDS.map((seed) => ({
-  id: seed.id,
-  name: seed.name,
-  sku: seed.sku,
-  description: seed.description,
-  category: categoryNameById[seed.categoryId] ?? "—",
-  categoryId: seed.categoryId,
-  quantity: seed.quantity,
-  minQuantity: seed.minQuantity,
-  price: seed.price,
-  status: resolveProductStatus(seed),
-  createdAt: "2025-12-01T12:00:00.000Z",
-  updatedAt: "2026-06-01T09:30:00.000Z",
-}));
+export function buildDemoProducts(locale: AppLocale): Product[] {
+  const categoryNameById = Object.fromEntries(
+    buildDemoCategories(locale).map((category) => [category.id, category.name]),
+  );
 
-export function filterDemoProducts(filters?: ProductFilters): Product[] {
-  let items = [...DEMO_PRODUCTS];
+  return PRODUCT_SEEDS.map((seed) => ({
+    id: seed.id,
+    name: getDemoProductName(seed.id, locale),
+    sku: seed.sku,
+    description: seed.description,
+    category: categoryNameById[seed.categoryId] ?? "—",
+    categoryId: seed.categoryId,
+    quantity: seed.quantity,
+    minQuantity: seed.minQuantity,
+    price: seed.price,
+    status: resolveProductStatus(seed),
+    createdAt: "2025-12-01T12:00:00.000Z",
+    updatedAt: "2026-06-01T09:30:00.000Z",
+  }));
+}
+
+/** @deprecated Use buildDemoProducts(locale) */
+export const DEMO_PRODUCTS: Product[] = buildDemoProducts("pt-BR");
+
+export function filterDemoProducts(
+  filters: ProductFilters | undefined,
+  locale: AppLocale,
+): Product[] {
+  let items = buildDemoProducts(locale);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -264,14 +256,16 @@ export function filterDemoProducts(filters?: ProductFilters): Product[] {
   return items;
 }
 
-export function getDemoProducts(filters?: ProductFilters): ProductListResponse {
-  const filtered = filterDemoProducts(filters);
+export function getDemoProducts(filters?: ProductFilters, locale?: string): ProductListResponse {
+  const resolvedLocale = resolveDemoLocale(locale);
+  const filtered = filterDemoProducts(filters, resolvedLocale);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 
   return paginate(filtered, page, limit);
 }
 
-export function getDemoProductById(id: string): Product | undefined {
-  return DEMO_PRODUCTS.find((product) => product.id === id);
+export function getDemoProductById(id: string, locale?: string): Product | undefined {
+  const resolvedLocale = resolveDemoLocale(locale);
+  return buildDemoProducts(resolvedLocale).find((product) => product.id === id);
 }

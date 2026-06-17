@@ -2,20 +2,12 @@ import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import Script from "next/script";
 
-import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
-import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
-import { resolveDemoAuthEnabled } from "@/constants/env.server";
 import { PWA_THEME_COLOR_DARK, PWA_THEME_COLOR_LIGHT } from "@/constants/pwa";
 import { THEME_INIT_SCRIPT } from "@/constants/theme";
-import { AuthProvider } from "@/providers/auth-provider";
-import { DemoRoleProvider } from "@/providers/demo-role-provider";
-import { EnvConfigProvider } from "@/providers/env-config-provider";
-import { ReactQueryProvider } from "@/providers/react-query-provider";
-import { ThemeProvider } from "@/providers/theme-provider";
-import { ToastProvider } from "@/providers/toast-provider";
-import { RealtimeProvider } from "@/services/realtime/realtime-provider";
+import { defaultLocale } from "@/i18n/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -65,37 +57,22 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const isDemoAuthEnabled = resolveDemoAuthEnabled();
+  const headerStore = await headers();
+  const locale = headerStore.get("x-next-intl-locale") ?? defaultLocale;
 
   return (
     <html
-      lang="pt-BR"
+      lang={locale}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
       suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col bg-background text-foreground">
-        {/* beforeInteractive injeta no <head> antes da hidratação (anti-flash de tema) */}
         <Script
           id="stockflow-theme-init"
           strategy="beforeInteractive"
           dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
         />
-        <EnvConfigProvider isDemoAuthEnabled={isDemoAuthEnabled}>
-          <ThemeProvider>
-            <ReactQueryProvider>
-              <AuthProvider>
-                <RealtimeProvider>
-                  <DemoRoleProvider>
-                    {children}
-                    <CookieConsentBanner />
-                    <ToastProvider />
-                    <ServiceWorkerRegistration />
-                  </DemoRoleProvider>
-                </RealtimeProvider>
-              </AuthProvider>
-            </ReactQueryProvider>
-          </ThemeProvider>
-        </EnvConfigProvider>
+        {children}
       </body>
     </html>
   );

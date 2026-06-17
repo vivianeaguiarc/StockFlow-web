@@ -1,24 +1,24 @@
-import { getAuditActionLabel, getAuditEntityLabel } from "@/features/audit/constants/audit-labels";
 import type { AuditLog } from "@/features/audit/types/audit";
 
-const dateTimeFormatter = new Intl.DateTimeFormat("pt-BR", {
-  dateStyle: "short",
-  timeStyle: "medium",
-});
-
-export function formatAuditDateTime(value: string): string {
+export function formatAuditDateTime(value: string, locale = "pt-BR"): string {
   const date = new Date(value);
 
   if (Number.isNaN(date.getTime())) {
     return value;
   }
 
-  return dateTimeFormatter.format(date);
+  return new Intl.DateTimeFormat(locale, {
+    dateStyle: "short",
+    timeStyle: "medium",
+  }).format(date);
 }
 
-export function formatAuditMetadata(metadata?: Record<string, unknown>): string {
+export function formatAuditMetadata(
+  metadata?: Record<string, unknown>,
+  emptyLabel = "Nenhum metadado registrado.",
+): string {
   if (!metadata || Object.keys(metadata).length === 0) {
-    return "Nenhum metadado registrado.";
+    return emptyLabel;
   }
 
   try {
@@ -26,16 +26,6 @@ export function formatAuditMetadata(metadata?: Record<string, unknown>): string 
   } catch {
     return String(metadata);
   }
-}
-
-export function getAuditEntitySummary(log: AuditLog): string {
-  const entityLabel = getAuditEntityLabel(log.entity);
-
-  if (log.entityId) {
-    return `${entityLabel} · ID ${log.entityId}`;
-  }
-
-  return entityLabel;
 }
 
 export function getAuditUserLabel(log: AuditLog): string {
@@ -81,5 +71,3 @@ export function getAuditTotalPages(total: number, limit: number, apiTotalPages?:
 
   return Math.max(1, Math.ceil(total / limit));
 }
-
-export { getAuditActionLabel, getAuditEntityLabel };

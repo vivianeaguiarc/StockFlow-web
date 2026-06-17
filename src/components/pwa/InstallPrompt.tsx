@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 
 import { Button, Card } from "@/components/ui";
@@ -31,6 +32,7 @@ function subscribeStandaloneDisplayMode(onStoreChange: () => void): () => void {
 }
 
 export function InstallPrompt() {
+  const t = useTranslations("pwa");
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalling, setIsInstalling] = useState(false);
   const [installAccepted, setInstallAccepted] = useState(false);
@@ -85,10 +87,8 @@ export function InstallPrompt() {
   if (isInstalled) {
     return (
       <Card padding="lg" className="ring-1 ring-border/60">
-        <p className="text-sm font-medium text-foreground">App instalado</p>
-        <p className="mt-1 text-sm text-muted-foreground">
-          O StockFlow está disponível na sua tela inicial ou como aplicativo instalado.
-        </p>
+        <p className="text-sm font-medium text-foreground">{t("installedTitle")}</p>
+        <p className="mt-1 text-sm text-muted-foreground">{t("installedDescription")}</p>
       </Card>
     );
   }
@@ -99,14 +99,12 @@ export function InstallPrompt() {
     <Card padding="lg" className="ring-1 ring-primary/20">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="space-y-1">
-          <p className="text-sm font-semibold text-foreground">Instalar StockFlow</p>
-          <p className="text-sm text-muted-foreground">
-            Adicione o painel à tela inicial para acesso rápido em modo standalone.
-          </p>
+          <p className="text-sm font-semibold text-foreground">{t("installTitle")}</p>
+          <p className="text-sm text-muted-foreground">{t("installDescription")}</p>
         </div>
 
         <Button type="button" onClick={() => void handleInstall()} disabled={isInstalling}>
-          {isInstalling ? "Instalando..." : "Instalar app"}
+          {isInstalling ? t("installing") : t("installAction")}
         </Button>
       </div>
     </Card>

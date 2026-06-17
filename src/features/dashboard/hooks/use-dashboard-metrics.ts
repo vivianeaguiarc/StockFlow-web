@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 
 import { getDemoDashboardMetrics } from "@/demo";
 import { shouldUseDemoData } from "@/demo/is-demo-enabled";
@@ -11,13 +12,14 @@ import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useDashboardMetrics() {
+  const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
 
   return useQuery<DashboardResponse, NormalizedApiError>({
-    queryKey: dashboardKeys.metrics(),
+    queryKey: dashboardKeys.metrics(locale),
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
-        return Promise.resolve(getDemoDashboardMetrics());
+        return Promise.resolve(getDemoDashboardMetrics(locale));
       }
 
       return dashboardService.getMetrics();

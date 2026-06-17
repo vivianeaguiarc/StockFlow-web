@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type { CategoryStatus } from "@/features/categories/types/category";
@@ -12,6 +12,7 @@ import {
   parseCategoryFiltersFromSearchParams,
 } from "@/features/categories/types/category-filters";
 import { useDebounce } from "@/hooks/use-debounce";
+import { usePathname, useRouter } from "@/i18n/routing";
 
 type UseCategoryFiltersOptions = {
   syncWithUrl?: boolean;

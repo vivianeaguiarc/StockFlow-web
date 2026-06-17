@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useLogout } from "@/features/auth/hooks/use-logout";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
+import { useRouter } from "@/i18n/routing";
 import { cn } from "@/utils/cn";
 
 export interface UserMenuProps {
@@ -13,14 +14,22 @@ export interface UserMenuProps {
   variant?: "default" | "sidebar";
 }
 
-function getUserDisplayName(name?: string, email?: string): string {
+function getUserDisplayName(
+  name: string | undefined,
+  email: string | undefined,
+  fallback: string,
+): string {
   if (name?.trim()) return name;
-  if (email?.trim()) return email.split("@")[0] ?? "Usuário";
-  return "Usuário";
+  if (email?.trim()) return email.split("@")[0] ?? fallback;
+  return fallback;
 }
 
-function getUserInitials(name?: string, email?: string): string {
-  const display = getUserDisplayName(name, email);
+function getUserInitials(
+  name: string | undefined,
+  email: string | undefined,
+  fallback: string,
+): string {
+  const display = getUserDisplayName(name, email, fallback);
   const parts = display.split(/\s+/).filter(Boolean);
 
   if (parts.length >= 2) {
@@ -31,13 +40,14 @@ function getUserInitials(name?: string, email?: string): string {
 }
 
 export function UserMenu({ className, variant = "default" }: UserMenuProps) {
+  const t = useTranslations("profile");
   const router = useRouter();
   const { user } = useAuth();
   const { mutateAsync: logout, isPending: isLoggingOut } = useLogout();
   const { roleLabel } = usePermissions();
 
-  const displayName = getUserDisplayName(user?.name, user?.email);
-  const initials = getUserInitials(user?.name, user?.email);
+  const displayName = getUserDisplayName(user?.name, user?.email, t("demoUser"));
+  const initials = getUserInitials(user?.name, user?.email, t("demoUser"));
 
   const handleLogout = async () => {
     await logout();
@@ -79,7 +89,7 @@ export function UserMenu({ className, variant = "default" }: UserMenuProps) {
           onClick={handleLogout}
           disabled={isLoggingOut}
         >
-          {isLoggingOut ? "Saindo..." : "Sair"}
+          {isLoggingOut ? t("loggingOut") : t("logout")}
         </button>
       </div>
     </div>

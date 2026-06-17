@@ -1,12 +1,17 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button } from "@/components/ui";
-import { APP_ROLES, type AppRole, ROLE_LABELS } from "@/features/auth/types/roles";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
+import { APP_ROLES, type AppRole } from "@/features/auth/types/roles";
 import { useDemoRole } from "@/providers/demo-role-provider";
 import { cn } from "@/utils/cn";
 
 export function DemoRoleSelector() {
+  const t = useTranslations("roles");
   const { demoRole, setDemoRole } = useDemoRole();
+  const { roleLabel } = usePermissions();
 
   if (!demoRole) return null;
 
@@ -14,7 +19,7 @@ export function DemoRoleSelector() {
     <div
       className="flex items-center gap-1 rounded-lg border border-border/70 bg-muted/40 p-0.5"
       role="group"
-      aria-label="Simular perfil de acesso no modo demo"
+      aria-label={t("demoSelectorAria")}
     >
       {APP_ROLES.map((role) => (
         <Button
@@ -29,7 +34,7 @@ export function DemoRoleSelector() {
           {role}
         </Button>
       ))}
-      <span className="sr-only">Perfil ativo: {ROLE_LABELS[demoRole]}</span>
+      <span className="sr-only">{t("activeProfile", { role: roleLabel ?? demoRole })}</span>
     </div>
   );
 }

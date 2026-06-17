@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Label } from "@/components/ui";
 import { AUDIT_PAGE_SIZE_OPTIONS } from "@/features/audit/types/audit-filters";
 import { getAuditPageRange } from "@/features/audit/utils/audit-format";
@@ -60,6 +62,8 @@ export function AuditPagination({
   onLimitChange,
   className,
 }: AuditPaginationProps) {
+  const t = useTranslations("audit");
+  const tTable = useTranslations("common.table");
   const { from, to } = getAuditPageRange(page, limit, total);
   const canGoPrevious = page > 1;
   const canGoNext = page < totalPages;
@@ -72,27 +76,25 @@ export function AuditPagination({
         "flex flex-col gap-4 border-t border-border/70 pt-4 sm:flex-row sm:items-center sm:justify-between",
         className,
       )}
-      aria-label="Paginação de logs de auditoria"
+      aria-label={t("paginationAria")}
     >
       <p className="text-sm text-muted-foreground">
-        Exibindo <span className="font-medium text-foreground">{from}</span>–
-        <span className="font-medium text-foreground">{to}</span> de{" "}
-        <span className="font-medium text-foreground">{total}</span> registro(s)
+        {tTable("showing", { from, to, total })} ({t("paginationCount", { count: total })})
       </p>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2">
           <Label htmlFor="audit-page-size" className="sr-only">
-            Itens por página
+            {tTable("perPageAria")}
           </Label>
-          <span className="text-sm text-muted-foreground">Por página</span>
+          <span className="text-sm text-muted-foreground">{tTable("perPage")}</span>
           <select
             id="audit-page-size"
             value={limit}
             onChange={(event) => onLimitChange(Number(event.target.value))}
             className={selectClassName}
             disabled={isFetching}
-            aria-label="Itens por página"
+            aria-label={tTable("perPageAria")}
           >
             {AUDIT_PAGE_SIZE_OPTIONS.map((option) => (
               <option key={option} value={option}>
@@ -109,14 +111,14 @@ export function AuditPagination({
             size="sm"
             onClick={() => onPageChange(page - 1)}
             disabled={!canGoPrevious || isFetching}
-            aria-label="Página anterior"
+            aria-label={tTable("previousPage")}
             leftIcon={<ChevronLeftIcon />}
           >
-            Anterior
+            {tTable("previous")}
           </Button>
 
           <span className="min-w-[5.5rem] text-center text-sm text-muted-foreground">
-            Página {page} de {totalPages}
+            {tTable("pageOf", { page, totalPages })}
           </span>
 
           <Button
@@ -125,10 +127,10 @@ export function AuditPagination({
             size="sm"
             onClick={() => onPageChange(page + 1)}
             disabled={!canGoNext || isFetching}
-            aria-label="Próxima página"
+            aria-label={tTable("nextPage")}
             rightIcon={<ChevronRightIcon />}
           >
-            Próxima
+            {tTable("next")}
           </Button>
         </div>
       </div>

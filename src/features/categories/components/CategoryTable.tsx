@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
 
 import {
   Badge,
@@ -13,7 +13,7 @@ import {
   CardTitle,
   DataTable,
 } from "@/components/ui";
-import { getCategoryColumns } from "@/features/categories/components/category-columns";
+import { useCategoryColumns } from "@/features/categories/components/category-columns";
 import type { Category } from "@/features/categories/types/category";
 import type { NormalizedApiError } from "@/services/api";
 
@@ -57,7 +57,9 @@ export function CategoryTable({
   onDelete,
   className,
 }: CategoryTableProps) {
-  const columns = useMemo(() => getCategoryColumns({ onEdit, onDelete }), [onEdit, onDelete]);
+  const t = useTranslations("categories");
+  const tTable = useTranslations("common.table");
+  const columns = useCategoryColumns({ onEdit, onDelete });
 
   return (
     <DataTable
@@ -69,20 +71,18 @@ export function CategoryTable({
       isError={isError}
       getRowId={(row) => row.id}
       errorState={{
-        title: "Erro ao carregar categorias",
+        title: t("errorTitle"),
         message: error?.message,
         onRetry,
       }}
       emptyState={{
         icon: <CategoryEmptyIcon />,
-        title: hasActiveFilters ? "Nenhuma categoria encontrada" : "Nenhuma categoria cadastrada",
-        description: hasActiveFilters
-          ? "Nenhum resultado corresponde aos filtros aplicados. Ajuste a busca ou limpe os filtros."
-          : "Cadastre categorias para organizar o catálogo de produtos do StockFlow.",
+        title: hasActiveFilters ? t("emptyFilteredTitle") : t("emptyTitle"),
+        description: hasActiveFilters ? tTable("noResultsFiltered") : t("emptyDescription"),
         action:
           hasActiveFilters && onResetFilters ? (
             <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
-              Limpar filtros
+              {tTable("clearFilters")}
             </Button>
           ) : undefined,
       }}
@@ -104,26 +104,28 @@ export function CategoryTableCard({
   total,
   footer,
 }: CategoryTableProps & { total?: number; footer?: ReactNode }) {
+  const t = useTranslations("categories");
+  const tTable = useTranslations("common.table");
   const resolvedTotal = total ?? categories?.length ?? 0;
 
   return (
     <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
-          <CardTitle>Listagem de categorias</CardTitle>
+          <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>
             {isLoading && !categories?.length
-              ? "Carregando categorias..."
+              ? t("loading")
               : isError && !categories?.length
-                ? "Não foi possível obter os dados."
+                ? tTable("loadError")
                 : isFetching
-                  ? "Atualizando resultados..."
-                  : `${resolvedTotal} categoria(s) encontrada(s)`}
+                  ? tTable("updating")
+                  : t("countFound", { count: resolvedTotal })}
           </CardDescription>
         </div>
         {!isLoading && !isError ? (
           <Badge variant="outline" size="md">
-            {resolvedTotal} itens
+            {tTable("itemsBadge", { count: resolvedTotal })}
           </Badge>
         ) : null}
       </CardHeader>

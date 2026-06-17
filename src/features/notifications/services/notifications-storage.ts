@@ -1,9 +1,11 @@
+import { resolveDemoLocale } from "@/demo/locale";
 import {
   NOTIFICATIONS_CHANGE_EVENT,
-  NOTIFICATIONS_DEMO_STORAGE_KEY,
+  NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX,
   NOTIFICATIONS_STORAGE_KEY,
 } from "@/features/notifications/constants/notifications";
 import type { Notification } from "@/features/notifications/types/notification";
+import { defaultLocale } from "@/i18n/config";
 import { isDemoSessionActive } from "@/services/auth/demo-session";
 
 function getStorage(): Storage | null {
@@ -64,9 +66,12 @@ export function getNotificationsSnapshot(storageKey: string): Notification[] {
   return parsed;
 }
 
-export function resolveNotificationsStorageKey(isDemoAuthEnabled = false): string {
+export function resolveNotificationsStorageKey(
+  isDemoAuthEnabled = false,
+  locale: string = defaultLocale,
+): string {
   if (isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled)) {
-    return NOTIFICATIONS_DEMO_STORAGE_KEY;
+    return `${NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX}_${resolveDemoLocale(locale)}`;
   }
 
   return NOTIFICATIONS_STORAGE_KEY;

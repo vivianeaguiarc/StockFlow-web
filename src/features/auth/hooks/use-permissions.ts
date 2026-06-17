@@ -1,8 +1,11 @@
+"use client";
+
+import { useTranslations } from "next-intl";
 import { useCallback, useMemo } from "react";
 
 import type { Permission } from "@/features/auth/constants/permissions";
 import { useSession } from "@/features/auth/hooks/use-session";
-import { type AppRole, normalizeRole, ROLE_LABELS } from "@/features/auth/types/roles";
+import { type AppRole, normalizeRole } from "@/features/auth/types/roles";
 import {
   getPermissionsForRole,
   hasAllPermissions as checkAllPermissions,
@@ -12,6 +15,7 @@ import {
 import { useDemoRole } from "@/providers/demo-role-provider";
 
 export function usePermissions() {
+  const tRoles = useTranslations("roles");
   const { user, isDemoMode, isLoading } = useSession();
   const { demoRole } = useDemoRole();
 
@@ -22,7 +26,7 @@ export function usePermissions() {
 
   const permissions = useMemo(() => (role ? getPermissionsForRole(role) : []), [role]);
 
-  const roleLabel = role ? ROLE_LABELS[role] : (user?.role ?? null);
+  const roleLabel = role ? tRoles(role) : (user?.role ?? null);
 
   const hasPermission = useCallback(
     (permission: Permission) => checkPermission(role, permission),

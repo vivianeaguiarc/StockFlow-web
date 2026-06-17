@@ -1,6 +1,7 @@
 "use client";
 
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { useLocale } from "next-intl";
 
 import { getDemoStockMovements } from "@/demo";
 import { shouldUseDemoData } from "@/demo/is-demo-enabled";
@@ -12,13 +13,14 @@ import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useStockMovements(filters: StockMovementFilters) {
+  const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
 
   return useQuery<StockMovementListResponse, NormalizedApiError>({
-    queryKey: stockMovementKeys.list(filters),
+    queryKey: stockMovementKeys.list(filters, locale),
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
-        return Promise.resolve(getDemoStockMovements(filters));
+        return Promise.resolve(getDemoStockMovements(filters, locale));
       }
 
       return stockMovementService.findAll(filters);

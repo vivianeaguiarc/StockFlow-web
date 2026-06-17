@@ -1,7 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { useMemo } from "react";
 import { flushSync } from "react-dom";
 import { useForm } from "react-hook-form";
 
@@ -11,8 +13,13 @@ import { DataPrivacyNotice } from "@/components/privacy/DataPrivacyNotice";
 import { Button, Input, Label } from "@/components/ui";
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useLogin } from "@/features/auth/hooks/use-login";
-import { type LoginFormValues, loginSchema } from "@/features/auth/schemas/login-schema";
+import {
+  createLoginSchema,
+  LOGIN_MIN_PASSWORD_LENGTH,
+  type LoginFormValues,
+} from "@/features/auth/schemas/login-schema";
 import { getLoginErrorMessage } from "@/features/auth/utils/login-error";
+import { useRouter } from "@/i18n/routing";
 import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 
 function resolveRedirectPath(redirect: string | null): string {
@@ -30,6 +37,18 @@ export function LoginForm() {
   const { mutate, isPending, error, reset: resetMutation } = useLogin();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
   const showDevDemoDebug = process.env.NODE_ENV !== "production";
+  const t = useTranslations("auth");
+
+  const loginSchema = useMemo(
+    () =>
+      createLoginSchema({
+        emailRequired: t("validation.emailRequired"),
+        emailInvalid: t("validation.emailInvalid"),
+        passwordRequired: t("validation.passwordRequired"),
+        passwordMinLength: t("validation.passwordMinLength", { min: LOGIN_MIN_PASSWORD_LENGTH }),
+      }),
+    [t],
+  );
 
   const {
     register,
@@ -66,14 +85,14 @@ export function LoginForm() {
     <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-6" noValidate>
       <SafeErrorMessage
         error={error}
-        title="Não foi possível entrar"
+        title={t("loginErrorTitle")}
         resolveMessage={getLoginErrorMessage}
       />
 
       <div className="flex flex-col gap-5">
         <div className="flex flex-col gap-2">
           <Label htmlFor="email" required>
-            E-mail
+            {t("email")}
           </Label>
           <Input
             id="email"
@@ -95,7 +114,7 @@ export function LoginForm() {
 
         <div className="flex flex-col gap-2">
           <Label htmlFor="password" required>
-            Senha
+            {t("password")}
           </Label>
           <Input
             id="password"
@@ -117,7 +136,7 @@ export function LoginForm() {
       </div>
 
       <Button type="submit" size="lg" fullWidth isLoading={isPending} disabled={isPending}>
-        {isPending ? "Entrando..." : "Entrar"}
+        {isPending ? t("signingIn") : t("signIn")}
       </Button>
 
       {showDevDemoDebug ? (
@@ -132,10 +151,7 @@ export function LoginForm() {
 
       {isDemoAuthEnabled ? (
         <div className="flex flex-col gap-2">
-          <p className="text-center text-xs text-muted-foreground">
-            Explore o painel completo (dashboard, produtos, categorias, estoque e auditoria) sem
-            login real — ideal para demonstração a recrutadores.
-          </p>
+          <p className="text-center text-xs text-muted-foreground">{t("demoHelp")}</p>
           <Button
             type="button"
             variant="outline"
@@ -144,7 +160,7 @@ export function LoginForm() {
             disabled={isPending}
             onClick={handleDemoLogin}
           >
-            Entrar em modo demo
+            {t("demoLogin")}
           </Button>
         </div>
       ) : null}

@@ -1,10 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { Button, Input, Label } from "@/components/ui";
-import {
-  AUDIT_ACTION_OPTIONS,
-  AUDIT_ENTITY_OPTIONS,
-} from "@/features/audit/constants/audit-labels";
+import { AUDIT_ACTION_VALUES, AUDIT_ENTITY_VALUES } from "@/features/audit/constants/audit-labels";
 import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
 import { cn } from "@/utils/cn";
 
@@ -59,29 +58,30 @@ export function AuditFilters({
   onEndDateChange,
   onReset,
 }: AuditFiltersProps) {
+  const t = useTranslations("audit");
+  const tTable = useTranslations("common.table");
+
   return (
     <section
       className="flex flex-col gap-4 rounded-xl border border-border/80 bg-surface/50 p-4 shadow-sm"
-      aria-label="Filtros de auditoria"
+      aria-label={t("filtersAria")}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-sm font-semibold text-foreground">Filtros</h2>
-          <p className="text-xs text-muted-foreground">
-            Refine a trilha de auditoria por ação, entidade, usuário ou período.
-          </p>
+          <h2 className="text-sm font-semibold text-foreground">{tTable("filters")}</h2>
+          <p className="text-xs text-muted-foreground">{t("filtersDescription")}</p>
         </div>
 
         {hasActiveFilters ? (
           <Button type="button" variant="outline" size="sm" onClick={onReset} disabled={isFetching}>
-            Limpar filtros
+            {tTable("clearFilters")}
           </Button>
         ) : null}
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-action-filter">Ação</Label>
+          <Label htmlFor="audit-action-filter">{tTable("action")}</Label>
           <select
             id="audit-action-filter"
             value={action ?? ""}
@@ -91,17 +91,17 @@ export function AuditFilters({
             className={selectClassName}
             disabled={isFetching}
           >
-            <option value="">Todas as ações</option>
-            {AUDIT_ACTION_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{tTable("allActions")}</option>
+            {AUDIT_ACTION_VALUES.map((value) => (
+              <option key={value} value={value}>
+                {t(`actions.${value}`)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-entity-filter">Entidade</Label>
+          <Label htmlFor="audit-entity-filter">{tTable("entity")}</Label>
           <select
             id="audit-entity-filter"
             value={entity ?? ""}
@@ -111,30 +111,30 @@ export function AuditFilters({
             className={selectClassName}
             disabled={isFetching}
           >
-            <option value="">Todas as entidades</option>
-            {AUDIT_ENTITY_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
+            <option value="">{tTable("allEntities")}</option>
+            {AUDIT_ENTITY_VALUES.map((value) => (
+              <option key={value} value={value}>
+                {t(`entities.${value}`)}
               </option>
             ))}
           </select>
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-user-filter">Usuário</Label>
+          <Label htmlFor="audit-user-filter">{tTable("user")}</Label>
           <Input
             id="audit-user-filter"
             value={user}
             onChange={(event) => onUserChange(event.target.value)}
-            placeholder="Nome ou identificador..."
-            aria-label="Filtrar logs por usuário"
+            placeholder={t("userPlaceholder")}
+            aria-label={t("userAria")}
             leftIcon={<SearchIcon />}
             disabled={isFetching}
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-start-date">Data inicial</Label>
+          <Label htmlFor="audit-start-date">{tTable("startDate")}</Label>
           <Input
             id="audit-start-date"
             type="date"
@@ -145,7 +145,7 @@ export function AuditFilters({
         </div>
 
         <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-end-date">Data final</Label>
+          <Label htmlFor="audit-end-date">{tTable("endDate")}</Label>
           <Input
             id="audit-end-date"
             type="date"

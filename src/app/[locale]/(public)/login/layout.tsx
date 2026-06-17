@@ -1,18 +1,23 @@
+import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { PublicFooterLinks } from "@/components/layout/PublicFooterLinks";
 import { StockFlowLogo } from "@/components/layout/StockFlowLogo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import { Card } from "@/components/ui";
 import { GuestGuard } from "@/features/auth/components/GuestGuard";
 
-export default function LoginLayout({ children }: { children: ReactNode }) {
+export default async function LoginLayout({ children }: { children: ReactNode }) {
+  const t = await getTranslations("auth");
+  const tCommon = await getTranslations("common");
+
   return (
     <GuestGuard>
       <div className="grid min-h-screen lg:grid-cols-2">
         <section
           className="relative hidden flex-col justify-between overflow-hidden bg-primary p-10 text-primary-foreground lg:flex xl:p-14"
-          aria-label="Apresentação do StockFlow"
+          aria-label={t("presentationAria")}
         >
           <div
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(255,255,255,0.18),transparent_45%),radial-gradient(circle_at_bottom_left,rgba(255,255,255,0.08),transparent_40%)]"
@@ -25,24 +30,24 @@ export default function LoginLayout({ children }: { children: ReactNode }) {
               iconClassName="bg-white/15 text-white ring-1 ring-white/20 shadow-none"
             />
             <p className="mt-10 text-sm font-medium uppercase tracking-[0.2em] text-primary-foreground/70">
-              Gestão inteligente
+              {t("marketingTagline")}
             </p>
             <h1 className="mt-4 max-w-lg text-4xl font-bold tracking-tight xl:text-5xl">
-              Controle total do seu estoque em um só lugar.
+              {t("marketingTitle")}
             </h1>
             <p className="mt-6 max-w-md text-lg leading-relaxed text-primary-foreground/85">
-              Produtos, categorias e movimentações integrados em uma plataforma preparada para
-              escalar com o seu negócio.
+              {t("marketingDescription")}
             </p>
           </div>
 
           <p className="relative z-10 text-sm text-primary-foreground/60">
-            © {new Date().getFullYear()} StockFlow. Todos os direitos reservados.
+            {tCommon("copyright", { year: new Date().getFullYear() })}
           </p>
         </section>
 
         <section className="relative flex flex-col items-center justify-center bg-background p-6 sm:p-10 lg:p-12">
-          <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+          <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+            <LanguageSwitcher compact />
             <ThemeToggle />
           </div>
 

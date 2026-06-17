@@ -1,10 +1,10 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect } from "react";
 
 import { AuthLoadingScreen } from "@/features/auth/components/AuthLoadingScreen";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { usePathname, useRouter } from "@/i18n/routing";
 
 export interface AuthGuardProps {
   children: ReactNode;

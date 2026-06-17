@@ -9,18 +9,18 @@ export type NavigationIcon =
   | "settings";
 
 export type NavigationItem = {
-  label: string;
+  labelKey: `nav.${string}`;
   href: string;
   icon: NavigationIcon;
 };
 
 export const mainNavigation: NavigationItem[] = [
-  { label: "Dashboard", href: "/dashboard", icon: "dashboard" },
-  { label: "Produtos", href: "/products", icon: "products" },
-  { label: "Categorias", href: "/categories", icon: "categories" },
-  { label: "Estoque", href: "/inventory", icon: "inventory" },
-  { label: "Relatórios", href: "/relatorios", icon: "reports" },
-  { label: "Auditoria", href: "/audit", icon: "audit" },
-  { label: "Notificações", href: "/notifications", icon: "notifications" },
-  { label: "Configurações", href: "/configuracoes", icon: "settings" },
+  { labelKey: "nav.dashboard", href: "/dashboard", icon: "dashboard" },
+  { labelKey: "nav.products", href: "/products", icon: "products" },
+  { labelKey: "nav.categories", href: "/categories", icon: "categories" },
+  { labelKey: "nav.inventory", href: "/inventory", icon: "inventory" },
+  { labelKey: "nav.reports", href: "/relatorios", icon: "reports" },
+  { labelKey: "nav.audit", href: "/audit", icon: "audit" },
+  { labelKey: "nav.notifications", href: "/notifications", icon: "notifications" },
+  { labelKey: "nav.settings", href: "/configuracoes", icon: "settings" },
 ];

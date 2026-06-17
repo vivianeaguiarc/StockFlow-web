@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { showError, showSuccess, showWarning } from "@/components/feedback/toast";
@@ -12,17 +13,7 @@ import { recordNotificationEvent } from "@/features/notifications/utils/notifica
 import { useThemeContext } from "@/providers/theme-provider";
 import { cn } from "@/utils/cn";
 
-const EXPORT_OPTIONS: { format: ExportFormat; label: string }[] = [
-  { format: "csv", label: "Exportar CSV" },
-  { format: "xlsx", label: "Exportar Excel" },
-  { format: "pdf", label: "Exportar PDF" },
-];
-
-const EXPORT_SUCCESS_MESSAGES: Record<ExportFormat, string> = {
-  csv: "Arquivo CSV gerado com sucesso.",
-  xlsx: "Arquivo Excel gerado com sucesso.",
-  pdf: "Arquivo PDF gerado com sucesso.",
-};
+const EXPORT_FORMATS: ExportFormat[] = ["csv", "xlsx", "pdf"];
 
 export type ExportMenuProps = {
   sheet: ExportSheet;
@@ -31,6 +22,7 @@ export type ExportMenuProps = {
 };
 
 export function ExportMenu({ sheet, disabled = false, className }: ExportMenuProps) {
+  const t = useTranslations("export");
   const { isDarkMode } = useThemeContext();
   const [open, setOpen] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -61,7 +53,7 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
   const handleExport = useCallback(
     async (format: ExportFormat) => {
       if (sheet.rows.length === 0) {
-        showWarning("Nenhum dado disponível para exportar na página atual.");
+        showWarning(t("noData"));
         return;
       }
 
@@ -86,21 +78,24 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
           });
         });
 
-        showSuccess(EXPORT_SUCCESS_MESSAGES[format]);
+        showSuccess(t(`success.${format}`));
         recordNotificationEvent({
-          title: "Exportação concluída",
-          description: `${sheet.title} exportado em ${format.toUpperCase()}.`,
+          title: t("notificationTitle"),
+          description: t("notificationDescription", {
+            title: sheet.title,
+            format: format.toUpperCase(),
+          }),
           type: "SUCCESS",
           priority: "LOW",
           source: "export",
         });
       } catch {
-        showError("Não foi possível exportar os dados. Tente novamente.");
+        showError(t("error"));
       } finally {
         setIsExporting(false);
       }
     },
-    [isDarkMode, sheet],
+    [isDarkMode, sheet, t],
   );
 
   const isDisabled = disabled || isExporting;
@@ -117,7 +112,7 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
         onClick={() => setOpen((current) => !current)}
         leftIcon={
           isExporting ? (
-            <Spinner size="sm" label="Exportando" />
+            <Spinner size="sm" label={t("exportingAria")} />
           ) : (
             <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -131,30 +126,30 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
           )
         }
       >
-        {isExporting ? "Exportando..." : "Exportar"}
+        {isExporting ? t("exporting") : t("action")}
       </Button>
 
       {open ? (
         <div
           role="menu"
-          aria-label="Opções de exportação"
+          aria-label={t("menuAria")}
           className={cn(
             "absolute right-0 z-40 mt-2 min-w-[11rem] overflow-hidden rounded-lg border border-border bg-surface shadow-lg",
             "ring-1 ring-border/60",
           )}
         >
-          {EXPORT_OPTIONS.map((option) => (
+          {EXPORT_FORMATS.map((format) => (
             <button
-              key={option.format}
+              key={format}
               type="button"
               role="menuitem"
               className={cn(
                 "flex w-full items-center px-3 py-2.5 text-left text-sm text-foreground transition-colors",
                 "hover:bg-muted/70 focus-visible:bg-muted/70 focus-visible:outline-none",
               )}
-              onClick={() => void handleExport(option.format)}
+              onClick={() => void handleExport(format)}
             >
-              {option.label}
+              {t(`formats.${format}`)}
             </button>
           ))}
         </div>

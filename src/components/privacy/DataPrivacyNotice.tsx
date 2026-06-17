@@ -1,6 +1,7 @@
-import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui";
+import { Link } from "@/i18n/routing";
 import { cn } from "@/utils/cn";
 
 export type DataPrivacyNoticeProps = {
@@ -8,7 +9,10 @@ export type DataPrivacyNoticeProps = {
   compact?: boolean;
 };
 
-export function DataPrivacyNotice({ className, compact = false }: DataPrivacyNoticeProps) {
+export async function DataPrivacyNotice({ className, compact = false }: DataPrivacyNoticeProps) {
+  const t = await getTranslations("privacyNotice");
+  const tCommon = await getTranslations("common");
+
   if (compact) {
     return (
       <aside
@@ -17,16 +21,14 @@ export function DataPrivacyNotice({ className, compact = false }: DataPrivacyNot
           className,
         )}
       >
-        <p className="font-medium text-foreground">Tratamento de dados (LGPD)</p>
+        <p className="font-medium text-foreground">{t("title")}</p>
         <p className="mt-2">
-          Coletamos apenas os dados necessários para autenticação e operação do sistema (e-mail,
-          nome quando informado e dados de estoque). Não vendemos informações pessoais. Saiba mais
-          na{" "}
+          {t("compact")}{" "}
           <Link
             href="/privacy-policy"
             className="font-medium text-primary underline-offset-4 hover:underline"
           >
-            Política de Privacidade
+            {tCommon("privacyPolicy")}
           </Link>
           .
         </p>
@@ -37,49 +39,39 @@ export function DataPrivacyNotice({ className, compact = false }: DataPrivacyNot
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle>Como tratamos seus dados</CardTitle>
-        <CardDescription>
-          Transparência alinhada à Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).
-        </CardDescription>
+        <CardTitle>{t("title")}</CardTitle>
+        <CardDescription>{t("subtitle")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-6 text-sm leading-relaxed text-muted-foreground">
         <section>
-          <h3 className="font-semibold text-foreground">Dados utilizados</h3>
+          <h3 className="font-semibold text-foreground">{t("dataUsedTitle")}</h3>
           <ul className="mt-2 list-disc space-y-1 pl-5">
-            <li>E-mail e senha para autenticação</li>
-            <li>Nome do usuário, quando fornecido pelo backend</li>
-            <li>Dados operacionais de produtos, categorias e movimentações de estoque</li>
-            <li>Preferências locais (ex.: consentimento de cookies)</li>
+            <li>{t("dataUsedItem1")}</li>
+            <li>{t("dataUsedItem2")}</li>
+            <li>{t("dataUsedItem3")}</li>
+            <li>{t("dataUsedItem4")}</li>
           </ul>
         </section>
 
         <section>
-          <h3 className="font-semibold text-foreground">Finalidade</h3>
-          <p className="mt-2">
-            Os dados são utilizados exclusivamente para permitir acesso seguro ao painel, registrar
-            operações de estoque e exibir informações administrativas ao usuário autorizado.
-          </p>
+          <h3 className="font-semibold text-foreground">{t("purposeTitle")}</h3>
+          <p className="mt-2">{t("purposeBody")}</p>
         </section>
 
         <section>
-          <h3 className="font-semibold text-foreground">Segurança</h3>
-          <p className="mt-2">
-            A comunicação com a API utiliza HTTPS em produção. Tokens de sessão são armazenados
-            localmente no navegador e removidos no logout ou quando a sessão expira. Mensagens de
-            erro são sanitizadas para não expor detalhes internos do servidor.
-          </p>
+          <h3 className="font-semibold text-foreground">{t("securityTitle")}</h3>
+          <p className="mt-2">{t("securityBody")}</p>
         </section>
 
         <section>
-          <h3 className="font-semibold text-foreground">Seus direitos</h3>
+          <h3 className="font-semibold text-foreground">{t("rightsTitle")}</h3>
           <p className="mt-2">
-            Você pode solicitar informações, correção ou exclusão de dados pessoais conforme a LGPD,
-            entrando em contato com o responsável pelo tratamento indicado na{" "}
+            {t("rightsBody")}{" "}
             <Link
               href="/privacy-policy"
               className="font-medium text-primary underline-offset-4 hover:underline"
             >
-              Política de Privacidade
+              {tCommon("privacyPolicy")}
             </Link>
             .
           </p>

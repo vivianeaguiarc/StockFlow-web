@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { PublicFooterLinks } from "@/components/layout/PublicFooterLinks";
 import { StockFlowLogo } from "@/components/layout/StockFlowLogo";
 import { ThemeToggle } from "@/components/layout/ThemeToggle";
@@ -10,7 +11,8 @@ export default function RegisterLayout({ children }: { children: ReactNode }) {
   return (
     <GuestGuard>
       <div className="relative flex min-h-screen flex-col items-center justify-center bg-background p-6 sm:p-10">
-        <div className="absolute right-4 top-4 sm:right-6 sm:top-6">
+        <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+          <LanguageSwitcher compact />
           <ThemeToggle />
         </div>
 

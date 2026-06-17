@@ -5,7 +5,8 @@ import type {
 } from "@/features/notifications/types/notification";
 
 export const NOTIFICATIONS_STORAGE_KEY = "stockflow_notifications";
-export const NOTIFICATIONS_DEMO_STORAGE_KEY = "stockflow_notifications_demo";
+export const NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX = "stockflow_notifications_demo";
+export const NOTIFICATIONS_DEMO_STORAGE_KEY = "stockflow_notifications_demo_pt-BR";
 export const NOTIFICATIONS_CHANGE_EVENT = "stockflow:notifications-change";
 export const NOTIFICATIONS_MAX_STORED = 100;
 export const NOTIFICATIONS_DRAWER_LIMIT = 12;

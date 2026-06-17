@@ -1,3 +1,5 @@
+import { getTranslations } from "next-intl/server";
+
 import { EmptyState } from "@/components/ui";
 
 export type ComingSoonPageProps = {
@@ -6,7 +8,9 @@ export type ComingSoonPageProps = {
   description: string;
 };
 
-export function ComingSoonPage({ eyebrow, title, description }: ComingSoonPageProps) {
+export async function ComingSoonPage({ eyebrow, title, description }: ComingSoonPageProps) {
+  const t = await getTranslations("common");
+
   return (
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-2 border-b border-border/70 pb-6">
@@ -17,10 +21,7 @@ export function ComingSoonPage({ eyebrow, title, description }: ComingSoonPagePr
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">{description}</p>
       </header>
 
-      <EmptyState
-        title="Em desenvolvimento"
-        description="Esta área será disponibilizada em uma próxima versão do StockFlow."
-      />
+      <EmptyState title={t("comingSoonTitle")} description={t("comingSoonDescription")} />
     </div>
   );
 }

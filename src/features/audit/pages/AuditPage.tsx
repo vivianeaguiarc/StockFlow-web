@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { AuditDetailsDialog } from "@/features/audit/components/AuditDetailsDialog";
@@ -30,6 +31,7 @@ export function AuditPage() {
   } = useAuditFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useAuditLogs(filters);
+  const t = useTranslations("audit");
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
 
   const logs = data?.data ?? [];
@@ -42,15 +44,12 @@ export function AuditPage() {
     <div className="flex flex-col gap-6">
       <header className="flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-primary">Segurança e conformidade</p>
+          <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Auditoria
+            {t("title")}
           </h1>
           <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-            Visualize a trilha de operações registradas pelo backend para rastreabilidade,
-            transparência de segurança e suporte a requisitos de conformidade (LGPD). Os registros
-            podem incluir ação, entidade afetada, usuário, metadados e informações técnicas como IP
-            e user agent.
+            {t("description")}
           </p>
         </div>
 

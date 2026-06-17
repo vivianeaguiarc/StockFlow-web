@@ -1,35 +1,37 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import { Badge } from "@/components/ui";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { cn } from "@/utils/cn";
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-
-  if (hour < 12) return "Bom dia";
-  if (hour < 18) return "Boa tarde";
-  return "Boa noite";
-}
-
-function getDisplayName(name?: string, email?: string): string {
+function getDisplayName(
+  name: string | undefined,
+  email: string | undefined,
+  fallback: string,
+): string {
   if (name?.trim()) return name.trim();
-  if (email?.trim()) return email.split("@")[0] ?? "usuário";
-  return "usuário";
-}
-
-function formatTodayDate(): string {
-  return new Intl.DateTimeFormat("pt-BR", {
-    weekday: "long",
-    day: "numeric",
-    month: "long",
-  }).format(new Date());
+  if (email?.trim()) return email.split("@")[0] ?? fallback;
+  return fallback;
 }
 
 export function DashboardHeader() {
   const { user } = useSession();
-  const greeting = getGreeting();
-  const displayName = getDisplayName(user?.name, user?.email);
+  const locale = useLocale();
+  const t = useTranslations("dashboard");
+
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12 ? t("greetingMorning") : hour < 18 ? t("greetingAfternoon") : t("greetingEvening");
+
+  const displayName = getDisplayName(user?.name, user?.email, t("userFallback"));
+
+  const formattedDate = new Intl.DateTimeFormat(locale, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  }).format(new Date());
 
   return (
     <header
@@ -43,11 +45,11 @@ export function DashboardHeader() {
           {displayName}
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Visão geral do estoque, alertas críticos e movimentações mais recentes do seu negócio.
+          {t("description")}
         </p>
       </div>
       <Badge variant="outline" size="md" className="w-fit capitalize">
-        {formatTodayDate()}
+        {formattedDate}
       </Badge>
     </header>
   );

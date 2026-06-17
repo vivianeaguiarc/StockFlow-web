@@ -1,7 +1,11 @@
 "use client";
 
+import { useLocale, useTranslations } from "next-intl";
+
 import { SafeErrorMessage } from "@/components/feedback/SafeErrorMessage";
 import { Button, EmptyState } from "@/components/ui";
+import { buildDemoDashboardMetricCards } from "@/demo/dashboard";
+import { useSession } from "@/features/auth/hooks/use-session";
 import { DashboardChartsGrid } from "@/features/dashboard/components/charts/DashboardChartsGrid";
 import { DashboardHeader } from "@/features/dashboard/components/DashboardHeader";
 import { ExecutiveDashboardSection } from "@/features/dashboard/components/executive/ExecutiveDashboardSection";
@@ -13,11 +17,20 @@ import {
   buildDashboardMetricCards,
   isDashboardEmpty,
 } from "@/features/dashboard/utils/dashboard-mappers";
+import type { AppLocale } from "@/i18n/config";
 
 export function DashboardSummary() {
+  const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
+  const locale = useLocale() as AppLocale;
+  const { isDemoMode } = useSession();
   const { data, isLoading, isError, error, refetch, isFetching } = useDashboardMetrics();
 
-  const metrics = data ? buildDashboardMetricCards(data.metrics) : undefined;
+  const metrics = data
+    ? isDemoMode
+      ? buildDemoDashboardMetricCards(data.metrics, locale)
+      : buildDashboardMetricCards(data.metrics)
+    : undefined;
   const isEmpty = data ? isDashboardEmpty(data.metrics) : false;
 
   return (
@@ -28,22 +41,22 @@ export function DashboardSummary() {
         <div className="flex flex-col gap-3">
           <SafeErrorMessage
             error={error}
-            title="Dashboard indisponível"
-            fallbackMessage="Não foi possível carregar os dados do dashboard. Verifique sua conexão e tente novamente."
+            title={t("unavailableTitle")}
+            fallbackMessage={t("unavailableFallback")}
           />
           <div>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Tentar novamente
+              {tCommon("tryAgain")}
             </Button>
           </div>
         </div>
       ) : isEmpty && !isLoading ? (
         <EmptyState
-          title="Nenhum dado no dashboard ainda"
-          description="Cadastre produtos, categorias ou registre movimentações de estoque para visualizar métricas e alertas aqui."
+          title={t("emptyTitle")}
+          description={t("emptyDescription")}
           action={
             <Button variant="outline" onClick={() => void refetch()}>
-              Atualizar
+              {t("refresh")}
             </Button>
           }
         />
@@ -57,7 +70,7 @@ export function DashboardSummary() {
 
           <div className="flex flex-col gap-3 border-t border-border/70 pt-8">
             <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-              Visão operacional
+              {t("operationalView")}
             </h2>
           </div>
 

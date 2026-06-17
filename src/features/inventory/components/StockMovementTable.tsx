@@ -1,7 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
 
 import {
   Badge,
@@ -13,7 +13,7 @@ import {
   CardTitle,
   DataTable,
 } from "@/components/ui";
-import { getStockMovementColumns } from "@/features/inventory/components/stock-movement-columns";
+import { useStockMovementColumns } from "@/features/inventory/components/stock-movement-columns";
 import type { StockMovement } from "@/features/inventory/types/stock-movement";
 import type { NormalizedApiError } from "@/services/api";
 
@@ -53,7 +53,9 @@ export function StockMovementTable({
   onResetFilters,
   className,
 }: StockMovementTableProps) {
-  const columns = useMemo(() => getStockMovementColumns(), []);
+  const t = useTranslations("inventory");
+  const tTable = useTranslations("common.table");
+  const columns = useStockMovementColumns();
 
   return (
     <DataTable
@@ -65,22 +67,18 @@ export function StockMovementTable({
       isError={isError}
       getRowId={(row) => row.id}
       errorState={{
-        title: "Erro ao carregar movimentações",
+        title: t("errorTitle"),
         message: error?.message,
         onRetry,
       }}
       emptyState={{
         icon: <MovementEmptyIcon />,
-        title: hasActiveFilters
-          ? "Nenhuma movimentação encontrada"
-          : "Nenhuma movimentação registrada",
-        description: hasActiveFilters
-          ? "Nenhum resultado corresponde aos filtros aplicados. Ajuste a busca ou limpe os filtros."
-          : "Registre entradas, saídas e ajustes para acompanhar o histórico de estoque.",
+        title: hasActiveFilters ? t("emptyFilteredTitle") : t("emptyTitle"),
+        description: hasActiveFilters ? tTable("noResultsFiltered") : t("emptyDescription"),
         action:
           hasActiveFilters && onResetFilters ? (
             <Button type="button" variant="outline" size="sm" onClick={onResetFilters}>
-              Limpar filtros
+              {tTable("clearFilters")}
             </Button>
           ) : undefined,
       }}
@@ -100,26 +98,28 @@ export function StockMovementTableCard({
   total,
   footer,
 }: StockMovementTableProps & { total?: number; footer?: ReactNode }) {
+  const t = useTranslations("inventory");
+  const tTable = useTranslations("common.table");
   const resolvedTotal = total ?? movements?.length ?? 0;
 
   return (
     <Card elevated>
       <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
         <div className="flex flex-col gap-1.5">
-          <CardTitle>Histórico de movimentações</CardTitle>
+          <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>
             {isLoading && !movements?.length
-              ? "Carregando movimentações..."
+              ? t("loading")
               : isError && !movements?.length
-                ? "Não foi possível obter os dados."
+                ? tTable("loadError")
                 : isFetching
-                  ? "Atualizando resultados..."
-                  : `${resolvedTotal} movimentação(ões) encontrada(s)`}
+                  ? tTable("updating")
+                  : t("countFound", { count: resolvedTotal })}
           </CardDescription>
         </div>
         {!isLoading && !isError ? (
           <Badge variant="outline" size="md">
-            {resolvedTotal} itens
+            {tTable("itemsBadge", { count: resolvedTotal })}
           </Badge>
         ) : null}
       </CardHeader>

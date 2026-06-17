@@ -1,5 +1,6 @@
 "use client";
 
+import { useLocale } from "next-intl";
 import { useCallback, useSyncExternalStore } from "react";
 
 import {
@@ -15,16 +16,16 @@ function isDemoAuthEnabledFromEnv(): boolean {
   return process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true";
 }
 
-function getSnapshot(): Notification[] {
-  return getNotifications(isDemoAuthEnabledFromEnv());
-}
-
-function getServerSnapshot(): Notification[] {
-  return [];
-}
-
 export function useNotifications() {
+  const locale = useLocale();
   const isDemoAuthEnabled = isDemoAuthEnabledFromEnv();
+
+  const getSnapshot = useCallback(
+    (): Notification[] => getNotifications(isDemoAuthEnabled, locale),
+    [isDemoAuthEnabled, locale],
+  );
+
+  const getServerSnapshot = useCallback((): Notification[] => [], []);
 
   const notifications = useSyncExternalStore(
     subscribeNotifications,
@@ -36,14 +37,14 @@ export function useNotifications() {
 
   const markAsRead = useCallback(
     (id: string) => {
-      markNotificationAsRead(id, isDemoAuthEnabled);
+      markNotificationAsRead(id, isDemoAuthEnabled, locale);
     },
-    [isDemoAuthEnabled],
+    [isDemoAuthEnabled, locale],
   );
 
   const markAllAsRead = useCallback(() => {
-    markAllNotificationsAsRead(isDemoAuthEnabled);
-  }, [isDemoAuthEnabled]);
+    markAllNotificationsAsRead(isDemoAuthEnabled, locale);
+  }, [isDemoAuthEnabled, locale]);
 
   return {
     notifications,

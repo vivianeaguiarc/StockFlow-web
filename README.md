@@ -56,6 +56,51 @@ Após entrar em modo demo, os hooks React Query servem fixtures locais (paginaç
 
 ---
 
+## Internationalization
+
+O frontend usa **[next-intl](https://next-intl.dev/)** com roteamento por locale, dicionários de tradução e persistência de preferência no cookie `NEXT_LOCALE`.
+
+### Locales
+
+| Locale  | Idioma    | Padrão |
+| ------- | --------- | ------ |
+| `pt-BR` | Português | ✅     |
+| `en-US` | English   |        |
+
+URLs seguem o prefixo de locale: `/pt-BR/dashboard`, `/en-US/products`. O middleware redireciona rotas sem prefixo para o locale padrão ou o salvo no cookie.
+
+### Concepts
+
+| Conceito                     | Aplicação no StockFlow                                                               |
+| ---------------------------- | ------------------------------------------------------------------------------------ |
+| **i18n**                     | Infraestrutura (`next-intl`, middleware, `[locale]` routing, `LanguageSwitcher`)     |
+| **Localization (l10n)**      | Formatação de datas/números com `Intl` e cópia adaptada por locale                   |
+| **Translation dictionaries** | Arquivos JSON em `src/i18n/messages/` (`pt-BR.json`, `en-US.json`)                   |
+| **Scalable UI copy**         | Chaves namespaced (`auth.loginTitle`, `products.newProduct`) — sem strings hardcoded |
+
+### Estrutura
+
+```
+src/i18n/
+├── messages/
+│   ├── pt-BR.json
+│   └── en-US.json
+├── config.ts      # locales, defaultLocale, cookie
+├── request.ts     # getRequestConfig (server)
+└── routing.ts     # Link, redirect, useRouter, usePathname
+```
+
+O seletor de idioma (`src/components/layout/LanguageSwitcher.tsx`) está no header autenticado e nas telas públicas (login/registro).
+
+### Adicionar novo idioma
+
+1. Criar `src/i18n/messages/<locale>.json` (copiar `en-US.json` como base).
+2. Registrar o locale em `src/i18n/config.ts` (`locales` e `localeLabels`).
+3. Traduzir as chaves do dicionário.
+4. O middleware e o `LanguageSwitcher` passam a oferecer o novo idioma automaticamente.
+
+---
+
 ## Visual Tour
 
 Screenshots e GIFs deste repositório demonstram **funcionalidades reais** do StockFlow — não são mockups estáticos. Cada imagem reflete telas implementadas no frontend, integradas à API REST (ou ao modo demo para apresentações offline).

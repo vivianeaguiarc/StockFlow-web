@@ -1,48 +1,41 @@
+import { resolveDemoLocale } from "@/demo/locale";
+import { getDemoCategoryCopy } from "@/demo/messages";
 import type { Category } from "@/features/categories/types/category";
 import type { CategoryFilters } from "@/features/categories/types/category-filters";
+import type { AppLocale } from "@/i18n/config";
 
 import { normalizeSearch, paginate } from "./paginate";
 
-export const DEMO_CATEGORIES: Category[] = [
-  {
-    id: "cat-eletronicos",
-    name: "Eletrônicos",
-    description: "Dispositivos eletrônicos e componentes",
-    status: "active",
-    createdAt: "2025-11-01T10:00:00.000Z",
-  },
-  {
-    id: "cat-perifericos",
-    name: "Periféricos",
-    description: "Mouses, teclados, headsets e acessórios de entrada",
-    status: "active",
-    createdAt: "2025-11-02T10:00:00.000Z",
-  },
-  {
-    id: "cat-escritorio",
-    name: "Escritório",
-    description: "Material de escritório e organização",
-    status: "active",
-    createdAt: "2025-11-03T10:00:00.000Z",
-  },
-  {
-    id: "cat-informatica",
-    name: "Informática",
-    description: "Hardware, notebooks e componentes de TI",
-    status: "active",
-    createdAt: "2025-11-04T10:00:00.000Z",
-  },
-  {
-    id: "cat-acessorios",
-    name: "Acessórios",
-    description: "Cabos, adaptadores e acessórios diversos",
-    status: "active",
-    createdAt: "2025-11-05T10:00:00.000Z",
-  },
+const CATEGORY_SEEDS = [
+  { id: "cat-eletronicos", status: "active" as const, createdAt: "2025-11-01T10:00:00.000Z" },
+  { id: "cat-perifericos", status: "active" as const, createdAt: "2025-11-02T10:00:00.000Z" },
+  { id: "cat-escritorio", status: "active" as const, createdAt: "2025-11-03T10:00:00.000Z" },
+  { id: "cat-informatica", status: "active" as const, createdAt: "2025-11-04T10:00:00.000Z" },
+  { id: "cat-acessorios", status: "active" as const, createdAt: "2025-11-05T10:00:00.000Z" },
 ];
 
-export function filterDemoCategories(filters?: CategoryFilters): Category[] {
-  let items = [...DEMO_CATEGORIES];
+export function buildDemoCategories(locale: AppLocale): Category[] {
+  return CATEGORY_SEEDS.map((seed) => {
+    const copy = getDemoCategoryCopy(seed.id, locale);
+
+    return {
+      id: seed.id,
+      name: copy.name,
+      description: copy.description,
+      status: seed.status,
+      createdAt: seed.createdAt,
+    };
+  });
+}
+
+/** @deprecated Use buildDemoCategories(locale) */
+export const DEMO_CATEGORIES: Category[] = buildDemoCategories("pt-BR");
+
+export function filterDemoCategories(
+  filters: CategoryFilters | undefined,
+  locale: AppLocale,
+): Category[] {
+  let items = buildDemoCategories(locale);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -60,8 +53,9 @@ export function filterDemoCategories(filters?: CategoryFilters): Category[] {
   return items;
 }
 
-export function getDemoCategories(filters?: CategoryFilters) {
-  const filtered = filterDemoCategories(filters);
+export function getDemoCategories(filters?: CategoryFilters, locale?: string) {
+  const resolvedLocale = resolveDemoLocale(locale);
+  const filtered = filterDemoCategories(filters, resolvedLocale);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

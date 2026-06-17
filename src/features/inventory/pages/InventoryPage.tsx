@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import { Button } from "@/components/ui";
@@ -27,6 +28,7 @@ export function InventoryPage() {
   } = useStockMovementFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useStockMovements(filters);
+  const t = useTranslations("inventory");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const movements = data?.data ?? [];
@@ -39,13 +41,12 @@ export function InventoryPage() {
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
         <header className="flex flex-col gap-2">
-          <p className="text-sm font-medium text-primary">Operações</p>
+          <p className="text-sm font-medium text-primary">{t("eyebrow")}</p>
           <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-            Movimentação de estoque
+            {t("title")}
           </h1>
           <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            Registre entradas, saídas e ajustes de inventário e acompanhe o histórico de
-            movimentações dos produtos.
+            {t("description")}
           </p>
         </header>
 
@@ -71,7 +72,7 @@ export function InventoryPage() {
                 </svg>
               }
             >
-              Nova movimentação
+              {t("newMovement")}
             </Button>
           </Can>
         </div>
