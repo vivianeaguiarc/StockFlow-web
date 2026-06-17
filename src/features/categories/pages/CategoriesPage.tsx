@@ -3,6 +3,8 @@
 import { useState } from "react";
 
 import { Button } from "@/components/ui";
+import { Can } from "@/features/auth/components/Can";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { CategoryFilters } from "@/features/categories/components/CategoryFilters";
 import { CategoryPagination } from "@/features/categories/components/CategoryPagination";
 import { CategoryTableCard } from "@/features/categories/components/CategoryTable";
@@ -27,6 +29,7 @@ export function CategoriesPage() {
   } = useCategoryFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useCategories(filters);
+  const { hasPermission } = usePermissions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
@@ -50,21 +53,23 @@ export function CategoriesPage() {
           </p>
         </header>
 
-        <Button
-          onClick={() => setIsCreateOpen(true)}
-          leftIcon={
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 5v14M5 12h14"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
-        >
-          Nova categoria
-        </Button>
+        <Can permission="categories:create">
+          <Button
+            onClick={() => setIsCreateOpen(true)}
+            leftIcon={
+              <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
+          >
+            Nova categoria
+          </Button>
+        </Can>
       </div>
 
       <CategoryFilters
@@ -87,8 +92,8 @@ export function CategoriesPage() {
         hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
         onResetFilters={resetFilters}
-        onEdit={setEditingCategory}
-        onDelete={setDeletingCategory}
+        onEdit={hasPermission("categories:update") ? setEditingCategory : undefined}
+        onDelete={hasPermission("categories:delete") ? setDeletingCategory : undefined}
         footer={
           <CategoryPagination
             page={page}

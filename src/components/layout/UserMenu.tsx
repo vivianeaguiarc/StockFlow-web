@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 
 import { useAuth } from "@/features/auth/hooks/use-auth";
 import { useLogout } from "@/features/auth/hooks/use-logout";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { cn } from "@/utils/cn";
 
 export interface UserMenuProps {
@@ -33,6 +34,7 @@ export function UserMenu({ className, variant = "default" }: UserMenuProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { mutateAsync: logout, isPending: isLoggingOut } = useLogout();
+  const { roleLabel } = usePermissions();
 
   const displayName = getUserDisplayName(user?.name, user?.email);
   const initials = getUserInitials(user?.name, user?.email);
@@ -63,9 +65,9 @@ export function UserMenu({ className, variant = "default" }: UserMenuProps) {
 
       <div className="min-w-0 flex-1 leading-none">
         <p className="truncate text-sm font-medium text-foreground">{displayName}</p>
-        {user?.role && isSidebar ? (
+        {roleLabel && isSidebar ? (
           <p className="mt-0.5 truncate text-[10px] font-medium uppercase tracking-wide text-primary">
-            {user.role}
+            {roleLabel}
           </p>
         ) : null}
         {user?.email ? (

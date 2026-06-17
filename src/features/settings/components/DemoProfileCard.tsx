@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, Card } from "@/components/ui";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { useSession } from "@/features/auth/hooks/use-session";
 
 function getInitials(name?: string): string {
@@ -12,6 +13,7 @@ function getInitials(name?: string): string {
 
 export function DemoProfileCard() {
   const { user, isDemoMode } = useSession();
+  const { roleLabel } = usePermissions();
 
   if (!isDemoMode || !user) return null;
 
@@ -27,9 +29,9 @@ export function DemoProfileCard() {
         <div className="min-w-0 flex-1 space-y-1">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold text-foreground">{user.name ?? "Usuário"}</h2>
-            {user.role ? (
+            {roleLabel ? (
               <Badge variant="secondary" size="sm">
-                {user.role}
+                {roleLabel}
               </Badge>
             ) : null}
           </div>

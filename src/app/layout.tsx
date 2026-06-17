@@ -6,6 +6,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { resolveDemoAuthEnabled } from "@/constants/env.server";
 import { AuthProvider } from "@/providers/auth-provider";
+import { DemoRoleProvider } from "@/providers/demo-role-provider";
 import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
@@ -50,9 +51,11 @@ export default async function RootLayout({
           <ThemeProvider>
             <ReactQueryProvider>
               <AuthProvider>
-                {children}
-                <CookieConsentBanner />
-                <ToastProvider />
+                <DemoRoleProvider>
+                  {children}
+                  <CookieConsentBanner />
+                  <ToastProvider />
+                </DemoRoleProvider>
               </AuthProvider>
             </ReactQueryProvider>
           </ThemeProvider>

@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui";
+import { Can } from "@/features/auth/components/Can";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { CreateProductDialog } from "@/features/products/components/CreateProductDialog";
 import { DeleteProductDialog } from "@/features/products/components/DeleteProductDialog";
 import { EditProductDialog } from "@/features/products/components/EditProductDialog";
@@ -30,6 +32,7 @@ export function ProductsPage() {
   } = useProductFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useProducts(filters);
+  const { hasPermission } = usePermissions();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
@@ -55,21 +58,23 @@ export function ProductsPage() {
           </p>
         </header>
 
-        <Button
-          onClick={() => setIsCreateOpen(true)}
-          leftIcon={
-            <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M12 5v14M5 12h14"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-              />
-            </svg>
-          }
-        >
-          Novo produto
-        </Button>
+        <Can permission="products:create">
+          <Button
+            onClick={() => setIsCreateOpen(true)}
+            leftIcon={
+              <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M12 5v14M5 12h14"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                />
+              </svg>
+            }
+          >
+            Novo produto
+          </Button>
+        </Can>
       </div>
 
       <ProductFilters
@@ -99,8 +104,8 @@ export function ProductsPage() {
         hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
         onResetFilters={resetFilters}
-        onEdit={setEditingProduct}
-        onDelete={setDeletingProduct}
+        onEdit={hasPermission("products:update") ? setEditingProduct : undefined}
+        onDelete={hasPermission("products:delete") ? setDeletingProduct : undefined}
         footer={
           <ProductPagination
             page={page}

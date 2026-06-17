@@ -2,6 +2,7 @@ import { Suspense } from "react";
 
 import { Spinner } from "@/components/ui";
 import { AuditPage } from "@/features/audit/pages/AuditPage";
+import { PermissionGuard } from "@/features/auth/components/PermissionGuard";
 
 function AuditPageFallback() {
   return (
@@ -13,8 +14,10 @@ function AuditPageFallback() {
 
 export default function AuditRoutePage() {
   return (
-    <Suspense fallback={<AuditPageFallback />}>
-      <AuditPage />
-    </Suspense>
+    <PermissionGuard permission="audit:view">
+      <Suspense fallback={<AuditPageFallback />}>
+        <AuditPage />
+      </Suspense>
+    </PermissionGuard>
   );
 }

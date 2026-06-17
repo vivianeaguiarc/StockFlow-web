@@ -19,7 +19,6 @@ export const mainNavigation: NavigationItem[] = [
   { label: "Categorias", href: "/categories", icon: "categories" },
   { label: "Estoque", href: "/inventory", icon: "inventory" },
   { label: "Relatórios", href: "/relatorios", icon: "reports" },
-  // RBAC (futuro): exibir "Auditoria" apenas quando `user.role === 'ADMIN'`.
   { label: "Auditoria", href: "/audit", icon: "audit" },
   { label: "Configurações", href: "/configuracoes", icon: "settings" },
 ];

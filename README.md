@@ -500,6 +500,34 @@ npm run test:coverage  # Relatório de cobertura
 
 ---
 
+## RBAC Visual
+
+O frontend possui **renderização condicional baseada em permissões** (authorization UI). Menus, botões e ações respeitam o perfil do usuário autenticado.
+
+### Roles
+
+| Role       | Descrição resumida                                      |
+| ---------- | ------------------------------------------------------- |
+| `ADMIN`    | Acesso total — inclui auditoria e exclusões             |
+| `MANAGER`  | Gestão de catálogo e estoque (sem delete nem auditoria) |
+| `OPERATOR` | Visualização e registro de movimentações                |
+
+### Recursos
+
+- Menus condicionais na sidebar
+- Botões de criação protegidos com `<Can permission="...">`
+- Ações de editar/excluir condicionais nas tabelas
+- Rota `/audit` protegida com `PermissionGuard`
+- Simulação de roles no modo demo (seletor no header)
+
+### Observação de segurança
+
+O RBAC visual **não substitui** validação no backend. Ocultar um botão melhora a UX, mas a API deve continuar rejeitando operações não autorizadas.
+
+**Implementação:** `src/features/auth/constants/permissions.ts` · hook `usePermissions()` · componente `<Can />`
+
+---
+
 ## E2E Testing
 
 O projeto utiliza **Playwright** para testar fluxos críticos de ponta a ponta no navegador.

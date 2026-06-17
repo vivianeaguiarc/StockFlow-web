@@ -1,0 +1,35 @@
+"use client";
+
+import { Button } from "@/components/ui";
+import { APP_ROLES, type AppRole, ROLE_LABELS } from "@/features/auth/types/roles";
+import { useDemoRole } from "@/providers/demo-role-provider";
+import { cn } from "@/utils/cn";
+
+export function DemoRoleSelector() {
+  const { demoRole, setDemoRole } = useDemoRole();
+
+  if (!demoRole) return null;
+
+  return (
+    <div
+      className="flex items-center gap-1 rounded-lg border border-border/70 bg-muted/40 p-0.5"
+      role="group"
+      aria-label="Simular perfil de acesso no modo demo"
+    >
+      {APP_ROLES.map((role) => (
+        <Button
+          key={role}
+          type="button"
+          size="sm"
+          variant={demoRole === role ? "primary" : "ghost"}
+          className={cn("h-7 px-2 text-[10px] font-semibold uppercase tracking-wide")}
+          aria-pressed={demoRole === role}
+          onClick={() => setDemoRole(role as AppRole)}
+        >
+          {role}
+        </Button>
+      ))}
+      <span className="sr-only">Perfil ativo: {ROLE_LABELS[demoRole]}</span>
+    </div>
+  );
+}

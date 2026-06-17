@@ -1,6 +1,8 @@
 "use client";
 
 import { Button } from "@/components/ui";
+import { DemoRoleSelector } from "@/features/auth/components/DemoRoleSelector";
+import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { cn } from "@/utils/cn";
 
@@ -13,6 +15,7 @@ export interface HeaderProps {
 
 export function Header({ className, onMenuClick }: HeaderProps) {
   const { isDemoMode } = useSession();
+  const { roleLabel } = usePermissions();
 
   return (
     <header
@@ -52,6 +55,17 @@ export function Header({ className, onMenuClick }: HeaderProps) {
             title="Dados simulados para demonstração — sem dependência da API"
           >
             Demo Mode
+          </span>
+        ) : null}
+
+        {isDemoMode ? <DemoRoleSelector /> : null}
+
+        {roleLabel ? (
+          <span
+            className="hidden rounded-full border border-primary/20 bg-primary/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wide text-primary sm:inline"
+            title="Perfil de acesso atual"
+          >
+            {roleLabel}
           </span>
         ) : null}
 

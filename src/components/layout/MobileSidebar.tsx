@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui";
 import { cn } from "@/utils/cn";
 
-import { SidebarNav } from "./Sidebar";
+import { SidebarNav } from "./SidebarNav";
 import { StockFlowLogo } from "./StockFlowLogo";
 import { UserMenu } from "./UserMenu";
 
