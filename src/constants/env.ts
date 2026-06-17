@@ -5,6 +5,7 @@ import { parseDemoAuthFlag } from "@/constants/env.shared";
  * Para demo auth em produção, prefira `EnvConfigProvider` + `useEnvConfig()`.
  */
 const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim() ?? "";
+const wsUrl = process.env.NEXT_PUBLIC_WS_URL?.trim() ?? "";
 
 const isDemoAuthFromPublic = parseDemoAuthFlag(process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH);
 
@@ -17,5 +18,7 @@ const isDemoAuthDevFallback =
 export const env = {
   apiUrl,
   isApiUrlConfigured: apiUrl.length > 0,
+  wsUrl,
+  isWsUrlConfigured: wsUrl.length > 0,
   isDemoAuthEnabled: isDemoAuthFromPublic || isDemoAuthDevFallback,
 } as const;

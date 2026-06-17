@@ -7,6 +7,7 @@ import { useSession } from "@/features/auth/hooks/use-session";
 import { NotificationBell } from "@/features/notifications/components/NotificationBell";
 import { cn } from "@/utils/cn";
 
+import { RealtimeStatusBadge } from "./RealtimeStatusBadge";
 import { ThemeToggle } from "./ThemeToggle";
 
 export interface HeaderProps {
@@ -69,6 +70,8 @@ export function Header({ className, onMenuClick }: HeaderProps) {
             {roleLabel}
           </span>
         ) : null}
+
+        <RealtimeStatusBadge />
 
         <NotificationBell />
 

@@ -1,4 +1,6 @@
-import { expect, type Page, test } from "./fixtures";
+import type { Page } from "@playwright/test";
+
+import { expect, test } from "./fixtures";
 import { loginViaDemo } from "./helpers/auth";
 import { expectPageHeading, navigateViaSidebar } from "./helpers/navigation";
 

@@ -13,6 +13,7 @@ import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { ToastProvider } from "@/providers/toast-provider";
+import { RealtimeProvider } from "@/services/realtime/realtime-provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -55,11 +56,13 @@ export default async function RootLayout({
           <ThemeProvider>
             <ReactQueryProvider>
               <AuthProvider>
-                <DemoRoleProvider>
-                  {children}
-                  <CookieConsentBanner />
-                  <ToastProvider />
-                </DemoRoleProvider>
+                <RealtimeProvider>
+                  <DemoRoleProvider>
+                    {children}
+                    <CookieConsentBanner />
+                    <ToastProvider />
+                  </DemoRoleProvider>
+                </RealtimeProvider>
               </AuthProvider>
             </ReactQueryProvider>
           </ThemeProvider>

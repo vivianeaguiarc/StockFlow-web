@@ -556,6 +556,39 @@ Central de notificações persistente no estilo GitHub/Jira — sino no header, 
 
 ---
 
+## Real-time Updates
+
+Camada frontend preparada para eventos em tempo real via Socket.IO, sem substituir a API REST.
+
+### Recursos
+
+- WebSocket client (`socket.io-client`) com conexão única por sessão
+- Status de conexão no header (Online · Offline · Reconnecting)
+- Invalidação automática do React Query ao receber eventos
+- Notificações persistentes integradas ao Notification Center
+- Fallback seguro quando `NEXT_PUBLIC_WS_URL` não está configurada ou o backend ainda não expõe WebSocket
+- Simulação de eventos em modo demo / desenvolvimento (intervalo de 20–30s)
+
+### Eventos suportados
+
+- Produtos (`PRODUCT_CREATED`, `PRODUCT_UPDATED`, `PRODUCT_DELETED`)
+- Categorias (`CATEGORY_CREATED`, `CATEGORY_UPDATED`)
+- Estoque (`STOCK_MOVEMENT_CREATED`)
+- Auditoria (`AUDIT_LOG_CREATED`)
+- Alertas (`LOW_STOCK_ALERT`, `NOTIFICATION_CREATED`)
+
+### Variáveis de ambiente
+
+```env
+NEXT_PUBLIC_WS_URL=
+```
+
+Deixe vazio para operar somente via REST. A aplicação continua funcionando normalmente.
+
+**Implementação:** `src/services/realtime/` · hook `src/hooks/use-realtime.ts`
+
+---
+
 ## Reporting & Export
 
 Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.
