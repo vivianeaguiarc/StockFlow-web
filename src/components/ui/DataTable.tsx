@@ -29,6 +29,7 @@ declare module "@tanstack/react-table" {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData, TValue> {
     align?: "left" | "right" | "center";
+    hideOnMobile?: boolean;
   }
 }
 
@@ -67,6 +68,13 @@ function getAlignClassName(align?: "left" | "right" | "center") {
     default:
       return "text-left";
   }
+}
+
+function getColumnClassName(meta?: {
+  align?: "left" | "right" | "center";
+  hideOnMobile?: boolean;
+}) {
+  return cn(getAlignClassName(meta?.align), meta?.hideOnMobile && "hidden md:table-cell");
 }
 
 function DataTableSkeleton({ columnCount, rowCount }: { columnCount: number; rowCount: number }) {
@@ -176,40 +184,45 @@ export function DataTable<TData>({
         </div>
       ) : null}
 
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                const align = header.column.columnDef.meta?.align;
+      <div className="flex flex-col gap-2">
+        <p className="text-xs text-muted-foreground md:hidden" aria-hidden="true">
+          Deslize horizontalmente para ver mais colunas
+        </p>
+        <Table className="min-w-[36rem]">
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  const meta = header.column.columnDef.meta;
 
-                return (
-                  <TableHead key={header.id} className={getAlignClassName(align)}>
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(header.column.columnDef.header, header.getContext())}
-                  </TableHead>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows.map((row) => (
-            <TableRow key={row.id}>
-              {row.getVisibleCells().map((cell) => {
-                const align = cell.column.columnDef.meta?.align;
+                  return (
+                    <TableHead key={header.id} className={getColumnClassName(meta)}>
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(header.column.columnDef.header, header.getContext())}
+                    </TableHead>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows.map((row) => (
+              <TableRow key={row.id}>
+                {row.getVisibleCells().map((cell) => {
+                  const meta = cell.column.columnDef.meta;
 
-                return (
-                  <TableCell key={cell.id} className={getAlignClassName(align)}>
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+                  return (
+                    <TableCell key={cell.id} className={getColumnClassName(meta)}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
     </div>
   );
 }

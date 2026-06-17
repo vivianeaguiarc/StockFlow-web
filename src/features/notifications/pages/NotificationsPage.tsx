@@ -100,7 +100,7 @@ export function NotificationsPage() {
           />
 
           <select
-            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground"
             value={filters.readFilter}
             onChange={(event) =>
               setFilters((current) => ({
@@ -118,7 +118,7 @@ export function NotificationsPage() {
           </select>
 
           <select
-            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground"
             value={filters.typeFilter}
             onChange={(event) =>
               setFilters((current) => ({
@@ -136,7 +136,7 @@ export function NotificationsPage() {
           </select>
 
           <select
-            className="h-10 rounded-md border border-border bg-surface px-3 text-sm text-foreground"
+            className="h-11 w-full rounded-md border border-border bg-surface px-3 text-sm text-foreground"
             value={filters.sourceFilter}
             onChange={(event) =>
               setFilters((current) => ({

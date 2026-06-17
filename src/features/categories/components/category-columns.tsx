@@ -41,6 +41,7 @@ export function useCategoryColumns({
             {row.original.description?.trim() || tTable("noData")}
           </span>
         ),
+        meta: { hideOnMobile: true },
       },
       {
         accessorKey: "status",
@@ -65,6 +66,7 @@ export function useCategoryColumns({
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="min-h-10 px-3"
                   onClick={() => onEdit(category)}
                   aria-label={tTable("editAria", { name: category.name })}
                 >
@@ -76,7 +78,7 @@ export function useCategoryColumns({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  className="min-h-10 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => onDelete(category)}
                   aria-label={tTable("deleteAria", { name: category.name })}
                 >

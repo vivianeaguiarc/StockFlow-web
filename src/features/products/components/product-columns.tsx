@@ -42,6 +42,7 @@ export function useProductColumns({
             {row.original.sku}
           </code>
         ),
+        meta: { hideOnMobile: true },
       },
       {
         accessorKey: "category",
@@ -49,6 +50,7 @@ export function useProductColumns({
           <DataTableColumnHeader column={column} title={tTable("category")} />
         ),
         cell: ({ row }) => <span className="text-muted-foreground">{row.original.category}</span>,
+        meta: { hideOnMobile: true },
       },
       {
         accessorKey: "quantity",
@@ -85,6 +87,7 @@ export function useProductColumns({
                   type="button"
                   variant="ghost"
                   size="sm"
+                  className="min-h-10 px-3"
                   onClick={() => onEdit(product)}
                   aria-label={tTable("editAria", { name: product.name })}
                 >
@@ -96,7 +99,7 @@ export function useProductColumns({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  className="min-h-10 px-3 text-destructive hover:bg-destructive/10 hover:text-destructive"
                   onClick={() => onDelete(product)}
                   aria-label={tTable("deleteAria", { name: product.name })}
                 >

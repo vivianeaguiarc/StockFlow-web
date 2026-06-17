@@ -104,7 +104,7 @@ export function StockMovementTableCard({
 
   return (
     <Card elevated>
-      <CardHeader className="flex flex-row items-start justify-between gap-4 space-y-0">
+      <CardHeader className="flex flex-col gap-3 space-y-0 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex flex-col gap-1.5">
           <CardTitle>{t("listTitle")}</CardTitle>
           <CardDescription>

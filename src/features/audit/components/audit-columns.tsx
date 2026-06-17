@@ -69,6 +69,7 @@ export function useAuditColumns({
 
           return <span className="text-foreground">{t("userFallback")}</span>;
         },
+        meta: { hideOnMobile: true },
       },
       {
         accessorKey: "createdAt",
@@ -78,6 +79,7 @@ export function useAuditColumns({
             {formatAuditDateTime(row.original.createdAt, locale)}
           </time>
         ),
+        meta: { hideOnMobile: true },
       },
       {
         id: "details",
@@ -93,6 +95,7 @@ export function useAuditColumns({
                   type="button"
                   variant="outline"
                   size="sm"
+                  className="min-h-10 px-3"
                   onClick={() => onViewDetails(log)}
                   aria-label={tTable("detailsAria", { id: log.id })}
                 >

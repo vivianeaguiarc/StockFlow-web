@@ -28,13 +28,15 @@ export function LanguageSwitcher({ className, compact = false }: LanguageSwitche
   };
 
   return (
-    <label className={cn("inline-flex flex-col gap-1", className)}>
+    <label className={cn("inline-flex w-full flex-col gap-1 sm:w-auto", className)}>
       {!compact ? (
         <span className="text-xs font-medium text-muted-foreground">{t("language")}</span>
-      ) : null}
+      ) : (
+        <span className="sr-only">{t("language")}</span>
+      )}
       <select
         className={cn(
-          "h-9 rounded-md border border-border bg-surface px-2.5 text-sm text-foreground",
+          "h-11 w-full rounded-md border border-border bg-surface px-2.5 text-sm text-foreground sm:h-9 sm:w-auto",
           isPending && "opacity-70",
         )}
         value={locale}

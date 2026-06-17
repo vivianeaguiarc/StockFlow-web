@@ -26,11 +26,11 @@ export async function PublicLegalShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative min-h-screen bg-background">
-      <div className="absolute right-4 top-4 z-10 flex items-center gap-2 sm:right-6 sm:top-6">
+      <div className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-center gap-2 sm:right-6">
         <LanguageSwitcher compact />
         <ThemeToggle />
       </div>
-      <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-8 px-6 py-10 sm:px-10">
+      <div className="mx-auto flex min-h-screen w-full max-w-4xl flex-col gap-6 px-4 py-8 pb-[max(2rem,env(safe-area-inset-bottom))] sm:gap-8 sm:px-10 sm:py-10">
         <header>
           <Link href="/login" className="text-sm font-medium text-primary hover:underline">
             {t("backToLogin")}

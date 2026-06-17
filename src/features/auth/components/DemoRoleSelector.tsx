@@ -8,7 +8,7 @@ import { APP_ROLES, type AppRole } from "@/features/auth/types/roles";
 import { useDemoRole } from "@/providers/demo-role-provider";
 import { cn } from "@/utils/cn";
 
-export function DemoRoleSelector() {
+export function DemoRoleSelector({ className }: { className?: string }) {
   const t = useTranslations("roles");
   const { demoRole, setDemoRole } = useDemoRole();
   const { roleLabel } = usePermissions();
@@ -17,7 +17,10 @@ export function DemoRoleSelector() {
 
   return (
     <div
-      className="flex items-center gap-1 rounded-lg border border-border/70 bg-muted/40 p-0.5"
+      className={cn(
+        "flex items-center gap-1 rounded-lg border border-border/70 bg-muted/40 p-0.5",
+        className,
+      )}
       role="group"
       aria-label={t("demoSelectorAria")}
     >

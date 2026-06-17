@@ -32,9 +32,15 @@ const statusConfig: Record<
 
 type RealtimeStatusBadgeProps = {
   className?: string;
+  compact?: boolean;
+  iconOnly?: boolean;
 };
 
-export function RealtimeStatusBadge({ className }: RealtimeStatusBadgeProps) {
+export function RealtimeStatusBadge({
+  className,
+  compact = false,
+  iconOnly = false,
+}: RealtimeStatusBadgeProps) {
   const { connectionStatus, isFallbackMode, canReconnect, reconnect } = useRealtime();
   const config = statusConfig[connectionStatus];
 
@@ -52,7 +58,12 @@ export function RealtimeStatusBadge({ className }: RealtimeStatusBadgeProps) {
       type="button"
       onClick={canReconnect ? reconnect : undefined}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+        "inline-flex shrink-0 items-center justify-center rounded-full border font-medium",
+        iconOnly
+          ? "size-11"
+          : compact
+            ? "gap-1.5 px-2.5 py-1 text-xs"
+            : "gap-1.5 px-2.5 py-1 text-xs",
         canReconnect ? "cursor-pointer hover:opacity-90" : "cursor-default",
         config.className,
         className,
@@ -61,8 +72,11 @@ export function RealtimeStatusBadge({ className }: RealtimeStatusBadgeProps) {
       aria-label={`Status realtime: ${config.label}`}
       disabled={!canReconnect}
     >
-      <span className={cn("size-2 rounded-full", config.dotClassName)} aria-hidden />
-      {config.label}
+      <span
+        className={cn("rounded-full", iconOnly ? "size-2.5" : "size-2", config.dotClassName)}
+        aria-hidden
+      />
+      {iconOnly ? null : config.label}
     </button>
   );
 }

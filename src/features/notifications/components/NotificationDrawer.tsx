@@ -60,11 +60,12 @@ export function NotificationDrawer({ open, onOpenChange }: NotificationDrawerPro
         aria-modal="true"
         aria-label={t("drawerAria")}
         className={cn(
-          "relative flex h-full w-full max-w-md flex-col border-l border-border bg-surface shadow-2xl",
+          "relative flex h-full w-full max-w-none flex-col border-l border-border bg-surface shadow-2xl sm:max-w-md",
           "animate-in slide-in-from-right duration-200",
+          "pb-[env(safe-area-inset-bottom)]",
         )}
       >
-        <header className="flex items-center justify-between gap-3 border-b border-border px-4 py-4">
+        <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-4 pt-[max(1rem,env(safe-area-inset-top))]">
           <div>
             <h2 className="text-lg font-semibold text-foreground">{t("drawerTitle")}</h2>
             <p className="text-sm text-muted-foreground">
@@ -82,6 +83,7 @@ export function NotificationDrawer({ open, onOpenChange }: NotificationDrawerPro
               type="button"
               variant="outline"
               size="sm"
+              className="min-h-10"
               onClick={handleClose}
               aria-label={tCommon("close")}
             >
@@ -107,7 +109,7 @@ export function NotificationDrawer({ open, onOpenChange }: NotificationDrawerPro
           )}
         </div>
 
-        <footer className="border-t border-border px-4 py-3">
+        <footer className="shrink-0 border-t border-border px-4 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
           <Link
             href="/notifications"
             onClick={handleClose}

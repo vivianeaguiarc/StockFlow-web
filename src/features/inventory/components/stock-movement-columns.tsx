@@ -37,6 +37,7 @@ export function useStockMovementColumns(): ColumnDef<StockMovement, unknown>[] {
           </span>
         ),
         sortingFn: "datetime",
+        meta: { hideOnMobile: true },
       },
       {
         id: "productName",
@@ -82,6 +83,7 @@ export function useStockMovementColumns(): ColumnDef<StockMovement, unknown>[] {
             {row.original.reason?.trim() || tTable("noData")}
           </span>
         ),
+        meta: { hideOnMobile: true },
       },
       {
         accessorKey: "newQuantity",
@@ -95,7 +97,7 @@ export function useStockMovementColumns(): ColumnDef<StockMovement, unknown>[] {
               : tTable("noData")}
           </span>
         ),
-        meta: { align: "right" },
+        meta: { align: "right", hideOnMobile: true },
       },
     ],
     [locale, t, tTable],

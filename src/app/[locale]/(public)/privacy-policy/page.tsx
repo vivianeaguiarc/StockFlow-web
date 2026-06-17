@@ -20,7 +20,9 @@ export default async function PrivacyPolicyPage() {
     <PublicLegalShell>
       <article className="flex flex-col gap-8">
         <header className="flex flex-col gap-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground">{t("title")}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            {t("title")}
+          </h1>
           <p className="text-sm text-muted-foreground">{t("updatedAt")}</p>
         </header>
 

@@ -706,6 +706,33 @@ Deixe vazio para operar somente via REST. A aplicação continua funcionando nor
 
 ---
 
+## Mobile Experience
+
+O frontend foi refinado para telas pequenas, touch e instalação PWA, mantendo o mesmo fluxo de negócio e modo demo.
+
+### Recursos
+
+- Layout responsivo
+- Sidebar mobile
+- Tabelas adaptáveis
+- Modais otimizados
+- PWA-ready UX
+
+### Detalhes
+
+| Área                 | Comportamento mobile                                                                 |
+| -------------------- | ------------------------------------------------------------------------------------ |
+| **Sidebar**          | Drawer com overlay, fecha ao navegar, `Escape`, bloqueio de scroll e foco no painel  |
+| **Header**           | Controles compactos, alvos de toque ≥ 44px, tenant/idioma no menu em telas estreitas |
+| **Tabelas**          | Scroll horizontal com dica visual; colunas secundárias ocultas abaixo de `md`        |
+| **Dashboard**        | Cards empilhados, gráficos com altura adaptativa                                     |
+| **Modais / drawers** | Quase tela cheia no mobile, rodapé fixo e `safe-area` em notificações                |
+| **PWA**              | `viewport-fit: cover`, zoom permitido, padding lateral para notch/home indicator     |
+
+**Implementação:** `src/components/layout/` · `src/components/ui/DataTable.tsx` · `src/components/ui/modal.tsx` · `src/app/layout.tsx`
+
+---
+
 ## Progressive Web App
 
 O StockFlow pode ser instalado como aplicativo web (PWA) com melhor experiência mobile.

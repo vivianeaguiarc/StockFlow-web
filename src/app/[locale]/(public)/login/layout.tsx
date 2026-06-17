@@ -45,8 +45,8 @@ export default async function LoginLayout({ children }: { children: ReactNode })
           </p>
         </section>
 
-        <section className="relative flex flex-col items-center justify-center bg-background p-6 sm:p-10 lg:p-12">
-          <div className="absolute right-4 top-4 flex items-center gap-2 sm:right-6 sm:top-6">
+        <section className="relative flex flex-col items-center justify-center bg-background p-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-10 lg:p-12">
+          <div className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] flex items-center gap-2 sm:right-6">
             <LanguageSwitcher compact />
             <ThemeToggle />
           </div>

@@ -49,7 +49,7 @@ export function ChartCard({
         ) : isEmpty ? (
           <EmptyState compact className="py-10" title={emptyTitle} description={emptyDescription} />
         ) : (
-          <div className="h-[280px] w-full">{children}</div>
+          <div className="h-[220px] w-full sm:h-[280px]">{children}</div>
         )}
       </CardContent>
     </Card>

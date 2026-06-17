@@ -55,7 +55,9 @@ export function Modal({ open, onOpenChange, children }: ModalProps) {
   if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[1300] flex items-center justify-center p-4">{children}</div>,
+    <div className="fixed inset-0 z-[1300] flex items-end justify-center sm:items-center sm:p-4">
+      {children}
+    </div>,
     document.body,
   );
 }
@@ -141,7 +143,8 @@ export function ModalContent({
         tabIndex={-1}
         onKeyDown={handleKeyDown}
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-lg outline-none",
+          "relative z-10 flex max-h-[100dvh] w-full max-w-lg flex-col overflow-y-auto rounded-t-2xl border border-border bg-card p-6 shadow-lg outline-none",
+          "sm:max-h-[min(90dvh,48rem)] sm:rounded-xl",
           className,
         )}
         {...props}
@@ -151,7 +154,7 @@ export function ModalContent({
             type="button"
             onClick={onClose}
             className={cn(
-              "absolute right-4 top-4 rounded-md p-1",
+              "absolute right-4 top-4 rounded-md p-2",
               "text-muted-foreground transition-colors hover:bg-muted hover:text-foreground",
               "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             )}
@@ -201,7 +204,10 @@ export function ModalDescription({
 export function ModalFooter({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
+      className={cn(
+        "mt-6 flex shrink-0 flex-col-reverse gap-2 border-t border-border bg-card pt-4 sm:flex-row sm:justify-end sm:border-0 sm:pt-0",
+        className,
+      )}
       {...props}
     />
   );

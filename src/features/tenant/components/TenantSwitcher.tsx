@@ -7,6 +7,11 @@ import { useTenant } from "@/features/tenant/hooks/use-tenant";
 import { isDemoTenantSlug } from "@/features/tenant/utils/tenant-display";
 import { cn } from "@/utils/cn";
 
+type TenantSwitcherProps = {
+  className?: string;
+  compact?: boolean;
+};
+
 function resolveTenantLabel(
   slug: string,
   fallback: string,
@@ -16,7 +21,7 @@ function resolveTenantLabel(
   return t(`demoCompanies.${slug}`);
 }
 
-export function TenantSwitcher() {
+export function TenantSwitcher({ className, compact = false }: TenantSwitcherProps) {
   const t = useTranslations("tenant");
   const { isAuthenticated } = useSession();
   const { memberships, activeTenantId, isLoading, isReady, setActiveTenant } = useTenant();
@@ -24,12 +29,19 @@ export function TenantSwitcher() {
   if (!isAuthenticated || !isReady || memberships.length === 0) return null;
 
   return (
-    <label className="hidden items-center gap-2 sm:inline-flex">
-      <span className="sr-only">{t("switcherAria")}</span>
-      <span className="text-xs font-medium text-muted-foreground">{t("switchCompany")}</span>
+    <label
+      className={cn(
+        "inline-flex w-full flex-col gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2",
+        className,
+      )}
+    >
+      <span className={cn(compact ? "sr-only" : "text-xs font-medium text-muted-foreground")}>
+        {t("switchCompany")}
+      </span>
       <select
         className={cn(
-          "h-9 max-w-[11rem] truncate rounded-md border border-border bg-surface px-2.5 text-sm text-foreground",
+          "h-11 w-full rounded-md border border-border bg-surface px-2.5 text-sm text-foreground sm:h-9",
+          compact ? "max-w-[9.5rem] sm:max-w-[11rem]" : "sm:max-w-[11rem]",
           isLoading && "opacity-70",
         )}
         value={activeTenantId ?? ""}
