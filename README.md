@@ -589,6 +589,30 @@ Deixe vazio para operar somente via REST. A aplicação continua funcionando nor
 
 ---
 
+## Progressive Web App
+
+O StockFlow pode ser instalado como aplicativo web (PWA) com melhor experiência mobile.
+
+### Recursos
+
+- Web App Manifest (`public/manifest.webmanifest`)
+- Ícones de instalação (`public/icons/`)
+- Modo `standalone` ao abrir da tela inicial
+- Página offline (`/offline`) com fallback amigável
+- Service worker com cache apenas de assets estáticos
+- `InstallPrompt` em Configurações quando o navegador suporta instalação
+
+### Cuidados de segurança
+
+- Dados autenticados **não** são cacheados pelo service worker
+- Requests com header `Authorization` são ignorados pelo SW
+- Chamadas à API REST (origem externa) não passam por cache
+- Apenas `/_next/static/`, ícones e manifest são cacheados localmente
+
+**Implementação:** `public/sw.js` · `src/components/pwa/` · metadata em `src/app/layout.tsx`
+
+---
+
 ## Reporting & Export
 
 Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.

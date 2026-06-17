@@ -194,6 +194,9 @@ Execute após o primeiro deploy na Vercel:
 - [ ] Dark Mode persistente
 - [ ] Toasts em mutations (criar produto, movimentação)
 - [ ] Estados loading / empty / error nas tabelas
+- [ ] PWA — manifest válido em `/manifest.webmanifest`
+- [ ] PWA — service worker ativo em produção (`/sw.js`)
+- [ ] PWA — página `/offline` acessível
 
 ---
 
@@ -236,6 +239,17 @@ Execute após o primeiro deploy na Vercel:
 
 - Limpe `localStorage` (`stockflow-theme`) e recarregue
 - Verifique flash na primeira carga (script anti-flash no layout)
+
+### PWA na Vercel
+
+- O **service worker** (`public/sw.js`) é registrado apenas em **produção** (`NODE_ENV=production`)
+- Após deploy, valide em Chrome DevTools → **Application** → Manifest / Service Workers
+- O manifest é servido em `/manifest.webmanifest` (headers configurados em `next.config.ts`)
+- **HTTPS** na Vercel é obrigatório para instalação PWA e service workers
+- Preview deployments também suportam PWA se acessados via HTTPS
+- Em `next dev`, o SW **não** é registrado — use `npm run build && npm run start` para testar offline
+- Instalação (`beforeinstallprompt`) depende de critérios do navegador (HTTPS, manifest válido, SW ativo)
+- Dados da API **não** são cacheados; offline mostra `/offline` apenas para navegação sem rede
 
 ### Turbopack / cache local (desenvolvimento)
 
