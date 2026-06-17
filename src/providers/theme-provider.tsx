@@ -3,7 +3,12 @@
 import type { PropsWithChildren } from "react";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
-import { resolveTheme, type Theme, THEME_STORAGE_KEY } from "@/constants/theme";
+import {
+  persistThemePreference,
+  readStoredTheme,
+  resolveTheme,
+  type Theme,
+} from "@/constants/theme";
 
 export type ThemeContextValue = {
   theme: Theme;
@@ -14,58 +19,35 @@ export type ThemeContextValue = {
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
-function applyThemeClass(theme: Theme) {
-  document.documentElement.classList.toggle("dark", theme === "dark");
-}
+type ThemeProviderProps = PropsWithChildren<{
+  initialTheme?: Theme;
+}>;
 
-function readStoredTheme(): Theme | null {
-  try {
-    const stored = localStorage.getItem(THEME_STORAGE_KEY);
-    if (stored === "light" || stored === "dark") {
-      return stored;
+export function ThemeProvider({ children, initialTheme = "light" }: ThemeProviderProps) {
+  const [theme, setThemeState] = useState<Theme>(initialTheme);
+
+  useEffect(() => {
+    const stored = readStoredTheme();
+    const resolved = stored ? resolveTheme(stored) : initialTheme;
+
+    persistThemePreference(resolved);
+
+    if (resolved !== initialTheme) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time legacy localStorage sync
+      setThemeState(resolved);
     }
-  } catch {
-    // localStorage indisponível (SSR, modo privado restrito)
-  }
-
-  return null;
-}
-
-export function ThemeProvider({ children }: PropsWithChildren) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") {
-      return "light";
-    }
-
-    if (document.documentElement.classList.contains("dark")) {
-      return "dark";
-    }
-
-    return resolveTheme(readStoredTheme());
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- mount only
+  }, []);
 
   const setTheme = useCallback((nextTheme: Theme) => {
     setThemeState(nextTheme);
-    applyThemeClass(nextTheme);
-
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-    } catch {
-      // Ignora falha de persistência
-    }
+    persistThemePreference(nextTheme);
   }, []);
 
   const toggleTheme = useCallback(() => {
     setThemeState((current) => {
       const nextTheme: Theme = current === "dark" ? "light" : "dark";
-      applyThemeClass(nextTheme);
-
-      try {
-        localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      } catch {
-        // Ignora falha de persistência
-      }
-
+      persistThemePreference(nextTheme);
       return nextTheme;
     });
   }, []);
@@ -75,9 +57,10 @@ export function ThemeProvider({ children }: PropsWithChildren) {
 
     const handleChange = () => {
       if (readStoredTheme() !== null) return;
+
       const resolved = resolveTheme(null);
       setThemeState(resolved);
-      applyThemeClass(resolved);
+      persistThemePreference(resolved);
     };
 
     media.addEventListener("change", handleChange);

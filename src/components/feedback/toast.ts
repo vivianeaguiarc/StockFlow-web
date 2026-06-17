@@ -1,6 +1,7 @@
 import { toast } from "sonner";
 
 import { TOAST_MESSAGES } from "@/components/feedback/toast-messages";
+import { captureSafeApiError } from "@/lib/sentry/capture-safe-error";
 import type { NormalizedApiError } from "@/services/api";
 import { normalizeApiError } from "@/services/api";
 
@@ -39,9 +40,14 @@ export function showApiError(
   error: unknown,
   resolveMessage?: (error: NormalizedApiError) => string,
   fallbackMessage: string = TOAST_MESSAGES.generic.actionFailed,
+  options?: { reportToSentry?: boolean; sentryContext?: string },
 ) {
   const normalized = isNormalizedApiError(error) ? error : normalizeApiError(error);
   const message = resolveMessage?.(normalized) ?? normalized.message ?? fallbackMessage;
+
+  if (options?.reportToSentry !== false) {
+    captureSafeApiError(normalized, options?.sentryContext);
+  }
 
   showError(message);
 }

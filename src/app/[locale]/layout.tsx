@@ -1,13 +1,17 @@
+import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { hasLocale } from "next-intl";
 import { getMessages, setRequestLocale } from "next-intl/server";
 import type { ReactNode } from "react";
 
+import { AppErrorBoundary } from "@/components/feedback/AppErrorBoundary";
 import { CookieConsentBanner } from "@/components/privacy/CookieConsentBanner";
 import { ServiceWorkerRegistration } from "@/components/pwa/ServiceWorkerRegistration";
 import { resolveDemoAuthEnabled } from "@/constants/env.server";
+import { parseThemeCookie, resolveTheme, THEME_STORAGE_KEY } from "@/constants/theme";
 import { routing } from "@/i18n/routing";
+import { SentryUserSync } from "@/lib/sentry/SentryUserSync";
 import { AuthProvider } from "@/providers/auth-provider";
 import { DemoRoleProvider } from "@/providers/demo-role-provider";
 import { EnvConfigProvider } from "@/providers/env-config-provider";
@@ -35,16 +39,20 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   setRequestLocale(locale);
   const messages = await getMessages();
   const isDemoAuthEnabled = resolveDemoAuthEnabled();
+  const cookieStore = await cookies();
+  const themeCookie = parseThemeCookie(cookieStore.get(THEME_STORAGE_KEY)?.value);
+  const initialTheme = themeCookie ? resolveTheme(themeCookie) : "light";
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
       <EnvConfigProvider isDemoAuthEnabled={isDemoAuthEnabled}>
-        <ThemeProvider>
+        <ThemeProvider initialTheme={initialTheme}>
           <ReactQueryProvider>
             <AuthProvider>
+              <SentryUserSync />
               <RealtimeProvider>
                 <DemoRoleProvider>
-                  {children}
+                  <AppErrorBoundary>{children}</AppErrorBoundary>
                   <CookieConsentBanner />
                   <ToastProvider />
                   <ServiceWorkerRegistration />

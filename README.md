@@ -449,6 +449,7 @@ Template: `[.env.example](.env.example)`
 | ------------------------------ | ----------- | --------------------------------------------- |
 | `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final           |
 | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` habilita o botão "Entrar em modo demo" |
+| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN do projeto Sentry para error tracking     |
 
 ```bash
 cp .env.example .env.local
@@ -459,6 +460,7 @@ cp .env.example .env.local
 # Exemplo — produção (API Render)
 NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api
 NEXT_PUBLIC_ENABLE_DEMO_AUTH=true
+NEXT_PUBLIC_SENTRY_DSN=
 ```
 
 > **Vercel:** configure as mesmas variáveis em Settings → Environment Variables. Alterações exigem **redeploy**. Ver `[docs/deployment.md](docs/deployment.md)`.
@@ -658,6 +660,36 @@ O StockFlow pode ser instalado como aplicativo web (PWA) com melhor experiência
 
 ---
 
+## Observability
+
+Monitoramento de erros e performance em produção com foco em privacidade e confiabilidade.
+
+### Tools
+
+- Sentry (`@sentry/nextjs`)
+
+### Recursos
+
+- Error tracking (client, server e edge)
+- Performance monitoring (`tracesSampleRate`)
+- Error Boundary global (`AppErrorBoundary`)
+- Sanitização de dados sensíveis (`beforeSend` / `beforeBreadcrumb`)
+- Páginas de erro customizadas (`error.tsx`, `not-found.tsx`, `global-error.tsx`)
+- Página de teste em desenvolvimento (`/pt-BR/sentry-test`)
+
+### Privacy
+
+- Tokens **não** são enviados (`Authorization`, `accessToken`, `refreshToken`)
+- Senhas **não** são enviadas
+- Cookies e payloads completos são filtrados
+- Usuário identificado apenas com `id` / `email` quando autenticado (demo usa `demo-user`)
+
+**Variável:** `NEXT_PUBLIC_SENTRY_DSN` · ver [`docs/deployment.md`](docs/deployment.md)
+
+**Implementação:** `src/lib/sentry/` · `src/instrumentation.ts` · `src/sentry.*.config.ts`
+
+---
+
 ## Reporting & Export
 
 Exportação client-side dos dados visíveis na página atual (paginação aplicada), sem novos endpoints.
@@ -766,6 +798,7 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/).
 
 #### Added
 
+- Observabilidade com Sentry (error tracking, performance, Error Boundary, sanitização de dados sensíveis)
 - Storybook com stories do Design System, feedback e layout
 - Suíte de testes Vitest + React Testing Library
 - Módulo de Auditoria (`/audit`) com filtros e detalhes

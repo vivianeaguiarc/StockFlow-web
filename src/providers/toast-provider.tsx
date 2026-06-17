@@ -2,10 +2,16 @@
 
 import { Toaster } from "sonner";
 
+import { useIsClient } from "@/hooks/use-is-client";
 import { useTheme } from "@/hooks/use-theme";
 
 export function ToastProvider() {
   const { theme } = useTheme();
+  const isClient = useIsClient();
+
+  if (!isClient) {
+    return null;
+  }
 
   return (
     <Toaster

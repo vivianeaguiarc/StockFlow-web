@@ -70,6 +70,41 @@
   --sf-shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.45), 0 4px 8px -4px rgb(0 0 0 / 0.25);
 }
 
+@media (prefers-color-scheme: dark) {
+  html:not(.light) {
+    --background: #020617;
+    --foreground: #f8fafc;
+    --card: #0f172a;
+    --border: #1e293b;
+    --primary: #3b82f6;
+
+    --sf-background: var(--background);
+    --sf-foreground: var(--foreground);
+    --sf-muted: #0f172a;
+    --sf-muted-foreground: #94a3b8;
+    --sf-border: var(--border);
+    --sf-ring: #60a5fa;
+    --sf-primary: var(--primary);
+    --sf-primary-foreground: #ffffff;
+    --sf-secondary: #1e293b;
+    --sf-secondary-foreground: #f8fafc;
+    --sf-destructive: #ef4444;
+    --sf-destructive-foreground: #ffffff;
+    --sf-success: #22c55e;
+    --sf-success-foreground: #ffffff;
+    --sf-warning: #f59e0b;
+    --sf-warning-foreground: #020617;
+    --sf-info: #06b6d4;
+    --sf-info-foreground: #ffffff;
+    --sf-sidebar: var(--card);
+    --sf-sidebar-border: var(--border);
+    --sf-surface: var(--card);
+    --sf-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.2);
+    --sf-shadow-md: 0 4px 12px -2px rgb(0 0 0 / 0.35), 0 2px 4px -2px rgb(0 0 0 / 0.2);
+    --sf-shadow-lg: 0 12px 24px -4px rgb(0 0 0 / 0.45), 0 4px 8px -4px rgb(0 0 0 / 0.25);
+  }
+}
+
 @theme inline {
   --color-background: var(--sf-background);
   --color-foreground: var(--sf-foreground);

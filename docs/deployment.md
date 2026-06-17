@@ -47,11 +47,12 @@ npm run lint && npm run typecheck && npm run test && npm run build
 
 3. **Variáveis de ambiente** (Settings → Environment Variables)
 
-   | Variável                       | Production                                    | Preview | Development |
-   | ------------------------------ | --------------------------------------------- | ------- | ----------- |
-   | `NEXT_PUBLIC_API_URL`          | `https://stockflow-api-l4x4.onrender.com/api` | igual   | igual       |
-   | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | `true` ou `false`                             | `true`  | `true`      |
-   | `ENABLE_DEMO_AUTH`             | `true` (runtime — recomendado)                | `true`  | `true`      |
+   | Variável                       | Production                                    | Preview  | Development |
+   | ------------------------------ | --------------------------------------------- | -------- | ----------- |
+   | `NEXT_PUBLIC_API_URL`          | `https://stockflow-api-l4x4.onrender.com/api` | igual    | igual       |
+   | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | `true` ou `false`                             | `true`   | `true`      |
+   | `ENABLE_DEMO_AUTH`             | `true` (runtime — recomendado)                | `true`   | `true`      |
+   | `NEXT_PUBLIC_SENTRY_DSN`       | DSN do projeto Sentry                         | opcional | opcional    |
 
    > **Modo demo na Vercel:** defina `NEXT_PUBLIC_ENABLE_DEMO_AUTH=true` **e/ou** `ENABLE_DEMO_AUTH=true` em **Production** e **Preview**.  
    > O layout lê as variáveis em **runtime** (`force-dynamic`) — alterações em `ENABLE_DEMO_AUTH` refletem após redeploy (sem depender só do cache de build).  
@@ -106,6 +107,14 @@ O backend é um repositório separado (NestJS + Prisma). Já publicado em:
 | `NEXT_PUBLIC_API_URL`          | Sim         | Base da API **com** `/api` no final                  |
 | `NEXT_PUBLIC_ENABLE_DEMO_AUTH` | Não         | `true` ou `1` — embutida no build + lida no servidor |
 | `ENABLE_DEMO_AUTH`             | Não         | `true` ou `1` — **runtime** no servidor (Vercel)     |
+| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN público do Sentry — habilita error tracking      |
+| `SENTRY_ORG`                   | Não         | Slug da org (upload de source maps no CI)            |
+| `SENTRY_PROJECT`               | Não         | Slug do projeto (upload de source maps no CI)        |
+| `SENTRY_AUTH_TOKEN`            | Não         | Token de upload — **apenas CI/CD**, nunca commitar   |
+| `NEXT_PUBLIC_SENTRY_DSN`       | Não         | DSN do Sentry para error tracking em produção        |
+| `SENTRY_ORG`                   | Não         | Organização Sentry (upload de source maps no CI)     |
+| `SENTRY_PROJECT`               | Não         | Projeto Sentry (upload de source maps no CI)         |
+| `SENTRY_AUTH_TOKEN`            | Não         | Token de upload — **somente CI/CD**, nunca no repo   |
 
 Arquivo de referência: [`.env.example`](../.env.example)
 
@@ -263,12 +272,22 @@ npm run dev:clean
 
 | Ferramenta               | Uso recomendado                                           |
 | ------------------------ | --------------------------------------------------------- |
+| **Sentry**               | Error tracking, performance e Error Boundary em produção  |
 | **Vercel Analytics**     | Métricas de visitantes e Web Vitals (ativar no dashboard) |
 | **Vercel Logs**          | Erros de build e runtime serverless                       |
 | **Browser DevTools**     | Network tab para debug de API                             |
 | **React Query Devtools** | Apenas em `NODE_ENV=development`                          |
 
-Melhorias futuras: Sentry, LogRocket, Vercel Speed Insights.
+### Sentry
+
+1. Crie um projeto em [sentry.io](https://sentry.io) (plataforma **Next.js**).
+2. Configure `NEXT_PUBLIC_SENTRY_DSN` na Vercel (Production + Preview).
+3. Opcional no CI: `SENTRY_AUTH_TOKEN`, `SENTRY_ORG`, `SENTRY_PROJECT` para source maps legíveis.
+4. Valide em desenvolvimento: `/pt-BR/sentry-test` (rota oculta em produção).
+
+**Privacidade:** tokens, senhas e headers `Authorization` são filtrados antes do envio (`src/lib/sentry/sanitize-event.ts`).
+
+Melhorias futuras: Vercel Speed Insights, LogRocket.
 
 ---
 

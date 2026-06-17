@@ -2,12 +2,12 @@ import "./globals.css";
 
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import { headers } from "next/headers";
-import Script from "next/script";
+import { cookies, headers } from "next/headers";
 
 import { PWA_THEME_COLOR_DARK, PWA_THEME_COLOR_LIGHT } from "@/constants/pwa";
-import { THEME_INIT_SCRIPT } from "@/constants/theme";
+import { parseThemeCookie, THEME_STORAGE_KEY } from "@/constants/theme";
 import { defaultLocale } from "@/i18n/config";
+import { cn } from "@/utils/cn";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -58,20 +58,27 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const headerStore = await headers();
+  const cookieStore = await cookies();
   const locale = headerStore.get("x-next-intl-locale") ?? defaultLocale;
+  const themePreference = parseThemeCookie(cookieStore.get(THEME_STORAGE_KEY)?.value);
 
   return (
     <html
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={cn(
+        geistSans.variable,
+        geistMono.variable,
+        "h-full antialiased",
+        themePreference === "dark" && "dark",
+        themePreference === "light" && "light",
+      )}
       suppressHydrationWarning
+      data-theme={themePreference ?? "system"}
     >
-      <body className="flex min-h-full flex-col bg-background text-foreground">
-        <Script
-          id="stockflow-theme-init"
-          strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }}
-        />
+      <body
+        className="flex min-h-full flex-col bg-background text-foreground"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

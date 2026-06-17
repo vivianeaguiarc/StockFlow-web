@@ -1,4 +1,9 @@
+"use client";
+
+import { useEffect } from "react";
+
 import { Alert } from "@/components/ui";
+import { captureSafeApiError } from "@/lib/sentry/capture-safe-error";
 import type { NormalizedApiError } from "@/services/api";
 import { cn } from "@/utils/cn";
 
@@ -7,6 +12,8 @@ export type SafeErrorMessageProps = {
   title?: string;
   fallbackMessage?: string;
   resolveMessage?: (error: NormalizedApiError) => string;
+  reportToSentry?: boolean;
+  sentryContext?: string;
   className?: string;
   compact?: boolean;
 };
@@ -21,9 +28,16 @@ export function SafeErrorMessage({
   title = "Não foi possível concluir a operação",
   fallbackMessage = DEFAULT_FALLBACK,
   resolveMessage,
+  reportToSentry = true,
+  sentryContext,
   className,
   compact = false,
 }: SafeErrorMessageProps) {
+  useEffect(() => {
+    if (!error || !reportToSentry) return;
+    captureSafeApiError(error, sentryContext ?? title);
+  }, [error, reportToSentry, sentryContext, title]);
+
   if (!error) return null;
 
   const message = resolveMessage?.(error) ?? error.message ?? fallbackMessage;
