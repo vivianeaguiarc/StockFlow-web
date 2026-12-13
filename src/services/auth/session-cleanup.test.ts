@@ -2,6 +2,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEMO_SESSION_STORAGE_KEY } from "@/features/auth/constants/demo-auth";
 import { NOTIFICATIONS_STORAGE_KEY } from "@/features/notifications/constants/notifications";
+import {
+  getRequestTenantId,
+  setRequestTenantId,
+} from "@/features/tenant/services/tenant-request-context";
 import { ACTIVE_TENANT_STORAGE_KEY } from "@/features/tenant/services/tenant-storage";
 import {
   clearSession,
@@ -33,6 +37,7 @@ describe("session-cleanup", () => {
   describe("clearSession", () => {
     it("remove tokens, marcador demo e tenant ativo", () => {
       seedSession();
+      setRequestTenantId("tenant-a");
       window.localStorage.setItem(DEMO_SESSION_STORAGE_KEY, "true");
 
       clearSession();
@@ -41,6 +46,7 @@ describe("session-cleanup", () => {
       expect(getRefreshToken()).toBeNull();
       expect(window.localStorage.getItem(DEMO_SESSION_STORAGE_KEY)).toBeNull();
       expect(window.localStorage.getItem(ACTIVE_TENANT_STORAGE_KEY)).toBeNull();
+      expect(getRequestTenantId()).toBeNull();
     });
 
     it("mantém notificações após logout (comportamento atual — achado S2)", () => {

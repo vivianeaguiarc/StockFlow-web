@@ -10,16 +10,18 @@ import { stockMovementService } from "@/features/inventory/services/stock-moveme
 import type { StockMovementListResponse } from "@/features/inventory/types/stock-movement";
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
 import { useTenant } from "@/features/tenant/hooks/use-tenant";
+import { withTenantReadiness } from "@/features/tenant/utils/tenant-query";
 import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
 import type { NormalizedApiError } from "@/services/api";
 
 export function useStockMovements(filters: StockMovementFilters) {
   const locale = useLocale();
   const isDemoAuthEnabled = useIsDemoAuthEnabled();
-  const { activeTenantId } = useTenant();
+  const { activeTenantId, isReady } = useTenant();
 
-  return useQuery<StockMovementListResponse, NormalizedApiError>({
+  const query = useQuery<StockMovementListResponse, NormalizedApiError>({
     queryKey: stockMovementKeys.list(filters, locale, activeTenantId),
+    enabled: isReady,
     queryFn: () => {
       if (shouldUseDemoData(isDemoAuthEnabled)) {
         return Promise.resolve(getDemoStockMovements(filters, locale, activeTenantId ?? undefined));
@@ -29,4 +31,6 @@ export function useStockMovements(filters: StockMovementFilters) {
     },
     placeholderData: keepPreviousData,
   });
+
+  return withTenantReadiness(query, isReady);
 }
