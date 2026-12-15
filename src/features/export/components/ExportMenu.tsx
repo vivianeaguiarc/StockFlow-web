@@ -5,15 +5,40 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { showError, showSuccess, showWarning } from "@/components/feedback/toast";
 import { Button, Spinner } from "@/components/ui";
-import { exportToCsv } from "@/features/export/csv/export-to-csv";
-import { exportToExcel } from "@/features/export/excel/export-to-excel";
-import { exportToPdf } from "@/features/export/pdf/export-to-pdf";
 import type { ExportFormat, ExportSheet } from "@/features/export/utils/types";
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { useThemeContext } from "@/providers/theme-provider";
 import { cn } from "@/utils/cn";
 
 const EXPORT_FORMATS: ExportFormat[] = ["csv", "xlsx", "pdf"];
+
+/**
+ * Carrega o exportador só quando o usuário escolhe o formato. As bibliotecas de
+ * Excel e PDF são pesadas e não precisam entrar no carregamento das páginas.
+ */
+export async function runExport(
+  format: ExportFormat,
+  sheet: ExportSheet,
+  options: { isDarkMode: boolean },
+): Promise<void> {
+  switch (format) {
+    case "csv": {
+      const { exportToCsv } = await import("@/features/export/csv/export-to-csv");
+      exportToCsv(sheet);
+      return;
+    }
+    case "xlsx": {
+      const { exportToExcel } = await import("@/features/export/excel/export-to-excel");
+      await exportToExcel(sheet);
+      return;
+    }
+    case "pdf": {
+      const { exportToPdf } = await import("@/features/export/pdf/export-to-pdf");
+      exportToPdf(sheet, options);
+      return;
+    }
+  }
+}
 
 export type ExportMenuProps = {
   sheet: ExportSheet;
@@ -61,22 +86,9 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
       setOpen(false);
 
       try {
-        await new Promise<void>((resolve) => {
-          requestAnimationFrame(() => {
-            switch (format) {
-              case "csv":
-                exportToCsv(sheet);
-                break;
-              case "xlsx":
-                exportToExcel(sheet);
-                break;
-              case "pdf":
-                exportToPdf(sheet, { isDarkMode });
-                break;
-            }
-            resolve();
-          });
-        });
+        // Deixa o navegador pintar o estado "exportando" antes do trabalho pesado.
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+        await runExport(format, sheet, { isDarkMode });
 
         showSuccess(t(`success.${format}`));
         recordNotificationEvent({
