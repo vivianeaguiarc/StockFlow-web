@@ -22,7 +22,8 @@ export const API_PATHS = {
   audit: {
     logs: "/v1/audit-logs",
   },
-  tenants: {
-    memberships: "/v1/tenants/memberships",
+  companies: {
+    /** Empresa do usuário autenticado (o backend resolve pelo companyId do JWT). */
+    me: "/v1/companies/me",
   },
 } as const;

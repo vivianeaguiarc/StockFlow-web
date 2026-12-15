@@ -1,6 +1,5 @@
 import { setNotificationScope } from "@/features/notifications/services/notification-scope";
 import { clearStoredNotifications } from "@/features/notifications/services/notifications-storage";
-import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
 import { clearActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import { type AppLocale, defaultLocale, locales } from "@/i18n/config";
 import { clearDemoSession, hasDemoSessionMarker } from "@/services/auth/demo-session";
@@ -43,7 +42,6 @@ export function clearSession(): void {
   clearTokens();
   clearDemoSession();
   clearActiveTenantId();
-  setRequestTenantId(null);
   setNotificationScope(null);
   clearStoredNotifications();
 }
