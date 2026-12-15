@@ -6,3 +6,12 @@ export const INVENTORY_PRODUCT_SELECT_FILTERS: ProductFilters = {
   limit: 100,
   status: "active",
 };
+
+/**
+ * Produtos para o filtro do histórico: inclui inativos, que também têm
+ * movimentações. 100 é o máximo por página na API.
+ */
+export const INVENTORY_PRODUCT_FILTER_OPTIONS: ProductFilters = {
+  page: 1,
+  limit: 100,
+};

@@ -30,9 +30,12 @@ export const API_PATHS = {
   },
   products: "/v1/products",
   categories: "/v1/categories",
-  inventory: {
-    movements: "/v1/inventory/movements",
-  },
+  /**
+   * Histórico de movimentações da empresa. A criação é por produto:
+   * `${API_PATHS.products}/${productId}/stock-movements`.
+   * (`/v1/inventory/movements` está depreciado no backend e restrito a ADMIN/MANAGER.)
+   */
+  stockMovements: "/v1/stock-movements",
   dashboard: {
     summary: "/v1/dashboard/summary",
     lowStockProducts: "/v1/dashboard/low-stock-products",

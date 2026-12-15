@@ -6,7 +6,7 @@ Módulo de movimentação de estoque do StockFlow.
 
 - `types/` — movimentações e filtros de listagem
 - `constants/` — query keys e filtros de integração com produtos
-- `services/stock-movement-service.ts` — `GET/POST /stock-movements`
+- `services/stock-movement-service.ts` — histórico em `GET /v1/stock-movements` e criação em `POST /v1/products/{productId}/stock-movements`
 - `hooks/` — listagem, criação e controle de filtros na URL
 - `schemas/` — validação Zod do formulário de movimentação
 - `components/` — tabela, filtros, paginação, formulário e dialog
@@ -18,11 +18,13 @@ Módulo de movimentação de estoque do StockFlow.
 
 ## Tipos de movimentação
 
-| Tipo         | Descrição                    |
-| ------------ | ---------------------------- |
-| `ENTRY`      | Entrada de estoque           |
-| `EXIT`       | Saída de estoque             |
-| `ADJUSTMENT` | Ajuste para quantidade final |
+A interface usa `ENTRY`/`EXIT`/`ADJUSTMENT`; o serviço traduz para o contrato da API.
+
+| Interface    | API          | Descrição                    |
+| ------------ | ------------ | ---------------------------- |
+| `ENTRY`      | `IN`         | Entrada de estoque           |
+| `EXIT`       | `OUT`        | Saída de estoque             |
+| `ADJUSTMENT` | `ADJUSTMENT` | Ajuste para quantidade final |
 
 ## Relacionamento com Produtos
 
