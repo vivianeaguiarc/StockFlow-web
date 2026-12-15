@@ -19,38 +19,46 @@ export function isProductLowStock(product: Product): boolean {
   return minimum > 0 && product.quantity <= minimum;
 }
 
-export function getStockAlertSeverity(product: Product): StockAlertSeverity {
-  if (product.quantity === 0 || product.status === "out_of_stock") {
-    return "critical";
-  }
-
-  const minimum = product.minQuantity ?? 0;
-
-  if (minimum > 0 && product.quantity <= minimum * 0.25) {
-    return "critical";
-  }
-
+/**
+ * Crítico quando o produto zerou ou está em até 25% do mínimo; aviso no resto.
+ * Usada tanto pelos alertas da API (`/dashboard/low-stock-products`) quanto
+ * pelos alertas do modo demo, para que as duas fontes classifiquem igual.
+ */
+export function getStockAlertSeverityFor(
+  quantity: number,
+  minimumStock: number,
+): StockAlertSeverity {
+  if (quantity <= 0) return "critical";
+  if (minimumStock > 0 && quantity <= minimumStock * 0.25) return "critical";
   return "warning";
 }
 
+export function getStockAlertSeverity(product: Product): StockAlertSeverity {
+  if (product.status === "out_of_stock") return "critical";
+  return getStockAlertSeverityFor(product.quantity, product.minQuantity ?? 0);
+}
+
+const SEVERITY_ORDER: Record<StockAlertSeverity, number> = { critical: 0, warning: 1 };
+
+/** Críticos primeiro; dentro da mesma severidade, menor estoque primeiro. */
+export function sortStockAlerts(alerts: StockAlert[]): StockAlert[] {
+  return [...alerts].sort(
+    (a, b) =>
+      SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] || a.currentStock - b.currentStock,
+  );
+}
+
 export function buildStockAlerts(products: Product[]): StockAlert[] {
-  return products
-    .filter(isProductLowStock)
-    .sort((a, b) => {
-      const severityOrder = { critical: 0, warning: 1 } as const;
-      const severityDiff =
-        severityOrder[getStockAlertSeverity(a)] - severityOrder[getStockAlertSeverity(b)];
-      if (severityDiff !== 0) return severityDiff;
-      return a.quantity - b.quantity;
-    })
-    .map((product) => ({
+  return sortStockAlerts(
+    products.filter(isProductLowStock).map((product) => ({
       id: product.id,
       productName: product.name,
       sku: product.sku,
       currentStock: product.quantity,
       minimumStock: product.minQuantity ?? 0,
       severity: getStockAlertSeverity(product),
-    }));
+    })),
+  );
 }
 
 export function calculateEstimatedStockValue(products: Product[]): number | undefined {
