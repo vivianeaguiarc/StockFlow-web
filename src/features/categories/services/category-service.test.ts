@@ -50,7 +50,14 @@ describe("categoryService (contrato)", () => {
       await categoryService.findAll({ page: 2, limit: 100, search: " ele ", status: "active" });
 
       expect(apiClient.get).toHaveBeenCalledWith(API_PATHS.categories, {
-        params: { page: 2, pageSize: 100, search: "ele", status: "ACTIVE" },
+        params: {
+          page: 2,
+          pageSize: 100,
+          search: "ele",
+          status: "ACTIVE",
+          sortBy: "name",
+          sortOrder: "asc",
+        },
       });
     });
 

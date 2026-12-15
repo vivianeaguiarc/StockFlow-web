@@ -20,12 +20,14 @@ import { CATEGORY_LOOKUP_FILTERS } from "@/features/products/constants/category-
 import { useProductFilters } from "@/features/products/hooks/use-product-filters";
 import { useProducts } from "@/features/products/hooks/use-products";
 import type { Product } from "@/features/products/types/product";
+import { PRODUCT_SORT } from "@/features/products/types/product-filters";
 import {
   getCategoryFilterOptions,
   getTotalPages,
   withCategoryNames,
 } from "@/features/products/utils/product-list";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useServerSorting } from "@/hooks/use-server-sorting";
 import { useRepositories } from "@/services/repositories";
 
 export function ProductsPage() {
@@ -37,6 +39,7 @@ export function ProductsPage() {
     setLimit,
     setStatus,
     setCategoryId,
+    setSort,
     resetFilters,
     hasActiveFilters,
   } = useProductFilters();
@@ -60,6 +63,7 @@ export function ProductsPage() {
   const totalPages = getTotalPages(total, limit, data?.totalPages);
 
   const categoryOptions = useMemo(() => getCategoryFilterOptions(categories), [categories]);
+  const sorting = useServerSorting(filters, PRODUCT_SORT, setSort);
 
   const { products: productRepository } = useRepositories();
   const loadExportSheet = useCallback(async () => {
@@ -131,6 +135,7 @@ export function ProductsPage() {
         hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
         onResetFilters={resetFilters}
+        sorting={sorting}
         onEdit={hasPermission("products:update") ? setEditingProduct : undefined}
         onDelete={hasPermission("products:delete") ? setDeletingProduct : undefined}
         footer={

@@ -15,6 +15,7 @@ export {
   type DataTableEmptyState,
   type DataTableErrorState,
   type DataTableProps,
+  type DataTableSorting,
 } from "./DataTable";
 export { DataTableColumnHeader, type DataTableColumnHeaderProps } from "./DataTableColumnHeader";
 export { EmptyState, type EmptyStateProps } from "./empty-state";

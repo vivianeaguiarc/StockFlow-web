@@ -1,4 +1,19 @@
 import type { ProductStatus } from "@/features/products/types/product";
+import {
+  type ListSortConfig,
+  parseListSort,
+  type SortOrder,
+  writeListSort,
+} from "@/utils/list-sort";
+
+/** Colunas da tabela que a API ordena (`sortBy`); categoria e status ela não ordena. */
+export type ProductSortField = "name" | "sku" | "quantity";
+
+export const PRODUCT_SORT: ListSortConfig<ProductSortField> = {
+  fields: ["name", "sku", "quantity"],
+  // A API usa `name` + `desc` quando nada é enviado (Z→A); o padrão aqui é A→Z.
+  defaultSort: { sortBy: "name", sortOrder: "asc" },
+};
 
 export type ProductFilters = {
   page: number;
@@ -6,6 +21,8 @@ export type ProductFilters = {
   search?: string;
   status?: ProductStatus;
   categoryId?: string;
+  sortBy?: ProductSortField;
+  sortOrder?: SortOrder;
 };
 
 export const DEFAULT_PRODUCT_LIMIT = 10;
@@ -45,6 +62,7 @@ export function parseProductFiltersFromSearchParams(searchParams: URLSearchParam
   const filters: ProductFilters = {
     page: parsePositiveInt(searchParams.get("page"), 1),
     limit: parsePositiveInt(searchParams.get("limit"), DEFAULT_PRODUCT_LIMIT),
+    ...parseListSort(searchParams, PRODUCT_SORT),
   };
 
   const search = searchParams.get("search")?.trim();
@@ -67,6 +85,7 @@ export function productFiltersToSearchParams(filters: ProductFilters): URLSearch
   if (filters.search?.trim()) params.set("search", filters.search.trim());
   if (filters.status) params.set("status", filters.status);
   if (filters.categoryId?.trim()) params.set("categoryId", filters.categoryId.trim());
+  writeListSort(params, filters, PRODUCT_SORT);
 
   return params;
 }
@@ -76,6 +95,8 @@ export function serializeProductFilters(filters: ProductFilters): ProductFilters
 
   serialized.page = filters.page;
   serialized.limit = filters.limit;
+  serialized.sortBy = filters.sortBy ?? PRODUCT_SORT.defaultSort.sortBy;
+  serialized.sortOrder = filters.sortOrder ?? PRODUCT_SORT.defaultSort.sortOrder;
 
   if (filters.search?.trim()) serialized.search = filters.search.trim();
   if (filters.status) serialized.status = filters.status;

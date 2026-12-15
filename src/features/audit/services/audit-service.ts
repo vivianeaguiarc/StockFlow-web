@@ -1,6 +1,6 @@
 import { API_PATHS } from "@/constants/api-paths";
 import type { AuditLogResponse } from "@/features/audit/types/audit";
-import type { AuditFilters } from "@/features/audit/types/audit-filters";
+import { AUDIT_SORT, type AuditFilters } from "@/features/audit/types/audit-filters";
 import { AUDIT_ENTITY_TO_API, normalizeAuditLog } from "@/features/audit/utils/audit-normalizer";
 import { apiClient, normalizePaginatedList } from "@/services/api";
 import type { paths } from "@/types/api/stockflow-api";
@@ -8,13 +8,16 @@ import type { paths } from "@/types/api/stockflow-api";
 type ApiListAuditLogsQuery = NonNullable<paths["/api/v1/audit/logs"]["get"]["parameters"]["query"]>;
 
 export function buildAuditQueryParams(filters?: AuditFilters): ApiListAuditLogsQuery {
-  if (!filters) return {};
-
   const params: ApiListAuditLogsQuery = {
-    page: filters.page,
-    // Auditoria pagina com `pageSize`, como categorias (produtos e movimentações usam `limit`).
-    pageSize: filters.limit,
+    sortBy: filters?.sortBy ?? AUDIT_SORT.defaultSort.sortBy,
+    sortOrder: filters?.sortOrder ?? AUDIT_SORT.defaultSort.sortOrder,
   };
+
+  if (!filters) return params;
+
+  params.page = filters.page;
+  // Auditoria pagina com `pageSize`, como categorias (produtos e movimentações usam `limit`).
+  params.pageSize = filters.limit;
 
   if (filters.action) params.action = filters.action;
   if (filters.entity) params.entity = AUDIT_ENTITY_TO_API[filters.entity];

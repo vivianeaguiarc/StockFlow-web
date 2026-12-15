@@ -116,7 +116,14 @@ describe("buildAuditQueryParams", () => {
         action: "STOCK_EXIT",
         entity: "INVENTORY_MOVEMENT",
       }),
-    ).toEqual({ page: 2, pageSize: 20, action: "STOCK_EXIT", entity: "StockMovement" });
+    ).toEqual({
+      page: 2,
+      pageSize: 20,
+      action: "STOCK_EXIT",
+      entity: "StockMovement",
+      sortBy: "createdAt",
+      sortOrder: "desc",
+    });
   });
 });
 
@@ -128,7 +135,7 @@ describe("filtros de auditoria na URL", () => {
       ),
     );
 
-    expect(filters).toEqual({ page: 1, limit: 10 });
+    expect(filters).toEqual({ page: 1, limit: 10, sortBy: "createdAt", sortOrder: "desc" });
   });
 
   it("aceita ações compostas do contrato", () => {

@@ -7,11 +7,13 @@ import type { AuditAction } from "@/features/audit/types/audit";
 import {
   type AuditFilters,
   auditFiltersToSearchParams,
+  type AuditSortField,
   createDefaultAuditFilters,
   hasActiveAuditFilters,
   parseAuditFiltersFromSearchParams,
 } from "@/features/audit/types/audit-filters";
 import { usePathname, useRouter } from "@/i18n/routing";
+import type { ListSort } from "@/utils/list-sort";
 
 type UseAuditFiltersOptions = {
   syncWithUrl?: boolean;
@@ -70,9 +72,21 @@ export function useAuditFilters(options: UseAuditFiltersOptions = {}) {
     [replaceFilters, urlFilters],
   );
 
+  const setSort = useCallback(
+    (sort: ListSort<AuditSortField>) => {
+      replaceFilters({ ...urlFilters, ...sort, page: 1 });
+    },
+    [replaceFilters, urlFilters],
+  );
+
+  // Limpar filtros mantém a ordenação escolhida: ela não é um filtro.
   const resetFilters = useCallback(() => {
-    replaceFilters(createDefaultAuditFilters());
-  }, [replaceFilters]);
+    replaceFilters({
+      ...createDefaultAuditFilters(),
+      sortBy: urlFilters.sortBy,
+      sortOrder: urlFilters.sortOrder,
+    });
+  }, [replaceFilters, urlFilters.sortBy, urlFilters.sortOrder]);
 
   const hasActiveFilters = useMemo(() => hasActiveAuditFilters(filters), [filters]);
 
@@ -82,6 +96,7 @@ export function useAuditFilters(options: UseAuditFiltersOptions = {}) {
     setLimit,
     setAction,
     setEntity,
+    setSort,
     resetFilters,
     hasActiveFilters,
   };

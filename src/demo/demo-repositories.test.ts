@@ -34,7 +34,8 @@ describe("repositórios do modo demo", () => {
     const created = await repos.products.create(NEW_PRODUCT);
 
     expect(created).toMatchObject({ name: "Monitor Ultrawide", category: "Eletrônicos" });
-    expect((await listAllProducts(repos))[0]?.id).toBe(created.id);
+    // A listagem segue a ordenação padrão (nome A→Z), como a API.
+    expect((await listAllProducts(repos)).map((product) => product.id)).toContain(created.id);
     expect((await repos.dashboard.getMetrics()).metrics.totalProducts).toBe(
       before.metrics.totalProducts + 1,
     );

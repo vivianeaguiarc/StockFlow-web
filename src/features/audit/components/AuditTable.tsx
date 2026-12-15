@@ -13,6 +13,7 @@ import {
   CardHeader,
   CardTitle,
   DataTable,
+  type DataTableSorting,
 } from "@/components/ui";
 import { useAuditColumns } from "@/features/audit/components/audit-columns";
 import type { AuditLog } from "@/features/audit/types/audit";
@@ -29,6 +30,8 @@ export type AuditTableProps = {
   onResetFilters?: () => void;
   onViewDetails?: (log: AuditLog) => void;
   className?: string;
+  /** Ordenação no servidor; sem ela, nenhuma coluna é ordenável. */
+  sorting?: DataTableSorting;
 };
 
 function AuditEmptyIcon() {
@@ -56,6 +59,7 @@ export function AuditTable({
   onResetFilters,
   onViewDetails,
   className,
+  sorting,
 }: AuditTableProps) {
   const t = useTranslations("audit");
   const tTable = useTranslations("common.table");
@@ -69,6 +73,7 @@ export function AuditTable({
 
       <DataTable
         className={className}
+        sorting={sorting}
         data={logs}
         columns={columns}
         isLoading={isLoading}
@@ -108,6 +113,7 @@ export function AuditTableCard({
   onViewDetails,
   total,
   footer,
+  sorting,
 }: AuditTableProps & { total?: number; footer?: ReactNode }) {
   const t = useTranslations("audit");
   const tTable = useTranslations("common.table");
@@ -144,6 +150,7 @@ export function AuditTableCard({
           hasActiveFilters={hasActiveFilters}
           onRetry={onRetry}
           onResetFilters={onResetFilters}
+          sorting={sorting}
           onViewDetails={onViewDetails}
         />
         {footer}

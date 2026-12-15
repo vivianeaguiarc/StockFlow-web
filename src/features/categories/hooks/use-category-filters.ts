@@ -7,12 +7,14 @@ import type { CategoryStatus } from "@/features/categories/types/category";
 import {
   type CategoryFilters,
   categoryFiltersToSearchParams,
+  type CategorySortField,
   createDefaultCategoryFilters,
   hasActiveCategoryFilters,
   parseCategoryFiltersFromSearchParams,
 } from "@/features/categories/types/category-filters";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePathname, useRouter } from "@/i18n/routing";
+import type { ListSort } from "@/utils/list-sort";
 
 type UseCategoryFiltersOptions = {
   syncWithUrl?: boolean;
@@ -102,10 +104,22 @@ export function useCategoryFilters(options: UseCategoryFiltersOptions = {}) {
     [replaceFilters, urlFilters],
   );
 
+  const setSort = useCallback(
+    (sort: ListSort<CategorySortField>) => {
+      replaceFilters({ ...urlFilters, ...sort, page: 1 });
+    },
+    [replaceFilters, urlFilters],
+  );
+
+  // Limpar filtros mantém a ordenação escolhida: ela não é um filtro.
   const resetFilters = useCallback(() => {
     setSearchInput("");
-    replaceFilters(createDefaultCategoryFilters());
-  }, [replaceFilters]);
+    replaceFilters({
+      ...createDefaultCategoryFilters(),
+      sortBy: urlFilters.sortBy,
+      sortOrder: urlFilters.sortOrder,
+    });
+  }, [replaceFilters, urlFilters.sortBy, urlFilters.sortOrder]);
 
   const hasActiveFilters = useMemo(() => hasActiveCategoryFilters(filters), [filters]);
 
@@ -116,6 +130,7 @@ export function useCategoryFilters(options: UseCategoryFiltersOptions = {}) {
     setPage,
     setLimit,
     setStatus,
+    setSort,
     resetFilters,
     hasActiveFilters,
   };

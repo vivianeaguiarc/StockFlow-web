@@ -5,9 +5,10 @@ import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoProductName } from "@/demo/messages";
 import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Product, ProductListResponse } from "@/features/products/types/product";
-import type { ProductFilters } from "@/features/products/types/product-filters";
+import { PRODUCT_SORT, type ProductFilters } from "@/features/products/types/product-filters";
 import { deriveProductStatus } from "@/features/products/utils/product-status";
 import type { AppLocale } from "@/i18n/config";
+import { sortByField } from "@/utils/list-sort";
 
 import { normalizeSearch, paginate } from "./paginate";
 
@@ -389,7 +390,15 @@ export function filterDemoProducts(
     items = items.filter((product) => product.categoryId === filters.categoryId?.trim());
   }
 
-  return items;
+  // Ordena como a API, para o modo demo responder ao clique nos cabeçalhos.
+  return sortByField(
+    items,
+    {
+      sortBy: filters?.sortBy ?? PRODUCT_SORT.defaultSort.sortBy,
+      sortOrder: filters?.sortOrder ?? PRODUCT_SORT.defaultSort.sortOrder,
+    },
+    (product, field) => product[field],
+  );
 }
 
 export function getDemoProducts(
