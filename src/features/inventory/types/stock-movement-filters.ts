@@ -3,7 +3,6 @@ import type { StockMovementType } from "@/features/inventory/types/stock-movemen
 export type StockMovementFilters = {
   page: number;
   limit: number;
-  search?: string;
   movementType?: StockMovementType;
   productId?: string;
 };
@@ -47,9 +46,6 @@ export function parseStockMovementFiltersFromSearchParams(
     limit: parsePositiveInt(searchParams.get("limit"), DEFAULT_STOCK_MOVEMENT_LIMIT),
   };
 
-  const search = searchParams.get("search")?.trim();
-  if (search) filters.search = search;
-
   const movementType = parseMovementType(searchParams.get("movementType"));
   if (movementType) filters.movementType = movementType;
 
@@ -64,7 +60,6 @@ export function stockMovementFiltersToSearchParams(filters: StockMovementFilters
 
   if (filters.page > 1) params.set("page", String(filters.page));
   if (filters.limit !== DEFAULT_STOCK_MOVEMENT_LIMIT) params.set("limit", String(filters.limit));
-  if (filters.search?.trim()) params.set("search", filters.search.trim());
   if (filters.movementType) params.set("movementType", filters.movementType);
   if (filters.productId?.trim()) params.set("productId", filters.productId.trim());
 
@@ -77,7 +72,6 @@ export function serializeStockMovementFilters(filters: StockMovementFilters): St
   serialized.page = filters.page;
   serialized.limit = filters.limit;
 
-  if (filters.search?.trim()) serialized.search = filters.search.trim();
   if (filters.movementType) serialized.movementType = filters.movementType;
   if (filters.productId?.trim()) serialized.productId = filters.productId.trim();
 
@@ -85,5 +79,5 @@ export function serializeStockMovementFilters(filters: StockMovementFilters): St
 }
 
 export function hasActiveStockMovementFilters(filters: StockMovementFilters): boolean {
-  return Boolean(filters.search?.trim() || filters.movementType || filters.productId?.trim());
+  return Boolean(filters.movementType || filters.productId?.trim());
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { Button } from "@/components/ui";
 import { Can } from "@/features/auth/components/Can";
@@ -11,24 +11,33 @@ import { CreateStockMovementDialog } from "@/features/inventory/components/Creat
 import { StockMovementFilters } from "@/features/inventory/components/StockMovementFilters";
 import { StockMovementPagination } from "@/features/inventory/components/StockMovementPagination";
 import { StockMovementTableCard } from "@/features/inventory/components/StockMovementTable";
+import { INVENTORY_PRODUCT_FILTER_OPTIONS } from "@/features/inventory/constants/product-select-filters";
 import { useStockMovementFilters } from "@/features/inventory/hooks/use-stock-movement-filters";
 import { useStockMovements } from "@/features/inventory/hooks/use-stock-movements";
 import { getTotalPages } from "@/features/inventory/utils/stock-movement-list";
+import { useProducts } from "@/features/products/hooks/use-products";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function InventoryPage() {
   const {
     filters,
-    searchInput,
-    setSearchInput,
     setPage,
     setLimit,
     setMovementType,
+    setProductId,
     resetFilters,
     hasActiveFilters,
   } = useStockMovementFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useStockMovements(filters);
+  const { data: productsData } = useProducts(INVENTORY_PRODUCT_FILTER_OPTIONS);
+  const productOptions = useMemo(
+    () =>
+      (productsData?.data ?? [])
+        .map((product) => ({ id: product.id, label: `${product.name} (${product.sku})` }))
+        .sort((a, b) => a.label.localeCompare(b.label, "pt-BR")),
+    [productsData?.data],
+  );
   const t = useTranslations("inventory");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
@@ -81,11 +90,12 @@ export function InventoryPage() {
       </div>
 
       <StockMovementFilters
-        search={searchInput}
+        productId={filters.productId}
+        products={productOptions}
         movementType={filters.movementType}
         hasActiveFilters={hasActiveFilters}
         isFetching={isFetching}
-        onSearchChange={setSearchInput}
+        onProductChange={setProductId}
         onMovementTypeChange={setMovementType}
         onReset={resetFilters}
       />

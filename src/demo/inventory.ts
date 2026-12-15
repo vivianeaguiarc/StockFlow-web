@@ -12,7 +12,7 @@ import type {
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
 import type { AppLocale } from "@/i18n/config";
 
-import { normalizeSearch, paginate } from "./paginate";
+import { paginate } from "./paginate";
 
 type MovementSeed = {
   id: string;
@@ -360,16 +360,6 @@ export function filterDemoStockMovements(
   tenantId?: string,
 ): StockMovement[] {
   let items = buildDemoStockMovements(locale, tenantId);
-
-  if (filters?.search) {
-    const search = normalizeSearch(filters.search);
-    items = items.filter(
-      (movement) =>
-        movement.productName?.toLowerCase().includes(search) ||
-        movement.productSku?.toLowerCase().includes(search) ||
-        movement.reason?.toLowerCase().includes(search),
-    );
-  }
 
   if (filters?.movementType) {
     items = items.filter((movement) => movement.movementType === filters.movementType);
