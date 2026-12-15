@@ -6,15 +6,16 @@ import { showApiError, showSuccess, TOAST_MESSAGES } from "@/components/feedback
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { productKeys } from "@/features/products/constants/query-keys";
-import { productService } from "@/features/products/services/product-service";
 import { getProductErrorMessage } from "@/features/products/utils/product-error";
 import type { NormalizedApiError } from "@/services/api";
+import { useRepositories } from "@/services/repositories";
 
 export function useDeleteProduct() {
   const queryClient = useQueryClient();
+  const { products } = useRepositories();
 
   return useMutation<void, NormalizedApiError, string>({
-    mutationFn: (id) => productService.delete(id),
+    mutationFn: (id) => products.delete(id),
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: productKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });

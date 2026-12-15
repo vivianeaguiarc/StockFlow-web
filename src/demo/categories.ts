@@ -1,3 +1,4 @@
+import { applyDemoCollection, type DemoStore } from "@/demo/demo-store";
 import { filterByTenant } from "@/demo/filter-by-tenant";
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoCategoryCopy } from "@/demo/messages";
@@ -65,10 +66,14 @@ const CATEGORY_SEEDS = [
   },
 ] as const;
 
-export function buildDemoCategories(locale: AppLocale, tenantId?: string): Category[] {
+export function buildDemoCategories(
+  locale: AppLocale,
+  tenantId?: string,
+  store?: DemoStore,
+): Category[] {
   const seeds = tenantId ? filterByTenant(CATEGORY_SEEDS, tenantId) : [...CATEGORY_SEEDS];
 
-  return seeds.map((seed) => {
+  const seeded = seeds.map((seed): Category => {
     const copy = getDemoCategoryCopy(seed.id, locale);
 
     return {
@@ -79,6 +84,8 @@ export function buildDemoCategories(locale: AppLocale, tenantId?: string): Categ
       createdAt: seed.createdAt,
     };
   });
+
+  return applyDemoCollection(seeded, store?.categories, tenantId);
 }
 
 /** @deprecated Use buildDemoCategories(locale) */
@@ -88,8 +95,9 @@ export function filterDemoCategories(
   filters: CategoryFilters | undefined,
   locale: AppLocale,
   tenantId?: string,
+  store?: DemoStore,
 ): Category[] {
-  let items = buildDemoCategories(locale, tenantId);
+  let items = buildDemoCategories(locale, tenantId, store);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
@@ -107,9 +115,14 @@ export function filterDemoCategories(
   return items;
 }
 
-export function getDemoCategories(filters?: CategoryFilters, locale?: string, tenantId?: string) {
+export function getDemoCategories(
+  filters?: CategoryFilters,
+  locale?: string,
+  tenantId?: string,
+  store?: DemoStore,
+) {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoCategories(filters, resolvedLocale, tenantId);
+  const filtered = filterDemoCategories(filters, resolvedLocale, tenantId, store);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 
