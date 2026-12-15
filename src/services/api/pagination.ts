@@ -90,8 +90,9 @@ export function normalizePaginatedList<T>(
   const meta = extractMeta(payload);
 
   const total =
-    getNumberField(meta, ["total", "totalElements", "count"]) ??
-    getNumberField(payload, ["total", "totalElements", "count"]) ??
+    // `totalItems` é o campo do contrato do StockFlow-api (PaginationMeta).
+    getNumberField(meta, ["totalItems", "total", "totalElements", "count"]) ??
+    getNumberField(payload, ["totalItems", "total", "totalElements", "count"]) ??
     list.length;
 
   const page =

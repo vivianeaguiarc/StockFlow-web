@@ -40,6 +40,9 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      - name: API types up to date
+        run: npm run api:types:check
+
       - name: Test
         run: npm run test
 

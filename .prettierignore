@@ -5,3 +5,7 @@ build
 .vercel
 coverage
 .env*
+
+# Contrato OpenAPI e tipos gerados (conteúdo exato do gerador)
+openapi/stockflow-api.json
+src/types/api/stockflow-api.d.ts

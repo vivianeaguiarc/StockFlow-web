@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { extractApiErrorMessage, unwrapApiData } from "@/services/api/api-response";
 import { normalizePaginatedList } from "@/services/api/pagination";
+import type { components } from "@/types/api/stockflow-api";
 
 type Item = { id: string };
 
@@ -10,6 +11,25 @@ function normalizeItem(value: unknown): Item {
 }
 
 describe("normalizePaginatedList", () => {
+  it("lê o envelope paginado do contrato do StockFlow-api (totalItems)", () => {
+    const pagination: components["schemas"]["PaginationMeta"] = {
+      page: 2,
+      limit: 10,
+      totalItems: 95,
+      totalPages: 10,
+      hasNextPage: true,
+      hasPreviousPage: true,
+    };
+
+    const result = normalizePaginatedList(
+      { success: true, message: "ok", data: [{ id: "a" }], pagination },
+      normalizeItem,
+      {},
+    );
+
+    expect(result).toEqual({ data: [{ id: "a" }], total: 95, page: 2, limit: 10, totalPages: 10 });
+  });
+
   it("aceita array direto e usa o tamanho como total", () => {
     const result = normalizePaginatedList([{ id: 1 }, { id: 2 }], normalizeItem, {
       filters: { page: 3, limit: 10 },
