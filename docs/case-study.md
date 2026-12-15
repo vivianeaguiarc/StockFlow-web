@@ -189,7 +189,7 @@ Documentação de integração: [`frontend-backend-integration.md`](./frontend-b
 | --------------------- | -------------------------------------------------------------------------- |
 | JWT + sessão          | `AuthProvider`, interceptors, `clearSession()` com locale no redirect      |
 | Multi-tenant          | `TenantProvider`, `X-Tenant-Id`, query keys com `activeTenantId`           |
-| Demo sem API          | Fixtures em `src/demo/`, hooks demo-aware, botão na tela de login          |
+| Demo sem API          | Repositórios API/demo escolhidos num único Provider; CRUD em memória       |
 | Notificações estáveis | Snapshot read-only + seed em `useEffect` (sem dispatch no `getSnapshot`)   |
 | Performance dashboard | `dynamic()` para Recharts; grids responsivos no mobile                     |
 | Hardening produção    | Headers OWASP/CSP, `SafeErrorMessage`, sanitização Sentry                  |

@@ -9,7 +9,7 @@ export { filterByTenant } from "./filter-by-tenant";
 export type { DemoTenantData } from "./get-demo-data-by-tenant";
 export { getDemoDataByTenant } from "./get-demo-data-by-tenant";
 export { buildDemoStockMovements, DEMO_STOCK_MOVEMENTS, getDemoStockMovements } from "./inventory";
-export { isDemoAuthEnvEnabled, shouldUseDemoData } from "./is-demo-enabled";
+export { isDemoAuthEnvEnabled } from "./is-demo-enabled";
 export { resolveDemoLocale } from "./locale";
 export { buildDemoProducts, DEMO_PRODUCTS, getDemoProductById, getDemoProducts } from "./products";
 export { DEMO_PROFILE } from "./profile";

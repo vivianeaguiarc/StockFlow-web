@@ -1,3 +1,4 @@
+import type { DemoStore } from "@/demo/demo-store";
 import { buildDemoStockMovements } from "@/demo/inventory";
 import { resolveDemoLocale } from "@/demo/locale";
 import {
@@ -97,8 +98,10 @@ function localizeRecentActivities(
   response: DashboardResponse,
   locale: AppLocale,
   tenantId?: string,
+  store?: DemoStore,
 ): DashboardResponse {
-  const movements = buildDemoStockMovements(locale, tenantId);
+  const movements = buildDemoStockMovements(locale, tenantId, store);
+  const products = buildDemoProducts(locale, tenantId, store);
   const productFallback = getDemoMisc("product", locale);
 
   return {
@@ -131,18 +134,22 @@ function localizeRecentActivities(
       };
     }),
     stockAlerts: response.stockAlerts.map((alert) => {
-      const product = buildDemoProducts(locale, tenantId).find((item) => item.id === alert.id);
+      const product = products.find((item) => item.id === alert.id);
       return product ? { ...alert, productName: product.name } : alert;
     }),
   };
 }
 
-export function getDemoDashboardMetrics(locale?: string, tenantId?: string): DashboardResponse {
+export function getDemoDashboardMetrics(
+  locale?: string,
+  tenantId?: string,
+  store?: DemoStore,
+): DashboardResponse {
   const resolvedLocale = resolveDemoLocale(locale);
   const resolvedTenantId = tenantId ?? DEFAULT_DEMO_TENANT_ID;
-  const products = buildDemoProducts(resolvedLocale, resolvedTenantId);
-  const categories = buildDemoCategories(resolvedLocale, resolvedTenantId);
-  const movements = buildDemoStockMovements(resolvedLocale, resolvedTenantId);
+  const products = buildDemoProducts(resolvedLocale, resolvedTenantId, store);
+  const categories = buildDemoCategories(resolvedLocale, resolvedTenantId, store);
+  const movements = buildDemoStockMovements(resolvedLocale, resolvedTenantId, store);
   const stockAlerts = buildStockAlerts(products).slice(0, 8);
   const recentMovements = movements.slice(0, 8);
 
@@ -156,5 +163,5 @@ export function getDemoDashboardMetrics(locale?: string, tenantId?: string): Das
     executive: buildExecutiveDashboardData(products, movements),
   };
 
-  return localizeRecentActivities(base, resolvedLocale, resolvedTenantId);
+  return localizeRecentActivities(base, resolvedLocale, resolvedTenantId, store);
 }

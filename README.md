@@ -222,9 +222,9 @@ src/
 ├── app/              # Rotas Next.js (App Router)
 ├── components/       # Design System, layout, feedback
 ├── features/         # Módulos de negócio (auth, dashboard, products…)
-├── providers/        # Theme, Auth, Query, Toast, Tenant
-├── services/         # HTTP client, sessão, realtime
-├── demo/             # Fixtures do modo demo por tenant
+├── providers/        # Theme, Auth, Query, Toast, Tenant, repositórios de dados
+├── services/         # HTTP client, sessão, realtime, repositórios (API/demo)
+├── demo/             # Fixtures e repositórios do modo demo por tenant
 ├── hooks/            # Hooks compartilhados
 ├── i18n/             # Locales, mensagens, routing
 └── styles/           # Tokens e estilos globais

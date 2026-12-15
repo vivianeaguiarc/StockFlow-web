@@ -6,10 +6,10 @@ import { showApiError, showSuccess, TOAST_MESSAGES } from "@/components/feedback
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { productKeys } from "@/features/products/constants/query-keys";
-import { productService } from "@/features/products/services/product-service";
 import type { ProductResponse, UpdateProductDTO } from "@/features/products/types/product";
 import { getProductErrorMessage } from "@/features/products/utils/product-error";
 import type { NormalizedApiError } from "@/services/api";
+import { useRepositories } from "@/services/repositories";
 
 type UpdateProductVariables = {
   id: string;
@@ -18,9 +18,10 @@ type UpdateProductVariables = {
 
 export function useUpdateProduct() {
   const queryClient = useQueryClient();
+  const { products } = useRepositories();
 
   return useMutation<ProductResponse, NormalizedApiError, UpdateProductVariables>({
-    mutationFn: ({ id, payload }) => productService.update(id, payload),
+    mutationFn: ({ id, payload }) => products.update(id, payload),
     onSuccess: (product, { id }) => {
       void queryClient.invalidateQueries({ queryKey: productKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.detail(id) });
