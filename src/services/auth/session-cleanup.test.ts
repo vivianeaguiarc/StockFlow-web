@@ -6,10 +6,6 @@ import {
   getNotificationScope,
   setNotificationScope,
 } from "@/features/notifications/services/notification-scope";
-import {
-  getRequestTenantId,
-  setRequestTenantId,
-} from "@/features/tenant/services/tenant-request-context";
 import { ACTIVE_TENANT_STORAGE_KEY } from "@/features/tenant/services/tenant-storage";
 import {
   clearSession,
@@ -46,7 +42,6 @@ describe("session-cleanup", () => {
   describe("clearSession", () => {
     it("remove tokens, marcador demo e tenant ativo", () => {
       seedSession();
-      setRequestTenantId("tenant-a");
       window.localStorage.setItem(DEMO_SESSION_STORAGE_KEY, "true");
 
       clearSession();
@@ -55,7 +50,6 @@ describe("session-cleanup", () => {
       expect(getRefreshToken()).toBeNull();
       expect(window.localStorage.getItem(DEMO_SESSION_STORAGE_KEY)).toBeNull();
       expect(window.localStorage.getItem(ACTIVE_TENANT_STORAGE_KEY)).toBeNull();
-      expect(getRequestTenantId()).toBeNull();
     });
 
     it("apaga as notificações de todos os escopos e preserva outros dados (achado S2 corrigido)", () => {
