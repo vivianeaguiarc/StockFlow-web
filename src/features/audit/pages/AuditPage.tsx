@@ -10,17 +10,28 @@ import { AuditTableCard } from "@/features/audit/components/AuditTable";
 import { useAuditFilters } from "@/features/audit/hooks/use-audit-filters";
 import { useAuditLogs } from "@/features/audit/hooks/use-audit-logs";
 import type { AuditLog } from "@/features/audit/types/audit";
+import { AUDIT_SORT } from "@/features/audit/types/audit-filters";
 import { getAuditTotalPages } from "@/features/audit/utils/audit-format";
 import { Can } from "@/features/auth/components/Can";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
 import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildAuditExportSheet } from "@/features/export/utils/map-audit-export";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useServerSorting } from "@/hooks/use-server-sorting";
 import { useRepositories } from "@/services/repositories";
 
 export function AuditPage() {
-  const { filters, setPage, setLimit, setAction, setEntity, resetFilters, hasActiveFilters } =
-    useAuditFilters();
+  const {
+    filters,
+    setPage,
+    setLimit,
+    setAction,
+    setEntity,
+    setSort,
+    resetFilters,
+    hasActiveFilters,
+  } = useAuditFilters();
+  const sorting = useServerSorting(filters, AUDIT_SORT, setSort);
 
   const { data, isLoading, isFetching, isError, error, refetch } = useAuditLogs(filters);
   const t = useTranslations("audit");
@@ -79,6 +90,7 @@ export function AuditPage() {
         hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
         onResetFilters={resetFilters}
+        sorting={sorting}
         onViewDetails={setSelectedLog}
         footer={
           <AuditPagination

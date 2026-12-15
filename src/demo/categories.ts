@@ -4,8 +4,9 @@ import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoCategoryCopy } from "@/demo/messages";
 import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Category } from "@/features/categories/types/category";
-import type { CategoryFilters } from "@/features/categories/types/category-filters";
+import { CATEGORY_SORT, type CategoryFilters } from "@/features/categories/types/category-filters";
 import type { AppLocale } from "@/i18n/config";
+import { sortByField } from "@/utils/list-sort";
 
 import { normalizeSearch, paginate } from "./paginate";
 
@@ -112,7 +113,14 @@ export function filterDemoCategories(
     items = items.filter((category) => category.status === filters.status);
   }
 
-  return items;
+  return sortByField(
+    items,
+    {
+      sortBy: filters?.sortBy ?? CATEGORY_SORT.defaultSort.sortBy,
+      sortOrder: filters?.sortOrder ?? CATEGORY_SORT.defaultSort.sortOrder,
+    },
+    (category, field) => category[field],
+  );
 }
 
 export function getDemoCategories(

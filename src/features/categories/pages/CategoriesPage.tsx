@@ -15,11 +15,13 @@ import { EditCategoryDialog } from "@/features/categories/components/EditCategor
 import { useCategories } from "@/features/categories/hooks/use-categories";
 import { useCategoryFilters } from "@/features/categories/hooks/use-category-filters";
 import type { Category } from "@/features/categories/types/category";
+import { CATEGORY_SORT } from "@/features/categories/types/category-filters";
 import { getTotalPages } from "@/features/categories/utils/category-list";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
 import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildCategoriesExportSheet } from "@/features/export/utils/map-categories-export";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useServerSorting } from "@/hooks/use-server-sorting";
 import { useRepositories } from "@/services/repositories";
 
 export function CategoriesPage() {
@@ -30,6 +32,7 @@ export function CategoriesPage() {
     setPage,
     setLimit,
     setStatus,
+    setSort,
     resetFilters,
     hasActiveFilters,
   } = useCategoryFilters();
@@ -42,6 +45,7 @@ export function CategoriesPage() {
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
 
   const categories = data?.data ?? [];
+  const sorting = useServerSorting(filters, CATEGORY_SORT, setSort);
 
   const { categories: categoryRepository } = useRepositories();
   const loadExportSheet = useCallback(async () => {
@@ -114,6 +118,7 @@ export function CategoriesPage() {
         hasActiveFilters={hasActiveFilters}
         onRetry={() => void refetch()}
         onResetFilters={resetFilters}
+        sorting={sorting}
         onEdit={hasPermission("categories:update") ? setEditingCategory : undefined}
         onDelete={hasPermission("categories:delete") ? setDeletingCategory : undefined}
         footer={

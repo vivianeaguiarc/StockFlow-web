@@ -10,9 +10,11 @@ import {
   parseProductFiltersFromSearchParams,
   type ProductFilters,
   productFiltersToSearchParams,
+  type ProductSortField,
 } from "@/features/products/types/product-filters";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePathname, useRouter } from "@/i18n/routing";
+import type { ListSort } from "@/utils/list-sort";
 
 type UseProductFiltersOptions = {
   syncWithUrl?: boolean;
@@ -113,10 +115,22 @@ export function useProductFilters(options: UseProductFiltersOptions = {}) {
     [replaceFilters, urlFilters],
   );
 
+  const setSort = useCallback(
+    (sort: ListSort<ProductSortField>) => {
+      replaceFilters({ ...urlFilters, ...sort, page: 1 });
+    },
+    [replaceFilters, urlFilters],
+  );
+
+  // Limpar filtros mantém a ordenação escolhida: ela não é um filtro.
   const resetFilters = useCallback(() => {
     setSearchInput("");
-    replaceFilters(createDefaultProductFilters());
-  }, [replaceFilters]);
+    replaceFilters({
+      ...createDefaultProductFilters(),
+      sortBy: urlFilters.sortBy,
+      sortOrder: urlFilters.sortOrder,
+    });
+  }, [replaceFilters, urlFilters.sortBy, urlFilters.sortOrder]);
 
   const hasActiveFilters = useMemo(() => hasActiveProductFilters(filters), [filters]);
 
@@ -128,6 +142,7 @@ export function useProductFilters(options: UseProductFiltersOptions = {}) {
     setLimit,
     setStatus,
     setCategoryId,
+    setSort,
     resetFilters,
     hasActiveFilters,
   };

@@ -4,11 +4,11 @@ import {
   type ColumnDef,
   flexRender,
   getCoreRowModel,
-  getSortedRowModel,
   type SortingState,
+  type Updater,
   useReactTable,
 } from "@tanstack/react-table";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useCallback, useMemo } from "react";
 
 import {
   Alert,
@@ -46,6 +46,25 @@ export type DataTableErrorState = {
   onRetry?: () => void;
 };
 
+/**
+ * Ordenação feita no servidor. As listagens são paginadas na API: ordenar no
+ * navegador reorganizaria só a página na tela, dando a impressão de ordenar
+ * tudo. Sem esta prop, nenhuma coluna é ordenável.
+ */
+export type DataTableSorting = {
+  state: SortingState;
+  onChange: (state: SortingState) => void;
+  /** Ids das colunas que a API sabe ordenar (`sortBy`). */
+  sortableColumnIds: readonly string[];
+};
+
+function getColumnId<TData>(column: ColumnDef<TData, unknown>): string | undefined {
+  if (column.id) return column.id;
+  return "accessorKey" in column && typeof column.accessorKey === "string"
+    ? column.accessorKey
+    : undefined;
+}
+
 export type DataTableProps<TData> = {
   data: TData[];
   columns: ColumnDef<TData, unknown>[];
@@ -57,6 +76,7 @@ export type DataTableProps<TData> = {
   skeletonRowCount?: number;
   className?: string;
   getRowId?: (row: TData, index: number) => string;
+  sorting?: DataTableSorting;
 };
 
 function getAlignClassName(align?: "left" | "right" | "center") {
@@ -115,16 +135,38 @@ export function DataTable<TData>({
   skeletonRowCount = 6,
   className,
   getRowId,
+  sorting,
 }: DataTableProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
+  const tableColumns = useMemo(() => {
+    if (!sorting) return columns;
+
+    return columns.map((column) => {
+      const id = getColumnId(column);
+      return id && sorting.sortableColumnIds.includes(id)
+        ? column
+        : { ...column, enableSorting: false };
+    });
+  }, [columns, sorting]);
+
+  const handleSortingChange = useCallback(
+    (updater: Updater<SortingState>) => {
+      if (!sorting) return;
+      sorting.onChange(typeof updater === "function" ? updater(sorting.state) : updater);
+    },
+    [sorting],
+  );
 
   const table = useReactTable({
     data,
-    columns,
-    state: { sorting },
-    onSortingChange: setSorting,
+    columns: tableColumns,
+    state: { sorting: sorting?.state ?? [] },
+    onSortingChange: handleSortingChange,
+    manualSorting: true,
+    enableSorting: Boolean(sorting),
+    // Sempre há uma ordem no servidor: o clique alterna asc/desc em vez de "sem ordem".
+    enableSortingRemoval: false,
+    enableMultiSort: false,
     getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getRowId,
   });
 

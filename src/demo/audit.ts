@@ -6,8 +6,9 @@ import { buildDemoProducts } from "@/demo/products";
 import { DEMO_PROFILE } from "@/demo/profile";
 import type { AuditLog, AuditLogResponse } from "@/features/audit/types/audit";
 import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
-import type { AuditFilters } from "@/features/audit/types/audit-filters";
+import { AUDIT_SORT, type AuditFilters } from "@/features/audit/types/audit-filters";
 import type { AppLocale } from "@/i18n/config";
+import { sortByField } from "@/utils/list-sort";
 
 import { paginate } from "./paginate";
 
@@ -264,7 +265,15 @@ export function filterDemoAuditLogs(
     items = items.filter((log) => log.entity === filters.entity);
   }
 
-  return items;
+  return sortByField(
+    items,
+    {
+      sortBy: filters?.sortBy ?? AUDIT_SORT.defaultSort.sortBy,
+      sortOrder: filters?.sortOrder ?? AUDIT_SORT.defaultSort.sortOrder,
+    },
+    // Datas ISO comparam bem como texto.
+    (log, field) => log[field],
+  );
 }
 
 export function getDemoAuditLogs(

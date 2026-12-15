@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
   DataTable,
+  type DataTableSorting,
 } from "@/components/ui";
 import { useProductColumns } from "@/features/products/components/product-columns";
 import type { Product } from "@/features/products/types/product";
@@ -29,6 +30,8 @@ export type ProductTableProps = {
   onEdit?: (product: Product) => void;
   onDelete?: (product: Product) => void;
   className?: string;
+  /** Ordenação no servidor; sem ela, nenhuma coluna é ordenável. */
+  sorting?: DataTableSorting;
 };
 
 function ProductEmptyIcon() {
@@ -56,6 +59,7 @@ export function ProductTable({
   onEdit,
   onDelete,
   className,
+  sorting,
 }: ProductTableProps) {
   const t = useTranslations("products");
   const tTable = useTranslations("common.table");
@@ -64,6 +68,7 @@ export function ProductTable({
   return (
     <DataTable
       className={className}
+      sorting={sorting}
       data={products}
       columns={columns}
       isLoading={isLoading}
@@ -103,6 +108,7 @@ export function ProductTableCard({
   onDelete,
   total,
   footer,
+  sorting,
 }: ProductTableProps & { total?: number; footer?: ReactNode }) {
   const t = useTranslations("products");
   const tTable = useTranslations("common.table");
@@ -139,6 +145,7 @@ export function ProductTableCard({
           hasActiveFilters={hasActiveFilters}
           onRetry={onRetry}
           onResetFilters={onResetFilters}
+          sorting={sorting}
           onEdit={onEdit}
           onDelete={onDelete}
         />

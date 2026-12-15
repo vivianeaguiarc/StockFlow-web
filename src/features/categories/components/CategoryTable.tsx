@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
   DataTable,
+  type DataTableSorting,
 } from "@/components/ui";
 import { useCategoryColumns } from "@/features/categories/components/category-columns";
 import type { Category } from "@/features/categories/types/category";
@@ -29,6 +30,8 @@ export type CategoryTableProps = {
   onEdit?: (category: Category) => void;
   onDelete?: (category: Category) => void;
   className?: string;
+  /** Ordenação no servidor; sem ela, nenhuma coluna é ordenável. */
+  sorting?: DataTableSorting;
 };
 
 function CategoryEmptyIcon() {
@@ -56,6 +59,7 @@ export function CategoryTable({
   onEdit,
   onDelete,
   className,
+  sorting,
 }: CategoryTableProps) {
   const t = useTranslations("categories");
   const tTable = useTranslations("common.table");
@@ -64,6 +68,7 @@ export function CategoryTable({
   return (
     <DataTable
       className={className}
+      sorting={sorting}
       data={categories}
       columns={columns}
       isLoading={isLoading}
@@ -103,6 +108,7 @@ export function CategoryTableCard({
   onDelete,
   total,
   footer,
+  sorting,
 }: CategoryTableProps & { total?: number; footer?: ReactNode }) {
   const t = useTranslations("categories");
   const tTable = useTranslations("common.table");
@@ -139,6 +145,7 @@ export function CategoryTableCard({
           hasActiveFilters={hasActiveFilters}
           onRetry={onRetry}
           onResetFilters={onResetFilters}
+          sorting={sorting}
           onEdit={onEdit}
           onDelete={onDelete}
         />

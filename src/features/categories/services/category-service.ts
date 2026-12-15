@@ -9,7 +9,7 @@ import type {
   CreateCategoryDTO,
   UpdateCategoryDTO,
 } from "@/features/categories/types/category";
-import type { CategoryFilters } from "@/features/categories/types/category-filters";
+import { CATEGORY_SORT, type CategoryFilters } from "@/features/categories/types/category-filters";
 import { apiClient, normalizePaginatedList, unwrapApiData } from "@/services/api";
 import type { components, paths } from "@/types/api/stockflow-api";
 
@@ -80,13 +80,16 @@ function normalizeCategoryResponse(data: unknown): CategoryResponse {
 }
 
 export function buildCategoryQueryParams(filters?: CategoryFilters): ApiListCategoriesQuery {
-  if (!filters) return {};
-
   const params: ApiListCategoriesQuery = {
-    page: filters.page,
-    // Categorias paginam com `pageSize` (produtos e movimentações usam `limit`).
-    pageSize: filters.limit,
+    sortBy: filters?.sortBy ?? CATEGORY_SORT.defaultSort.sortBy,
+    sortOrder: filters?.sortOrder ?? CATEGORY_SORT.defaultSort.sortOrder,
   };
+
+  if (!filters) return params;
+
+  params.page = filters.page;
+  // Categorias paginam com `pageSize` (produtos e movimentações usam `limit`).
+  params.pageSize = filters.limit;
 
   if (filters.search?.trim()) params.search = filters.search.trim();
   if (filters.status) params.status = STATUS_TO_API[filters.status];

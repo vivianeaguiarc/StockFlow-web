@@ -72,7 +72,16 @@ describe("buildProductQueryParams", () => {
       limit: 10,
       name: "note",
       categoryId: "cat-1",
+      sortBy: "name",
+      sortOrder: "asc",
     });
+  });
+
+  it("sempre envia a ordenação: sem ela a API devolve os nomes de Z a A", () => {
+    expect(buildProductQueryParams()).toEqual({ sortBy: "name", sortOrder: "asc" });
+    expect(
+      buildProductQueryParams({ ...base, sortBy: "quantity", sortOrder: "desc" }),
+    ).toMatchObject({ sortBy: "quantity", sortOrder: "desc" });
   });
 
   it("traduz o status para os filtros active e lowStock da API", () => {

@@ -9,7 +9,7 @@ import type {
   ProductResponse,
   UpdateProductDTO,
 } from "@/features/products/types/product";
-import type { ProductFilters } from "@/features/products/types/product-filters";
+import { PRODUCT_SORT, type ProductFilters } from "@/features/products/types/product-filters";
 import { deriveProductStatus } from "@/features/products/utils/product-status";
 import { apiClient, normalizePaginatedList, unwrapApiData } from "@/services/api";
 import type { components, paths } from "@/types/api/stockflow-api";
@@ -76,12 +76,16 @@ function normalizeProductResponse(data: unknown): ProductResponse {
 }
 
 export function buildProductQueryParams(filters?: ProductFilters): ApiListProductsQuery {
-  if (!filters) return {};
-
+  // Sempre envia a ordenação: sem ela a API devolve os nomes de Z a A.
   const params: ApiListProductsQuery = {
-    page: filters.page,
-    limit: filters.limit,
+    sortBy: filters?.sortBy ?? PRODUCT_SORT.defaultSort.sortBy,
+    sortOrder: filters?.sortOrder ?? PRODUCT_SORT.defaultSort.sortOrder,
   };
+
+  if (!filters) return params;
+
+  params.page = filters.page;
+  params.limit = filters.limit;
 
   // A API busca por nome (parcial, sem diferenciar maiúsculas). SKU tem filtro próprio.
   if (filters.search?.trim()) params.name = filters.search.trim();

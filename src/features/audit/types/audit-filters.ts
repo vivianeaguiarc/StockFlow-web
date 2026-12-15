@@ -1,5 +1,19 @@
 import { AUDIT_ACTION_VALUES, AUDIT_ENTITY_VALUES } from "@/features/audit/constants/audit-labels";
 import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
+import {
+  type ListSortConfig,
+  parseListSort,
+  type SortOrder,
+  writeListSort,
+} from "@/utils/list-sort";
+
+/** Colunas que a API ordena (`sortBy`); o usuário ela não ordena. */
+export type AuditSortField = "createdAt" | "action" | "entity";
+
+export const AUDIT_SORT: ListSortConfig<AuditSortField> = {
+  fields: ["createdAt", "action", "entity"],
+  defaultSort: { sortBy: "createdAt", sortOrder: "desc" },
+};
 
 /**
  * Só os filtros que `GET /v1/audit/logs` aceita. A API não filtra por período
@@ -10,6 +24,8 @@ export type AuditFilters = {
   limit: number;
   action?: AuditAction;
   entity?: Exclude<AuditEntity, "OTHER">;
+  sortBy?: AuditSortField;
+  sortOrder?: SortOrder;
 };
 
 export const DEFAULT_AUDIT_LIMIT = 10;
@@ -46,6 +62,7 @@ export function parseAuditFiltersFromSearchParams(searchParams: URLSearchParams)
   const filters: AuditFilters = {
     page: parsePositiveInt(searchParams.get("page"), 1),
     limit: parsePositiveInt(searchParams.get("limit"), DEFAULT_AUDIT_LIMIT),
+    ...parseListSort(searchParams, AUDIT_SORT),
   };
 
   const action = parseEnumValue(searchParams.get("action"), AUDIT_ACTION_VALUES);
@@ -64,6 +81,7 @@ export function auditFiltersToSearchParams(filters: AuditFilters): URLSearchPara
   if (filters.limit !== DEFAULT_AUDIT_LIMIT) params.set("limit", String(filters.limit));
   if (filters.action) params.set("action", filters.action);
   if (filters.entity) params.set("entity", filters.entity);
+  writeListSort(params, filters, AUDIT_SORT);
 
   return params;
 }
@@ -73,6 +91,8 @@ export function serializeAuditFilters(filters: AuditFilters): AuditFilters {
 
   serialized.page = filters.page;
   serialized.limit = filters.limit;
+  serialized.sortBy = filters.sortBy ?? AUDIT_SORT.defaultSort.sortBy;
+  serialized.sortOrder = filters.sortOrder ?? AUDIT_SORT.defaultSort.sortOrder;
 
   if (filters.action) serialized.action = filters.action;
   if (filters.entity) serialized.entity = filters.entity;
