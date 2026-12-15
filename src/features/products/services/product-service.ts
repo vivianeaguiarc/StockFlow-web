@@ -1,180 +1,156 @@
+import { z } from "zod";
+
 import { API_PATHS } from "@/constants/api-paths";
 import type {
   CreateProductDTO,
   Product,
+  ProductEditableStatus,
   ProductListResponse,
   ProductResponse,
   ProductStatus,
   UpdateProductDTO,
 } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
-import { apiClient, normalizePaginatedList } from "@/services/api";
+import { apiClient, normalizePaginatedList, unwrapApiData } from "@/services/api";
+import type { components, paths } from "@/types/api/stockflow-api";
 
-function normalizeStatus(value: unknown): ProductStatus {
-  if (typeof value !== "string") return "active";
+type ApiProduct = components["schemas"]["Product"];
+type ApiCreateProduct = components["schemas"]["CreateProductRequest"];
+type ApiUpdateProduct = components["schemas"]["UpdateProductRequest"];
+type ApiListProductsQuery = NonNullable<paths["/api/v1/products"]["get"]["parameters"]["query"]>;
 
-  const normalized = value.toLowerCase().replace(/-/g, "_");
+/** Validação da resposta: campo fora do contrato falha de forma explícita, sem valor padrão. */
+const apiProductSchema = z.object({
+  id: z.string().min(1),
+  companyId: z.string().optional(),
+  categoryId: z.string().nullish(),
+  supplierId: z.string().nullish(),
+  name: z.string().trim().min(1),
+  description: z.string().nullish(),
+  sku: z.string().trim().min(1),
+  barcode: z.string().nullish(),
+  price: z.number().nonnegative(),
+  quantity: z.number().int().nonnegative(),
+  minimumStock: z.number().int().nonnegative(),
+  active: z.boolean(),
+  createdAt: z.string().optional(),
+  updatedAt: z.string().optional(),
+}) satisfies z.ZodType<ApiProduct>;
 
-  switch (normalized) {
-    case "inactive":
-    case "inativo":
-    case "disabled":
-      return "inactive";
-    case "out_of_stock":
-    case "outofstock":
-    case "sem_estoque":
-      return "out_of_stock";
-    case "low_stock":
-    case "lowstock":
-    case "estoque_baixo":
-      return "low_stock";
-    case "active":
-    case "ativo":
-    default:
-      return "active";
-  }
-}
-
-function getCategoryName(raw: Record<string, unknown>): string {
-  if (typeof raw.category === "string" && raw.category.trim()) {
-    return raw.category;
-  }
-
-  if (raw.category && typeof raw.category === "object") {
-    const category = raw.category as { name?: unknown };
-    if (typeof category.name === "string" && category.name.trim()) {
-      return category.name;
-    }
-  }
-
-  if (typeof raw.categoryName === "string" && raw.categoryName.trim()) {
-    return raw.categoryName;
-  }
-
-  return "—";
-}
-
-function getNumericField(raw: Record<string, unknown>, keys: string[]): number {
-  for (const key of keys) {
-    const value = raw[key];
-
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) {
-      return Number(value);
-    }
-  }
-
-  return 0;
-}
-
-function getQuantity(raw: Record<string, unknown>): number {
-  return getNumericField(raw, ["quantity", "stock", "stockQuantity", "amount"]);
+/**
+ * O backend persiste apenas `active`. "Sem estoque" e "estoque baixo" são
+ * derivados com a mesma regra do filtro `lowStock` da API
+ * (`quantity <= minimumStock`), para que tabela e filtro concordem.
+ */
+export function deriveProductStatus(product: {
+  active: boolean;
+  quantity: number;
+  minimumStock: number;
+}): ProductStatus {
+  if (!product.active) return "inactive";
+  if (product.quantity === 0) return "out_of_stock";
+  if (product.quantity <= product.minimumStock) return "low_stock";
+  return "active";
 }
 
 function normalizeProduct(data: unknown): Product {
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de produto inválido retornado pela API.");
+  const result = apiProductSchema.safeParse(data);
+
+  if (!result.success) {
+    throw new Error(`Produto fora do contrato da API: ${z.prettifyError(result.error)}`);
   }
 
-  const raw = data as Record<string, unknown>;
-
-  const id = raw.id ?? raw.productId;
-  const name = raw.name ?? raw.productName;
-  const sku = raw.sku ?? raw.code;
-
-  if (typeof id !== "string" && typeof id !== "number") {
-    throw new Error("Produto sem identificador válido.");
-  }
-
-  if (typeof name !== "string" || !name.trim()) {
-    throw new Error("Produto sem nome válido.");
-  }
-
-  if (typeof sku !== "string" || !sku.trim()) {
-    throw new Error("Produto sem SKU válido.");
-  }
-
-  const categoryId =
-    typeof raw.categoryId === "string"
-      ? raw.categoryId
-      : raw.category && typeof raw.category === "object"
-        ? ((raw.category as { id?: unknown }).id as string | undefined)
-        : undefined;
-
-  const description =
-    typeof raw.description === "string" && raw.description.trim()
-      ? raw.description.trim()
-      : undefined;
-
-  const minQuantity = getNumericField(raw, [
-    "minQuantity",
-    "min_quantity",
-    "minimumQuantity",
-    "minimumStock",
-    "minimum_stock",
-  ]);
-  const price = getNumericField(raw, ["price", "unitPrice", "salePrice", "unit_price"]);
+  const product = result.data;
 
   return {
-    id: String(id),
-    name: name.trim(),
-    sku: sku.trim(),
-    description,
-    category: getCategoryName(raw),
-    quantity: getQuantity(raw),
-    minQuantity,
-    price,
-    status: normalizeStatus(raw.status),
-    categoryId,
-    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : undefined,
-    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : undefined,
+    id: product.id,
+    name: product.name,
+    sku: product.sku,
+    description: product.description?.trim() || undefined,
+    categoryId: product.categoryId ?? undefined,
+    quantity: product.quantity,
+    minQuantity: product.minimumStock,
+    price: product.price,
+    status: deriveProductStatus(product),
+    createdAt: product.createdAt,
+    updatedAt: product.updatedAt,
   };
 }
 
 function normalizeProductList(data: unknown, filters?: ProductFilters): ProductListResponse {
   return normalizePaginatedList(data, normalizeProduct, {
     filters,
-    listKeys: ["data", "items", "content", "products"],
+    listKeys: ["data"],
     errorLabel: "produtos",
   });
 }
 
 function normalizeProductResponse(data: unknown): ProductResponse {
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de produto inválido retornado pela API.");
-  }
-
-  const payload = data as { data?: unknown; product?: unknown };
-  const product = payload.data ?? payload.product ?? data;
-
-  return normalizeProduct(product);
+  return normalizeProduct(unwrapApiData(data));
 }
 
-function buildProductQueryParams(filters?: ProductFilters): Record<string, string | number> {
+export function buildProductQueryParams(filters?: ProductFilters): ApiListProductsQuery {
   if (!filters) return {};
 
-  const params: Record<string, string | number> = {
+  const params: ApiListProductsQuery = {
     page: filters.page,
     limit: filters.limit,
   };
 
-  if (filters.search?.trim()) params.search = filters.search.trim();
-  if (filters.status) params.status = filters.status;
+  // A API busca por nome (parcial, sem diferenciar maiúsculas). SKU tem filtro próprio.
+  if (filters.search?.trim()) params.name = filters.search.trim();
   if (filters.categoryId?.trim()) params.categoryId = filters.categoryId.trim();
-  if (filters.minStock !== undefined) params.minStock = filters.minStock;
-  if (filters.maxStock !== undefined) params.maxStock = filters.maxStock;
+
+  switch (filters.status) {
+    case "active":
+      params.active = true;
+      break;
+    case "inactive":
+      params.active = false;
+      break;
+    case "low_stock":
+      // Mesma regra de `deriveProductStatus`: inclui os sem estoque (0 <= mínimo).
+      params.active = true;
+      params.lowStock = true;
+      break;
+    case "out_of_stock":
+    case undefined:
+      // "Sem estoque" não tem filtro na API e não é oferecido na interface.
+      break;
+  }
 
   return params;
 }
 
-function mapProductWritePayload<T extends CreateProductDTO | UpdateProductDTO>(payload: T) {
-  const mapped: Record<string, unknown> = { ...payload };
+function toApiActive(status: ProductEditableStatus): boolean {
+  return status === "active";
+}
 
-  if (payload.quantity !== undefined) mapped.stockQuantity = payload.quantity;
-  if (payload.minQuantity !== undefined) mapped.minimumStock = payload.minQuantity;
-  if (payload.price !== undefined) mapped.unitPrice = payload.price;
+export function toCreateProductRequest(payload: CreateProductDTO): ApiCreateProduct {
+  return {
+    name: payload.name,
+    sku: payload.sku,
+    ...(payload.description ? { description: payload.description } : {}),
+    categoryId: payload.categoryId,
+    price: payload.price,
+    quantity: payload.quantity,
+    minimumStock: payload.minQuantity,
+    active: toApiActive(payload.status),
+  };
+}
 
-  return mapped;
+/** Sem `quantity`: o estoque só muda por movimentação (o backend responde 422). */
+export function toUpdateProductRequest(payload: UpdateProductDTO): ApiUpdateProduct {
+  return {
+    ...(payload.name !== undefined ? { name: payload.name } : {}),
+    ...(payload.sku !== undefined ? { sku: payload.sku } : {}),
+    // Texto vazio limpa a descrição; `undefined` mantém a atual.
+    ...(payload.description !== undefined ? { description: payload.description } : {}),
+    ...(payload.categoryId !== undefined ? { categoryId: payload.categoryId } : {}),
+    ...(payload.price !== undefined ? { price: payload.price } : {}),
+    ...(payload.minQuantity !== undefined ? { minimumStock: payload.minQuantity } : {}),
+    ...(payload.status !== undefined ? { active: toApiActive(payload.status) } : {}),
+  };
 }
 
 export const productService = {
@@ -191,14 +167,14 @@ export const productService = {
   },
 
   async create(payload: CreateProductDTO): Promise<ProductResponse> {
-    const { data } = await apiClient.post(API_PATHS.products, mapProductWritePayload(payload));
+    const { data } = await apiClient.post(API_PATHS.products, toCreateProductRequest(payload));
     return normalizeProductResponse(data);
   },
 
   async update(id: string, payload: UpdateProductDTO): Promise<ProductResponse> {
     const { data } = await apiClient.patch(
       `${API_PATHS.products}/${id}`,
-      mapProductWritePayload(payload),
+      toUpdateProductRequest(payload),
     );
     return normalizeProductResponse(data);
   },

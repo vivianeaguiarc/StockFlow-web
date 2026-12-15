@@ -16,7 +16,7 @@ import {
 import { ProductForm } from "@/features/products/components/ProductForm";
 import { useUpdateProduct } from "@/features/products/hooks/use-update-product";
 import {
-  formValuesToCreatePayload,
+  formValuesToUpdatePayload,
   type ProductFormValues,
   productToFormValues,
 } from "@/features/products/schemas/product-schema";
@@ -53,7 +53,7 @@ export function EditProductDialog({ product, open, onOpenChange }: EditProductDi
     mutate(
       {
         id: product.id,
-        payload: formValuesToCreatePayload(values),
+        payload: formValuesToUpdatePayload(values),
       },
       {
         onSuccess: () => {
@@ -88,7 +88,8 @@ export function EditProductDialog({ product, open, onOpenChange }: EditProductDi
             key={product.id}
             formId={FORM_ID}
             initialData={initialData}
-            selectedCategoryLabel={product.category !== "—" ? product.category : undefined}
+            selectedCategoryLabel={product.category}
+            mode="edit"
             isSubmitting={isPending}
             onSubmit={handleSubmit}
           />
