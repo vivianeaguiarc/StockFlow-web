@@ -10,10 +10,15 @@ import { ACTIVE_TENANT_STORAGE_KEY } from "@/features/tenant/services/tenant-sto
 import { apiClient } from "@/services/api/api-client";
 import type { NormalizedApiError } from "@/services/api/api-error";
 import { handleUnauthorizedSession } from "@/services/auth/session-cleanup";
+import { refreshAccessToken } from "@/services/auth/token-refresh";
 import { setTokens } from "@/services/auth/token-storage";
 
 vi.mock("@/services/auth/session-cleanup", () => ({
   handleUnauthorizedSession: vi.fn(),
+}));
+
+vi.mock("@/services/auth/token-refresh", () => ({
+  refreshAccessToken: vi.fn(),
 }));
 
 let lastConfig: InternalAxiosRequestConfig | null = null;
@@ -48,9 +53,26 @@ async function captureRejection(promise: Promise<unknown>): Promise<NormalizedAp
   throw new Error("A requisição deveria ter falhado.");
 }
 
+/** Falha com 401 nas primeiras `failures` chamadas e responde 200 depois. */
+function expiringAdapter(failures = 1) {
+  const authorizations: (string | undefined)[] = [];
+  let calls = 0;
+
+  const adapter: AxiosAdapter = async (config) => {
+    authorizations.push(config.headers.get("Authorization") as string | undefined);
+    calls += 1;
+    if (calls <= failures) return failingAdapter(401)(config);
+    return okAdapter({ data: "fresh" })(config);
+  };
+
+  return { adapter, authorizations };
+}
+
 describe("apiClient", () => {
   beforeEach(() => {
     lastConfig = null;
+    vi.mocked(handleUnauthorizedSession).mockClear();
+    vi.mocked(refreshAccessToken).mockReset();
   });
 
   it("define timeout de 15s e headers JSON padrão", () => {
@@ -124,6 +146,72 @@ describe("apiClient", () => {
 
       expect(handleUnauthorizedSession).not.toHaveBeenCalled();
       expect(error).toMatchObject({ isNetworkError: true, isCorsError: false });
+    });
+  });
+
+  describe("renovação de sessão em 401", () => {
+    beforeEach(() => {
+      setTokens({ accessToken: "velho", refreshToken: "refresh-1" });
+    });
+
+    /** Como o refresh real: grava o par novo antes de devolver o access token. */
+    function refreshSucceeds() {
+      vi.mocked(refreshAccessToken).mockImplementation(async () => {
+        setTokens({ accessToken: "novo", refreshToken: "refresh-2" });
+        return "novo";
+      });
+    }
+
+    it("renova o token e repete a requisição com o access token novo", async () => {
+      refreshSucceeds();
+      const { adapter, authorizations } = expiringAdapter();
+
+      const response = await apiClient.get("/v1/products", { adapter });
+
+      expect(response.data).toEqual({ data: "fresh" });
+      expect(authorizations).toEqual(["Bearer velho", "Bearer novo"]);
+      expect(handleUnauthorizedSession).not.toHaveBeenCalled();
+    });
+
+    it("tenta só uma vez: 401 depois do refresh encerra a sessão", async () => {
+      refreshSucceeds();
+      const { adapter, authorizations } = expiringAdapter(2);
+
+      const error = await captureRejection(apiClient.get("/v1/products", { adapter }));
+
+      expect(refreshAccessToken).toHaveBeenCalledTimes(1);
+      expect(authorizations).toHaveLength(2);
+      expect(handleUnauthorizedSession).toHaveBeenCalledWith("/v1/products");
+      expect(error.statusCode).toBe(401);
+    });
+
+    it("encerra a sessão quando o refresh falha", async () => {
+      vi.mocked(refreshAccessToken).mockRejectedValue(new Error("refresh revogado"));
+
+      const error = await captureRejection(
+        apiClient.get("/v1/products", { adapter: failingAdapter(401) }),
+      );
+
+      expect(handleUnauthorizedSession).toHaveBeenCalledWith("/v1/products");
+      expect(error.statusCode).toBe(401);
+    });
+
+    it.each(["/v1/auth/login", "/v1/auth/logout", "/v1/auth/refresh", "/v1/auth/register"])(
+      "não tenta renovar em 401 de %s",
+      async (url) => {
+        await captureRejection(apiClient.post(url, {}, { adapter: failingAdapter(401) }));
+
+        expect(refreshAccessToken).not.toHaveBeenCalled();
+      },
+    );
+
+    it("não tenta renovar sem refresh token guardado", async () => {
+      window.localStorage.clear();
+
+      await captureRejection(apiClient.get("/v1/products", { adapter: failingAdapter(401) }));
+
+      expect(refreshAccessToken).not.toHaveBeenCalled();
+      expect(handleUnauthorizedSession).toHaveBeenCalledWith("/v1/products");
     });
   });
 });
