@@ -1,11 +1,12 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui";
 import { Can } from "@/features/auth/components/Can";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildInventoryExportSheet } from "@/features/export/utils/map-inventory-export";
 import { CreateStockMovementDialog } from "@/features/inventory/components/CreateStockMovementDialog";
 import { StockMovementFilters } from "@/features/inventory/components/StockMovementFilters";
@@ -17,6 +18,7 @@ import { useStockMovements } from "@/features/inventory/hooks/use-stock-movement
 import { getTotalPages } from "@/features/inventory/utils/stock-movement-list";
 import { useProducts } from "@/features/products/hooks/use-products";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useRepositories } from "@/services/repositories";
 
 export function InventoryPage() {
   const {
@@ -42,6 +44,14 @@ export function InventoryPage() {
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const movements = data?.data ?? [];
+
+  const { stockMovements: stockMovementRepository } = useRepositories();
+  const loadExportSheet = useCallback(async () => {
+    const { items, total } = await fetchAllPages((page, limit) =>
+      stockMovementRepository.findAll({ ...filters, page, limit }),
+    );
+    return { sheet: buildInventoryExportSheet(items), total };
+  }, [filters, stockMovementRepository]);
   const total = data?.total ?? 0;
   const page = data?.page ?? filters.page;
   const limit = data?.limit ?? filters.limit;
@@ -63,10 +73,7 @@ export function InventoryPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Can permission="reports:export">
-            <ExportMenu
-              sheet={buildInventoryExportSheet(movements)}
-              disabled={isLoading || isFetching}
-            />
+            <ExportMenu loadSheet={loadExportSheet} disabled={isLoading || isFetching} />
           </Can>
 
           <Can permission="inventory:create">

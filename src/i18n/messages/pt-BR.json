@@ -344,7 +344,7 @@
     "exporting": "Exportando...",
     "exportingAria": "Exportando",
     "menuAria": "Opções de exportação",
-    "noData": "Nenhum dado disponível para exportar na página atual.",
+    "noData": "Nenhum dado para exportar com os filtros atuais.",
     "error": "Não foi possível exportar os dados. Tente novamente.",
     "success": {
       "csv": "Arquivo CSV gerado com sucesso.",
@@ -357,7 +357,8 @@
       "pdf": "Exportar PDF"
     },
     "notificationTitle": "Exportação concluída",
-    "notificationDescription": "{title} exportado em {format}."
+    "notificationDescription": "{title} exportado em {format}.",
+    "truncated": "Exportados {exported} de {total} registros: o limite por exportação é 1.000. Refine os filtros para exportar o restante."
   },
   "profile": {
     "eyebrow": "Administração",

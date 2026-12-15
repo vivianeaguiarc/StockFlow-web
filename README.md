@@ -116,7 +116,7 @@ Central de eventos persistentes com leitura e filtros.
 
 - CRUD completo
 - Busca, filtros e paginação
-- Exportação de dados visíveis
+- Exportação de todos os registros dos filtros atuais (até 1.000 por arquivo)
 
 ### Estoque
 

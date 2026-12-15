@@ -40,13 +40,23 @@ export async function runExport(
   }
 }
 
-export type ExportMenuProps = {
+export type LoadedExportSheet = {
   sheet: ExportSheet;
+  /** Total de registros com os filtros atuais; maior que as linhas quando houve corte. */
+  total: number;
+};
+
+export type ExportMenuProps = {
+  /**
+   * Busca os dados no momento da exportação, com os filtros atuais e todas as
+   * páginas (não só a que está na tela).
+   */
+  loadSheet: () => Promise<LoadedExportSheet>;
   disabled?: boolean;
   className?: string;
 };
 
-export function ExportMenu({ sheet, disabled = false, className }: ExportMenuProps) {
+export function ExportMenu({ loadSheet, disabled = false, className }: ExportMenuProps) {
   const t = useTranslations("export");
   const { isDarkMode } = useThemeContext();
   const [open, setOpen] = useState(false);
@@ -77,20 +87,27 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
 
   const handleExport = useCallback(
     async (format: ExportFormat) => {
-      if (sheet.rows.length === 0) {
-        showWarning(t("noData"));
-        return;
-      }
-
       setIsExporting(true);
       setOpen(false);
 
       try {
+        const { sheet, total } = await loadSheet();
+
+        if (sheet.rows.length === 0) {
+          showWarning(t("noData"));
+          return;
+        }
+
         // Deixa o navegador pintar o estado "exportando" antes do trabalho pesado.
         await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
         await runExport(format, sheet, { isDarkMode });
 
-        showSuccess(t(`success.${format}`));
+        if (sheet.rows.length < total) {
+          showWarning(t("truncated", { exported: sheet.rows.length, total }));
+        } else {
+          showSuccess(t(`success.${format}`));
+        }
+
         recordNotificationEvent({
           title: t("notificationTitle"),
           description: t("notificationDescription", {
@@ -107,7 +124,7 @@ export function ExportMenu({ sheet, disabled = false, className }: ExportMenuPro
         setIsExporting(false);
       }
     },
-    [isDarkMode, sheet, t],
+    [isDarkMode, loadSheet, t],
   );
 
   const isDisabled = disabled || isExporting;

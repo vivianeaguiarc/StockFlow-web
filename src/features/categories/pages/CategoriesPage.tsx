@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { Button } from "@/components/ui";
 import { Can } from "@/features/auth/components/Can";
@@ -17,8 +17,10 @@ import { useCategoryFilters } from "@/features/categories/hooks/use-category-fil
 import type { Category } from "@/features/categories/types/category";
 import { getTotalPages } from "@/features/categories/utils/category-list";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildCategoriesExportSheet } from "@/features/export/utils/map-categories-export";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useRepositories } from "@/services/repositories";
 
 export function CategoriesPage() {
   const {
@@ -40,6 +42,14 @@ export function CategoriesPage() {
   const [deletingCategory, setDeletingCategory] = useState<Category | null>(null);
 
   const categories = data?.data ?? [];
+
+  const { categories: categoryRepository } = useRepositories();
+  const loadExportSheet = useCallback(async () => {
+    const { items, total } = await fetchAllPages((page, limit) =>
+      categoryRepository.findAll({ ...filters, page, limit }),
+    );
+    return { sheet: buildCategoriesExportSheet(items), total };
+  }, [categoryRepository, filters]);
   const total = data?.total ?? 0;
   const page = data?.page ?? filters.page;
   const limit = data?.limit ?? filters.limit;
@@ -61,10 +71,7 @@ export function CategoriesPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Can permission="reports:export">
-            <ExportMenu
-              sheet={buildCategoriesExportSheet(categories)}
-              disabled={isLoading || isFetching}
-            />
+            <ExportMenu loadSheet={loadExportSheet} disabled={isLoading || isFetching} />
           </Can>
 
           <Can permission="categories:create">
