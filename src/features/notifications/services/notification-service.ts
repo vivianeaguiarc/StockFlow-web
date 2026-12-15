@@ -3,6 +3,7 @@ import {
   NOTIFICATIONS_MAX_STORED,
 } from "@/features/notifications/constants/notifications";
 import { createDemoNotifications } from "@/features/notifications/demo/demo-notifications";
+import type { NotificationScope } from "@/features/notifications/services/notification-scope";
 import {
   dispatchNotificationsChange,
   getNotificationsSnapshot,
@@ -13,6 +14,8 @@ import type {
   CreateNotificationInput,
   Notification,
 } from "@/features/notifications/types/notification";
+
+const EMPTY_NOTIFICATIONS: Notification[] = [];
 
 function createId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
@@ -45,25 +48,22 @@ const demoNotificationsFallback = new Map<string, Notification[]>();
 
 function getDemoNotificationsFallback(
   storageKey: string,
-  locale?: string,
-  tenantId?: string | null,
+  scope: NotificationScope,
 ): Notification[] {
   let fallback = demoNotificationsFallback.get(storageKey);
 
   if (!fallback) {
-    fallback = createDemoNotifications(locale, tenantId ?? undefined);
+    fallback = createDemoNotifications(scope.locale, scope.tenantId ?? undefined);
     demoNotificationsFallback.set(storageKey, fallback);
   }
 
   return fallback;
 }
 
-export function getNotifications(
-  isDemoAuthEnabled = false,
-  locale?: string,
-  tenantId?: string | null,
-): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
+export function getNotifications(scope: NotificationScope | null): Notification[] {
+  const storageKey = resolveNotificationsStorageKey(scope);
+  if (!scope || !storageKey) return EMPTY_NOTIFICATIONS;
+
   const items = getNotificationsSnapshot(storageKey);
 
   if (items.length > 0) {
@@ -71,68 +71,59 @@ export function getNotifications(
   }
 
   if (isDemoStorageKey(storageKey)) {
-    return getDemoNotificationsFallback(storageKey, locale, tenantId);
+    return getDemoNotificationsFallback(storageKey, scope);
   }
 
   return items;
 }
 
 /** Persiste seed demo fora do render (ex.: useEffect). */
-export function persistDemoNotificationsIfNeeded(
-  isDemoAuthEnabled = false,
-  locale?: string,
-  tenantId?: string | null,
-): void {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
-  const items = getNotificationsSnapshot(storageKey);
+export function persistDemoNotificationsIfNeeded(scope: NotificationScope | null): void {
+  const storageKey = resolveNotificationsStorageKey(scope);
+  if (!scope || !storageKey || !isDemoStorageKey(storageKey)) return;
 
-  if (!isDemoStorageKey(storageKey) || items.length > 0) {
-    return;
-  }
+  if (getNotificationsSnapshot(storageKey).length > 0) return;
 
-  writeNotifications(storageKey, getDemoNotificationsFallback(storageKey, locale, tenantId));
+  writeNotifications(storageKey, getDemoNotificationsFallback(storageKey, scope));
 }
 
+/** Grava a notificação no escopo informado; sem escopo (sem sessão), não grava nada. */
 export function pushNotification(
   input: CreateNotificationInput,
-  isDemoAuthEnabled = false,
-  locale?: string,
-  tenantId?: string | null,
-): Notification {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
-  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
+  scope: NotificationScope | null,
+): Notification | null {
+  const storageKey = resolveNotificationsStorageKey(scope);
+  if (!storageKey) return null;
+
   const notification = buildNotification(input);
-  const next = [notification, ...current].slice(0, NOTIFICATIONS_MAX_STORED);
+  const next = [notification, ...getNotifications(scope)].slice(0, NOTIFICATIONS_MAX_STORED);
 
   writeNotifications(storageKey, next);
   return notification;
 }
 
-export function markNotificationAsRead(
-  id: string,
-  isDemoAuthEnabled = false,
-  locale?: string,
-  tenantId?: string | null,
+function updateNotifications(
+  scope: NotificationScope | null,
+  update: (item: Notification) => Notification,
 ): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
-  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
-  const next = current.map((item) => (item.id === id ? { ...item, read: true } : item));
+  const storageKey = resolveNotificationsStorageKey(scope);
+  if (!storageKey) return EMPTY_NOTIFICATIONS;
+
+  const next = getNotifications(scope).map(update);
 
   writeNotifications(storageKey, next);
   return next;
 }
 
-export function markAllNotificationsAsRead(
-  isDemoAuthEnabled = false,
-  locale?: string,
-  tenantId?: string | null,
+export function markNotificationAsRead(
+  id: string,
+  scope: NotificationScope | null,
 ): Notification[] {
-  const storageKey = resolveNotificationsStorageKey(isDemoAuthEnabled, locale, tenantId);
-  const current = getNotifications(isDemoAuthEnabled, locale, tenantId);
-  const next = current.map((item) => ({ ...item, read: true }));
+  return updateNotifications(scope, (item) => (item.id === id ? { ...item, read: true } : item));
+}
 
-  writeNotifications(storageKey, next);
-  return next;
+export function markAllNotificationsAsRead(scope: NotificationScope | null): Notification[] {
+  return updateNotifications(scope, (item) => ({ ...item, read: true }));
 }
 
 export function getUnreadCount(notifications: Notification[]): number {

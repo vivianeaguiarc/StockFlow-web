@@ -2,7 +2,15 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 
 import { getDemoTenantMemberships } from "@/demo/tenants";
 import { auditKeys } from "@/features/audit/constants/query-keys";
@@ -12,6 +20,7 @@ import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { stockMovementKeys } from "@/features/inventory/constants/query-keys";
 import { dispatchNotificationsChange } from "@/features/notifications/services/notifications-storage";
 import { productKeys } from "@/features/products/constants/query-keys";
+import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
 import { fetchTenantMemberships } from "@/features/tenant/services/tenant-service";
 import { getActiveTenantId, setActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import type { Tenant, TenantMembership } from "@/features/tenant/types/tenant";
@@ -38,12 +47,8 @@ function resolveActiveTenantId(
 ): string | null {
   if (memberships.length === 0) return null;
 
-  const candidates = [preferredTenantId, getActiveTenantId()].filter(Boolean) as string[];
-
-  for (const candidate of candidates) {
-    if (memberships.some((item) => item.tenant.id === candidate)) {
-      return candidate;
-    }
+  if (preferredTenantId && memberships.some((item) => item.tenant.id === preferredTenantId)) {
+    return preferredTenantId;
   }
 
   return memberships[0]?.tenant.id ?? null;
@@ -52,7 +57,20 @@ function resolveActiveTenantId(
 export function TenantProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
   const { isAuthenticated, isLoading: isSessionLoading, isDemoMode } = useSession();
-  const [preferredTenantId, setPreferredTenantId] = useState<string | null>(null);
+  // A preferência salva é lida uma única vez, na montagem. Depois disso, o tenant
+  // desta aba só muda por ação do usuário nela (setActiveTenant), nunca por
+  // escrita de outra aba no localStorage.
+  const [preferredTenantId, setPreferredTenantId] = useState<string | null>(() =>
+    getActiveTenantId(),
+  );
+
+  // Sessão encerrada (autenticado -> não autenticado): descarta a preferência para
+  // não reaproveitá-la no próximo login, possivelmente de outro usuário.
+  const [wasAuthenticated, setWasAuthenticated] = useState(isAuthenticated);
+  if (wasAuthenticated !== isAuthenticated) {
+    setWasAuthenticated(isAuthenticated);
+    if (!isAuthenticated) setPreferredTenantId(null);
+  }
 
   const demoMemberships = useMemo(() => getDemoTenantMemberships(), []);
 
@@ -70,6 +88,15 @@ export function TenantProvider({ children }: PropsWithChildren) {
     return resolveActiveTenantId(memberships, preferredTenantId);
   }, [isAuthenticated, memberships, preferredTenantId]);
 
+  // Fonte única do X-Tenant-Id: o tenant ativo desta renderização. Layout effects
+  // rodam antes dos efeitos passivos em que o React Query dispara as buscas, então
+  // as queries com a chave do novo tenant já saem com o cabeçalho correto.
+  useLayoutEffect(() => {
+    setRequestTenantId(activeTenantId);
+    return () => setRequestTenantId(null);
+  }, [activeTenantId]);
+
+  // Persistência apenas como preferência para o próximo carregamento.
   useEffect(() => {
     if (!activeTenantId) return;
     setActiveTenantId(activeTenantId);
@@ -81,11 +108,21 @@ export function TenantProvider({ children }: PropsWithChildren) {
 
       setPreferredTenantId(tenantId);
       setActiveTenantId(tenantId);
-      void queryClient.invalidateQueries({ queryKey: productKeys.all });
-      void queryClient.invalidateQueries({ queryKey: categoryKeys.all });
-      void queryClient.invalidateQueries({ queryKey: stockMovementKeys.all });
-      void queryClient.invalidateQueries({ queryKey: auditKeys.all });
-      void queryClient.invalidateQueries({ queryKey: dashboardKeys.all });
+
+      // As chaves já incluem o tenant, então a troca naturalmente lê outra entrada
+      // do cache. A invalidação só marca os dados como desatualizados para que o
+      // novo tenant seja buscado de novo. `refetchType: "none"` evita refazer agora
+      // as queries ainda montadas com a chave do tenant anterior, o que gravaria
+      // dados do novo tenant na entrada do anterior.
+      for (const queryKey of [
+        productKeys.all,
+        categoryKeys.all,
+        stockMovementKeys.all,
+        auditKeys.all,
+        dashboardKeys.all,
+      ]) {
+        void queryClient.invalidateQueries({ queryKey, refetchType: "none" });
+      }
       dispatchNotificationsChange();
     },
     [memberships, queryClient],

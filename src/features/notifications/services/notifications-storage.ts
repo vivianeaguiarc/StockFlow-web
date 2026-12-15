@@ -3,11 +3,12 @@ import { DEFAULT_DEMO_TENANT_ID } from "@/demo/tenants";
 import {
   NOTIFICATIONS_CHANGE_EVENT,
   NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX,
-  NOTIFICATIONS_STORAGE_KEY,
+  NOTIFICATIONS_LEGACY_STORAGE_KEY,
+  NOTIFICATIONS_STORAGE_KEY_PREFIX,
+  NOTIFICATIONS_USER_STORAGE_KEY_PREFIX,
 } from "@/features/notifications/constants/notifications";
+import type { NotificationScope } from "@/features/notifications/services/notification-scope";
 import type { Notification } from "@/features/notifications/types/notification";
-import { defaultLocale } from "@/i18n/config";
-import { isDemoSessionActive } from "@/services/auth/demo-session";
 
 function getStorage(): Storage | null {
   if (typeof window === "undefined") return null;
@@ -67,17 +68,42 @@ export function getNotificationsSnapshot(storageKey: string): Notification[] {
   return parsed;
 }
 
-export function resolveNotificationsStorageKey(
-  isDemoAuthEnabled = false,
-  locale: string = defaultLocale,
-  tenantId?: string | null,
-): string {
-  if (isDemoAuthEnabled && isDemoSessionActive(isDemoAuthEnabled)) {
-    const tenantSegment = tenantId ?? DEFAULT_DEMO_TENANT_ID;
-    return `${NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX}_${resolveDemoLocale(locale)}_${tenantSegment}`;
+/**
+ * Chave do localStorage para o escopo informado, ou `null` sem sessão.
+ * - Demo: por idioma e tenant (dados fictícios do navegador).
+ * - Real: por usuário e tenant, para que nada de um usuário ou empresa
+ *   apareça para outro no mesmo navegador (achado S2).
+ */
+export function resolveNotificationsStorageKey(scope: NotificationScope | null): string | null {
+  if (!scope) return null;
+
+  const tenantSegment = scope.tenantId ?? (scope.isDemo ? DEFAULT_DEMO_TENANT_ID : "no-tenant");
+
+  if (scope.isDemo) {
+    return `${NOTIFICATIONS_DEMO_STORAGE_KEY_PREFIX}_${resolveDemoLocale(scope.locale)}_${tenantSegment}`;
   }
 
-  return NOTIFICATIONS_STORAGE_KEY;
+  return `${NOTIFICATIONS_USER_STORAGE_KEY_PREFIX}_${scope.userId}_${tenantSegment}`;
+}
+
+/** Remove todas as notificações guardadas neste navegador (logout e 401). */
+export function clearStoredNotifications(): void {
+  const storage = getStorage();
+  if (!storage) return;
+
+  const keys: string[] = [];
+  for (let index = 0; index < storage.length; index += 1) {
+    const key = storage.key(index);
+    if (key?.startsWith(NOTIFICATIONS_STORAGE_KEY_PREFIX)) keys.push(key);
+  }
+
+  keys.forEach((key) => storage.removeItem(key));
+  dispatchNotificationsChange();
+}
+
+/** Descarta a chave antiga sem escopo, que pode conter dados de outro usuário. */
+export function removeLegacyNotifications(): void {
+  getStorage()?.removeItem(NOTIFICATIONS_LEGACY_STORAGE_KEY);
 }
 
 export function subscribeNotifications(onStoreChange: () => void): () => void {
@@ -93,6 +119,7 @@ export function subscribeNotifications(onStoreChange: () => void): () => void {
 }
 
 export function dispatchNotificationsChange(): void {
+  if (typeof window === "undefined") return;
   window.dispatchEvent(new Event(NOTIFICATIONS_CHANGE_EVENT));
 }
 
