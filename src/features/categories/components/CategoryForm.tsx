@@ -33,6 +33,11 @@ export type CategoryFormProps = {
   formId: string;
   initialData?: Partial<CategoryFormValues>;
   isSubmitting?: boolean;
+  /**
+   * Exibe o campo de status. Na criação fica oculto: pelo contrato da API toda
+   * categoria nasce ativa, e o status só muda na edição.
+   */
+  showStatus?: boolean;
   onSubmit: (values: CategoryFormValues) => void;
 };
 
@@ -50,6 +55,7 @@ export function CategoryForm({
   formId,
   initialData,
   isSubmitting = false,
+  showStatus = true,
   onSubmit,
 }: CategoryFormProps) {
   const {
@@ -109,26 +115,28 @@ export function CategoryForm({
         <FieldError id={`${formId}-description-error`} message={errors.description?.message} />
       </div>
 
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={`${formId}-status`} required>
-          Status
-        </Label>
-        <select
-          id={`${formId}-status`}
-          disabled={isSubmitting}
-          aria-invalid={Boolean(errors.status) || undefined}
-          aria-describedby={errors.status ? `${formId}-status-error` : undefined}
-          className={cn(fieldClassName, errors.status && fieldErrorClassName)}
-          {...register("status")}
-        >
-          {statusOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-        <FieldError id={`${formId}-status-error`} message={errors.status?.message} />
-      </div>
+      {showStatus ? (
+        <div className="flex flex-col gap-2">
+          <Label htmlFor={`${formId}-status`} required>
+            Status
+          </Label>
+          <select
+            id={`${formId}-status`}
+            disabled={isSubmitting}
+            aria-invalid={Boolean(errors.status) || undefined}
+            aria-describedby={errors.status ? `${formId}-status-error` : undefined}
+            className={cn(fieldClassName, errors.status && fieldErrorClassName)}
+            {...register("status")}
+          >
+            {statusOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          <FieldError id={`${formId}-status-error`} message={errors.status?.message} />
+        </div>
+      ) : null}
     </form>
   );
 }

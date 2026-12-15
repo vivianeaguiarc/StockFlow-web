@@ -63,7 +63,12 @@ export function CreateCategoryDialog({ open, onOpenChange }: CreateCategoryDialo
           resolveMessage={getCategoryErrorMessage}
         />
 
-        <CategoryForm formId={FORM_ID} isSubmitting={isPending} onSubmit={handleSubmit} />
+        <CategoryForm
+          formId={FORM_ID}
+          isSubmitting={isPending}
+          showStatus={false}
+          onSubmit={handleSubmit}
+        />
 
         <ModalFooter>
           <Button type="button" variant="outline" onClick={handleClose} disabled={isPending}>
