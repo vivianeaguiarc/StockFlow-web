@@ -1,23 +1,13 @@
 import { setNotificationScope } from "@/features/notifications/services/notification-scope";
 import { clearStoredNotifications } from "@/features/notifications/services/notifications-storage";
-import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
 import { clearActiveTenantId } from "@/features/tenant/services/tenant-storage";
-import { type AppLocale, defaultLocale, locales } from "@/i18n/config";
+import { locales } from "@/i18n/config";
+import { resolveLocaleFromPathname, stripLocalePrefix } from "@/i18n/locale-path";
 import { clearDemoSession, hasDemoSessionMarker } from "@/services/auth/demo-session";
 import { clearTokens } from "@/services/auth/token-storage";
 
 function isBrowser(): boolean {
   return typeof window !== "undefined";
-}
-
-function resolveLocaleFromPathname(pathname: string): AppLocale {
-  const segment = pathname.split("/").filter(Boolean)[0];
-
-  if (segment && locales.includes(segment as AppLocale)) {
-    return segment as AppLocale;
-  }
-
-  return defaultLocale;
 }
 
 function isLoginPath(pathname: string): boolean {
@@ -43,13 +33,16 @@ export function clearSession(): void {
   clearTokens();
   clearDemoSession();
   clearActiveTenantId();
-  setRequestTenantId(null);
   setNotificationScope(null);
   clearStoredNotifications();
 }
 
 /**
- * Redireciona para login preservando locale e a rota atual (quando aplicável).
+ * Redireciona para o login preservando o idioma e a rota atual.
+ *
+ * O `redirect` vai sem o idioma (`/products`, não `/pt-BR/products`), na mesma
+ * convenção do `AuthGuard`: o login navega com o roteador do next-intl, que
+ * adiciona o idioma sozinho.
  */
 export function redirectToLogin(): void {
   if (!isBrowser()) return;
@@ -59,9 +52,12 @@ export function redirectToLogin(): void {
   if (isLoginPath(pathname)) return;
 
   const locale = resolveLocaleFromPathname(pathname);
-  const redirectTarget = `${pathname}${search}`;
-  const redirectParam = encodeURIComponent(redirectTarget);
+  const redirectParam = encodeURIComponent(`${stripLocalePrefix(pathname)}${search}`);
 
+  // Navegação completa de propósito: chamada fora do React (interceptor do
+  // Axios), descarta todo o estado em memória da sessão expirada (cache de
+  // queries, contextos) em vez de depender de cada provider limpá-lo.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- ver comentário acima
   window.location.assign(`/${locale}/login?redirect=${redirectParam}`);
 }
 

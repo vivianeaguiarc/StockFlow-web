@@ -13,6 +13,15 @@ describe("CategoryForm", () => {
     expect(screen.getByLabelText(/status/i)).toBeInTheDocument();
   });
 
+  it("oculta o status quando showStatus é falso (criação: toda categoria nasce ativa)", () => {
+    renderWithProviders(
+      <CategoryForm formId="category-form" showStatus={false} onSubmit={vi.fn()} />,
+    );
+
+    expect(screen.getByLabelText(/nome/i)).toBeInTheDocument();
+    expect(screen.queryByLabelText(/status/i)).not.toBeInTheDocument();
+  });
+
   it("exibe erro quando nome está vazio", async () => {
     const user = userEvent.setup();
 

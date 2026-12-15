@@ -16,7 +16,6 @@ import {
 } from "@/features/inventory/schemas/stock-movement-schema";
 import type { StockMovementType } from "@/features/inventory/types/stock-movement";
 import { useProducts } from "@/features/products/hooks/use-products";
-import { cn } from "@/utils/cn";
 
 const movementTypeOptions: { value: StockMovementType; label: string; description: string }[] = [
   {
@@ -35,17 +34,6 @@ const movementTypeOptions: { value: StockMovementType; label: string; descriptio
     description: "Define a quantidade final após inventário ou correção.",
   },
 ];
-
-const fieldClassName = cn(
-  "flex w-full rounded-lg border bg-surface text-foreground shadow-sm",
-  "placeholder:text-muted-foreground/80",
-  "transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-  "disabled:cursor-not-allowed disabled:bg-muted/50 disabled:opacity-60",
-  "border-border hover:border-muted-foreground/30",
-  "h-auto min-h-[5.5rem] resize-y py-2.5 px-3 text-sm",
-);
-
-const fieldErrorClassName = "border-destructive focus-visible:ring-destructive";
 
 export type StockMovementFormProps = {
   formId: string;
@@ -284,21 +272,6 @@ export function StockMovementForm({
             {...register("reason")}
           />
           <FieldError id={`${formId}-reason-error`} message={errors.reason?.message} />
-        </div>
-
-        <div className="flex flex-col gap-2 sm:col-span-2">
-          <Label htmlFor={`${formId}-notes`}>Observações</Label>
-          <textarea
-            id={`${formId}-notes`}
-            rows={3}
-            placeholder="Informações complementares (opcional)"
-            disabled={isSubmitting}
-            aria-invalid={Boolean(errors.notes) || undefined}
-            aria-describedby={errors.notes ? `${formId}-notes-error` : undefined}
-            className={cn(fieldClassName, errors.notes && fieldErrorClassName)}
-            {...register("notes")}
-          />
-          <FieldError id={`${formId}-notes-error`} message={errors.notes?.message} />
         </div>
       </div>
     </form>

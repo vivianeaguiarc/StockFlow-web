@@ -5,7 +5,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { showApiError, showSuccess, TOAST_MESSAGES } from "@/components/feedback/toast";
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { stockMovementKeys } from "@/features/inventory/constants/query-keys";
-import { stockMovementService } from "@/features/inventory/services/stock-movement-service";
 import type {
   CreateStockMovementDTO,
   StockMovementResponse,
@@ -14,12 +13,14 @@ import { getStockMovementErrorMessage } from "@/features/inventory/utils/stock-m
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import { productKeys } from "@/features/products/constants/query-keys";
 import type { NormalizedApiError } from "@/services/api";
+import { useRepositories } from "@/services/repositories";
 
 export function useCreateStockMovement() {
   const queryClient = useQueryClient();
+  const { stockMovements } = useRepositories();
 
   return useMutation<StockMovementResponse, NormalizedApiError, CreateStockMovementDTO>({
-    mutationFn: (payload) => stockMovementService.create(payload),
+    mutationFn: (payload) => stockMovements.create(payload),
     onSuccess: (movement) => {
       void queryClient.invalidateQueries({ queryKey: stockMovementKeys.all });
       void queryClient.invalidateQueries({ queryKey: productKeys.all });

@@ -49,7 +49,9 @@ export function useProductColumns({
         header: ({ column }) => (
           <DataTableColumnHeader column={column} title={tTable("category")} />
         ),
-        cell: ({ row }) => <span className="text-muted-foreground">{row.original.category}</span>,
+        cell: ({ row }) => (
+          <span className="text-muted-foreground">{row.original.category ?? "—"}</span>
+        ),
         meta: { hideOnMobile: true },
       },
       {

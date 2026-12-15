@@ -30,7 +30,7 @@ export function buildProductsExportSheet(products: Product[]): ExportSheet {
     rows: products.map((product) => ({
       name: product.name,
       sku: product.sku,
-      category: product.category,
+      category: product.category ?? "",
       quantity: product.quantity,
       minQuantity: product.minQuantity ?? 0,
       price:

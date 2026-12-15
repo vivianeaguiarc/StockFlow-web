@@ -6,10 +6,6 @@ import {
   getNotificationScope,
   setNotificationScope,
 } from "@/features/notifications/services/notification-scope";
-import {
-  getRequestTenantId,
-  setRequestTenantId,
-} from "@/features/tenant/services/tenant-request-context";
 import { ACTIVE_TENANT_STORAGE_KEY } from "@/features/tenant/services/tenant-storage";
 import {
   clearSession,
@@ -46,7 +42,6 @@ describe("session-cleanup", () => {
   describe("clearSession", () => {
     it("remove tokens, marcador demo e tenant ativo", () => {
       seedSession();
-      setRequestTenantId("tenant-a");
       window.localStorage.setItem(DEMO_SESSION_STORAGE_KEY, "true");
 
       clearSession();
@@ -55,7 +50,6 @@ describe("session-cleanup", () => {
       expect(getRefreshToken()).toBeNull();
       expect(window.localStorage.getItem(DEMO_SESSION_STORAGE_KEY)).toBeNull();
       expect(window.localStorage.getItem(ACTIVE_TENANT_STORAGE_KEY)).toBeNull();
-      expect(getRequestTenantId()).toBeNull();
     });
 
     it("apaga as notificações de todos os escopos e preserva outros dados (achado S2 corrigido)", () => {
@@ -80,17 +74,18 @@ describe("session-cleanup", () => {
       redirectToLogin();
 
       expect(assign).toHaveBeenCalledWith(
-        `/en-US/login?redirect=${encodeURIComponent("/en-US/products?page=2")}`,
+        `/en-US/login?redirect=${encodeURIComponent("/products?page=2")}`,
       );
     });
 
-    it("o parâmetro redirect inclui o prefixo de locale (comportamento atual — achado A4)", () => {
+    it("o parâmetro redirect vai sem o prefixo de idioma (achado A4 corrigido)", () => {
       stubLocation("/pt-BR/inventory");
 
       redirectToLogin();
 
       const target = new URL(assign.mock.calls[0][0] as string, "http://localhost");
-      expect(target.searchParams.get("redirect")).toBe("/pt-BR/inventory");
+      expect(target.pathname).toBe("/pt-BR/login");
+      expect(target.searchParams.get("redirect")).toBe("/inventory");
     });
 
     it("usa o locale padrão quando o path não tem locale conhecido", () => {

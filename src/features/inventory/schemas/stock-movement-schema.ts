@@ -1,6 +1,9 @@
 import { z } from "zod";
 
-import type { StockMovementType } from "@/features/inventory/types/stock-movement";
+import type {
+  CreateStockMovementDTO,
+  StockMovementType,
+} from "@/features/inventory/types/stock-movement";
 
 export const stockMovementTypeSchema = z.enum(["ENTRY", "EXIT", "ADJUSTMENT"] satisfies [
   StockMovementType,
@@ -17,7 +20,6 @@ export const stockMovementSchema = z
       .trim()
       .min(1, "Informe o motivo da movimentação")
       .max(200, "Motivo deve ter no máximo 200 caracteres"),
-    notes: z.string().trim().max(500, "Observações devem ter no máximo 500 caracteres"),
   })
   .superRefine((values, ctx) => {
     if (values.movementType === "ADJUSTMENT") {
@@ -47,16 +49,14 @@ export const stockMovementFormDefaultValues: StockMovementFormValues = {
   movementType: "ENTRY",
   quantity: 1,
   reason: "",
-  notes: "",
 };
 
-export function formValuesToCreatePayload(values: StockMovementFormValues) {
+export function formValuesToCreatePayload(values: StockMovementFormValues): CreateStockMovementDTO {
   return {
     productId: values.productId,
     movementType: values.movementType,
     quantity: values.quantity,
     reason: values.reason.trim(),
-    notes: values.notes?.trim() || undefined,
   };
 }
 

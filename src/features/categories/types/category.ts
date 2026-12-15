@@ -9,13 +9,18 @@ export type Category = {
   updatedAt?: string;
 };
 
+/** Toda categoria nasce ativa: o contrato da API não aceita status na criação. */
 export type CreateCategoryDTO = {
   name: string;
   description?: string;
-  status?: CategoryStatus;
 };
 
-export type UpdateCategoryDTO = Partial<CreateCategoryDTO>;
+export type UpdateCategoryDTO = {
+  name?: string;
+  /** Texto vazio limpa a descrição. */
+  description?: string;
+  status?: CategoryStatus;
+};
 
 export type CategoryResponse = Category;
 

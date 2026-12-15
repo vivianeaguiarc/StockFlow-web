@@ -9,7 +9,7 @@ import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
 import type { AuditFilters } from "@/features/audit/types/audit-filters";
 import type { AppLocale } from "@/i18n/config";
 
-import { normalizeSearch, paginate } from "./paginate";
+import { paginate } from "./paginate";
 
 type AuditSeed = {
   id: string;
@@ -30,7 +30,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     {
       id: "audit-001",
       action: "LOGIN",
-      entity: "AUTH",
+      entity: "USER",
       userId: "demo-user",
       metadata: { method: "demo", success: true },
       ipAddress: "177.45.120.10",
@@ -39,7 +39,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-002",
-      action: "CREATE",
+      action: "CREATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-001",
       userId: "demo-user",
@@ -49,7 +49,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-003",
-      action: "UPDATE",
+      action: "UPDATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-003",
       userId: "demo-user",
@@ -59,7 +59,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-004",
-      action: "DELETE",
+      action: "DELETE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-legacy-99",
       userId: "demo-user",
@@ -79,7 +79,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-006",
-      action: "CREATE",
+      action: "CREATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-002",
       userId: "demo-user",
@@ -88,7 +88,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-007",
-      action: "UPDATE",
+      action: "UPDATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-008",
       userId: "demo-user",
@@ -97,7 +97,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-008",
-      action: "CREATE",
+      action: "STOCK_ENTRY",
       entity: "INVENTORY_MOVEMENT",
       entityId: "mov-001",
       userId: "demo-user",
@@ -115,7 +115,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-010",
-      action: "DELETE",
+      action: "DELETE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-draft-01",
       userId: "demo-user",
@@ -125,14 +125,14 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     {
       id: "audit-011",
       action: "LOGIN",
-      entity: "AUTH",
+      entity: "USER",
       userId: "demo-user",
       metadata: { method: "password" },
       createdAt: "2026-06-13T08:00:00.000Z",
     },
     {
       id: "audit-012",
-      action: "CREATE",
+      action: "CREATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-005",
       userId: "demo-user",
@@ -141,7 +141,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-013",
-      action: "UPDATE",
+      action: "UPDATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-012",
       userId: "demo-user",
@@ -168,7 +168,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-016",
-      action: "CREATE",
+      action: "CREATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-006",
       userId: "demo-user",
@@ -177,7 +177,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-017",
-      action: "UPDATE",
+      action: "UPDATE_PRODUCT",
       entity: "PRODUCT",
       entityId: "prod-011",
       userId: "demo-user",
@@ -186,16 +186,16 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     },
     {
       id: "audit-018",
-      action: "READ",
-      entity: "PRODUCT",
-      entityId: "prod-003",
+      // O backend não registra leituras nem exportações: renovação de sessão é o evento real.
+      action: "REFRESH_TOKEN",
+      entity: "USER",
+      entityId: "demo-user",
       userId: "demo-user",
-      metadata: { context: "export_preview" },
       createdAt: "2026-06-07T11:20:00.000Z",
     },
     {
       id: "audit-019",
-      action: "CREATE",
+      action: "STOCK_EXIT",
       entity: "INVENTORY_MOVEMENT",
       entityId: "mov-015",
       userId: "demo-user",
@@ -205,7 +205,7 @@ function buildAuditSeeds(locale: AppLocale): AuditLog[] {
     {
       id: "audit-020",
       action: "LOGOUT",
-      entity: "AUTH",
+      entity: "USER",
       userId: "demo-user",
       metadata: { sessionDurationMinutes: 42 },
       createdAt: "2026-06-05T19:30:00.000Z",
@@ -228,7 +228,7 @@ function filterAuditByTenant(logs: AuditLog[], locale: AppLocale, tenantId?: str
   const movementIds = new Set(buildDemoStockMovements(locale, tenantId).map((item) => item.id));
 
   return logs.filter((log) => {
-    if (log.entity === "AUTH") return true;
+    if (log.entity === "USER") return true;
 
     if (log.entity === "PRODUCT" && log.entityId) {
       return productIds.has(log.entityId);
@@ -249,13 +249,6 @@ function filterAuditByTenant(logs: AuditLog[], locale: AppLocale, tenantId?: str
 /** @deprecated Use buildDemoAuditLogs(locale) */
 export const DEMO_AUDIT_LOGS: AuditLog[] = buildDemoAuditLogs("pt-BR");
 
-function isWithinDateRange(isoDate: string, startDate?: string, endDate?: string): boolean {
-  const day = isoDate.slice(0, 10);
-  if (startDate && day < startDate) return false;
-  if (endDate && day > endDate) return false;
-  return true;
-}
-
 export function filterDemoAuditLogs(
   filters: AuditFilters | undefined,
   locale: AppLocale,
@@ -269,17 +262,6 @@ export function filterDemoAuditLogs(
 
   if (filters?.entity) {
     items = items.filter((log) => log.entity === filters.entity);
-  }
-
-  if (filters?.user?.trim()) {
-    const user = normalizeSearch(filters.user);
-    items = items.filter((log) => log.userName?.toLowerCase().includes(user));
-  }
-
-  if (filters?.startDate || filters?.endDate) {
-    items = items.filter((log) =>
-      isWithinDateRange(log.createdAt, filters.startDate, filters.endDate),
-    );
   }
 
   return items;

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 import { API_PATHS } from "@/constants/api-paths";
 import type {
   CreateStockMovementDTO,
@@ -7,125 +9,76 @@ import type {
   StockMovementType,
 } from "@/features/inventory/types/stock-movement";
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
-import { apiClient, normalizePaginatedList } from "@/services/api";
+import { apiClient, normalizePaginatedList, unwrapApiData } from "@/services/api";
+import type { components, paths } from "@/types/api/stockflow-api";
 
-function normalizeMovementType(value: unknown): StockMovementType {
-  if (typeof value !== "string") return "ENTRY";
+type ApiStockMovementListItem = components["schemas"]["StockMovementListItem"];
+type ApiStockMovement = components["schemas"]["StockMovement"];
+type ApiCreateStockMovement = components["schemas"]["CreateStockMovementRequest"];
+type ApiMovementType = ApiCreateStockMovement["type"];
+type ApiListStockMovementsQuery = NonNullable<
+  paths["/api/v1/stock-movements"]["get"]["parameters"]["query"]
+>;
 
-  const normalized = value.toUpperCase().replace(/-/g, "_");
+/**
+ * Tradução entre o tipo da interface e o do contrato. Os `Record` exigem uma
+ * entrada para cada valor: um tipo novo no backend deixa de compilar até a
+ * interface decidir como tratá-lo.
+ */
+const TYPE_FROM_API: Record<ApiMovementType, StockMovementType> = {
+  IN: "ENTRY",
+  OUT: "EXIT",
+  ADJUSTMENT: "ADJUSTMENT",
+};
 
-  switch (normalized) {
-    case "EXIT":
-    case "OUTBOUND":
-    case "OUT":
-    case "SAIDA":
-    case "SAÍDA":
-      return "EXIT";
-    case "ADJUSTMENT":
-    case "ADJUST":
-    case "AJUSTE":
-      return "ADJUSTMENT";
-    case "ENTRY":
-    case "INBOUND":
-    case "IN":
-    case "ENTRADA":
-    default:
-      return "ENTRY";
-  }
-}
+const TYPE_TO_API: Record<StockMovementType, ApiMovementType> = {
+  ENTRY: "IN",
+  EXIT: "OUT",
+  ADJUSTMENT: "ADJUSTMENT",
+};
 
-function getNumericField(raw: Record<string, unknown>, keys: string[]): number {
-  for (const key of keys) {
-    const value = raw[key];
+const API_TYPES = Object.keys(TYPE_FROM_API) as [ApiMovementType, ...ApiMovementType[]];
 
-    if (typeof value === "number" && Number.isFinite(value)) return value;
-    if (typeof value === "string" && value.trim() && !Number.isNaN(Number(value))) {
-      return Number(value);
-    }
-  }
-
-  return 0;
-}
-
-function getProductName(raw: Record<string, unknown>): string | undefined {
-  if (typeof raw.productName === "string" && raw.productName.trim()) {
-    return raw.productName.trim();
-  }
-
-  if (raw.product && typeof raw.product === "object") {
-    const product = raw.product as { name?: unknown };
-    if (typeof product.name === "string" && product.name.trim()) {
-      return product.name.trim();
-    }
-  }
-
-  return undefined;
-}
-
-function getProductSku(raw: Record<string, unknown>): string | undefined {
-  if (typeof raw.productSku === "string" && raw.productSku.trim()) {
-    return raw.productSku.trim();
-  }
-
-  if (typeof raw.sku === "string" && raw.sku.trim()) {
-    return raw.sku.trim();
-  }
-
-  if (raw.product && typeof raw.product === "object") {
-    const product = raw.product as { sku?: unknown };
-    if (typeof product.sku === "string" && product.sku.trim()) {
-      return product.sku.trim();
-    }
-  }
-
-  return undefined;
-}
+/**
+ * Campos comuns ao item do histórico (`StockMovementListItem`) e à resposta da
+ * criação (`StockMovement`). Só o histórico traz `productName` e `userName`.
+ */
+const apiStockMovementSchema = z.object({
+  id: z.string().min(1),
+  companyId: z.string().optional(),
+  productId: z.string().min(1),
+  productName: z.string().optional(),
+  userId: z.string().optional(),
+  userName: z.string().optional(),
+  userEmail: z.string().optional(),
+  type: z.enum(API_TYPES),
+  quantity: z.number().int(),
+  previousQuantity: z.number().int().optional(),
+  newQuantity: z.number().int().optional(),
+  reason: z.string().nullish(),
+  createdAt: z.string().optional(),
+}) satisfies z.ZodType<ApiStockMovementListItem> & z.ZodType<ApiStockMovement>;
 
 function normalizeStockMovement(data: unknown): StockMovement {
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de movimentação inválido retornado pela API.");
+  const result = apiStockMovementSchema.safeParse(data);
+
+  if (!result.success) {
+    throw new Error(`Movimentação fora do contrato da API: ${z.prettifyError(result.error)}`);
   }
 
-  const raw = data as Record<string, unknown>;
-
-  const id = raw.id ?? raw.movementId;
-  const productId = raw.productId ?? (raw.product as { id?: unknown } | undefined)?.id;
-
-  if (typeof id !== "string" && typeof id !== "number") {
-    throw new Error("Movimentação sem identificador válido.");
-  }
-
-  if (typeof productId !== "string" && typeof productId !== "number") {
-    throw new Error("Movimentação sem produto associado.");
-  }
-
-  const quantity = getNumericField(raw, ["quantity", "amount", "qty"]);
-  const previousQuantity = getNumericField(raw, [
-    "previousQuantity",
-    "previousStock",
-    "stockBefore",
-  ]);
-  const newQuantity = getNumericField(raw, ["newQuantity", "newStock", "stockAfter"]);
+  const movement = result.data;
 
   return {
-    id: String(id),
-    productId: String(productId),
-    productName: getProductName(raw),
-    productSku: getProductSku(raw),
-    movementType: normalizeMovementType(raw.movementType ?? raw.type),
-    quantity,
-    reason: typeof raw.reason === "string" ? raw.reason.trim() : undefined,
-    notes: typeof raw.notes === "string" ? raw.notes.trim() : undefined,
-    previousQuantity:
-      previousQuantity > 0 || raw.previousQuantity !== undefined ? previousQuantity : undefined,
-    newQuantity: newQuantity > 0 || raw.newQuantity !== undefined ? newQuantity : undefined,
-    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : undefined,
-    createdBy:
-      typeof raw.createdBy === "string"
-        ? raw.createdBy
-        : typeof raw.userName === "string"
-          ? raw.userName
-          : undefined,
+    id: movement.id,
+    productId: movement.productId,
+    productName: movement.productName?.trim() || undefined,
+    movementType: TYPE_FROM_API[movement.type],
+    quantity: movement.quantity,
+    reason: movement.reason?.trim() || undefined,
+    previousQuantity: movement.previousQuantity,
+    newQuantity: movement.newQuantity,
+    createdAt: movement.createdAt,
+    createdBy: movement.userName?.trim() || undefined,
   };
 }
 
@@ -135,56 +88,49 @@ function normalizeStockMovementList(
 ): StockMovementListResponse {
   return normalizePaginatedList(data, normalizeStockMovement, {
     filters,
-    listKeys: ["data", "items", "content", "movements", "stockMovements"],
+    listKeys: ["data"],
     errorLabel: "movimentações",
   });
 }
 
 function normalizeStockMovementResponse(data: unknown): StockMovementResponse {
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de movimentação inválido retornado pela API.");
-  }
-
-  const payload = data as { data?: unknown; movement?: unknown; stockMovement?: unknown };
-  const movement = payload.data ?? payload.movement ?? payload.stockMovement ?? data;
-
-  return normalizeStockMovement(movement);
+  return normalizeStockMovement(unwrapApiData(data));
 }
 
-function buildStockMovementQueryParams(
+export function buildStockMovementQueryParams(
   filters?: StockMovementFilters,
-): Record<string, string | number> {
+): ApiListStockMovementsQuery {
   if (!filters) return {};
 
-  const params: Record<string, string | number> = {
+  const params: ApiListStockMovementsQuery = {
     page: filters.page,
     limit: filters.limit,
   };
 
-  if (filters.search?.trim()) params.search = filters.search.trim();
-  if (filters.movementType) {
-    params.type = filters.movementType;
-    params.movementType = filters.movementType;
-  }
+  if (filters.movementType) params.type = TYPE_TO_API[filters.movementType];
   if (filters.productId?.trim()) params.productId = filters.productId.trim();
 
   return params;
 }
 
-function mapCreateMovementPayload(payload: CreateStockMovementDTO) {
+/** O produto vai na URL; o corpo leva só tipo, quantidade e motivo. */
+export function toCreateStockMovementRequest(
+  payload: CreateStockMovementDTO,
+): ApiCreateStockMovement {
   return {
-    productId: payload.productId,
-    movementType: payload.movementType,
-    type: payload.movementType,
+    type: TYPE_TO_API[payload.movementType],
     quantity: payload.quantity,
-    reason: payload.reason,
-    notes: payload.notes,
+    ...(payload.reason ? { reason: payload.reason } : {}),
   };
+}
+
+export function stockMovementCreatePath(productId: string): string {
+  return `${API_PATHS.products}/${encodeURIComponent(productId)}/stock-movements`;
 }
 
 export const stockMovementService = {
   async findAll(filters?: StockMovementFilters): Promise<StockMovementListResponse> {
-    const { data } = await apiClient.get(API_PATHS.inventory.movements, {
+    const { data } = await apiClient.get(API_PATHS.stockMovements, {
       params: buildStockMovementQueryParams(filters),
     });
     return normalizeStockMovementList(data, filters);
@@ -192,8 +138,8 @@ export const stockMovementService = {
 
   async create(payload: CreateStockMovementDTO): Promise<StockMovementResponse> {
     const { data } = await apiClient.post(
-      API_PATHS.inventory.movements,
-      mapCreateMovementPayload(payload),
+      stockMovementCreatePath(payload.productId),
+      toCreateStockMovementRequest(payload),
     );
     return normalizeStockMovementResponse(data);
   },

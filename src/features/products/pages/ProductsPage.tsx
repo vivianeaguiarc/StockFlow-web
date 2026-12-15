@@ -6,6 +6,7 @@ import { useMemo, useState } from "react";
 import { Button } from "@/components/ui";
 import { Can } from "@/features/auth/components/Can";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
+import { useCategories } from "@/features/categories/hooks/use-categories";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
 import { buildProductsExportSheet } from "@/features/export/utils/map-products-export";
 import { CreateProductDialog } from "@/features/products/components/CreateProductDialog";
@@ -14,10 +15,15 @@ import { EditProductDialog } from "@/features/products/components/EditProductDia
 import { ProductFilters } from "@/features/products/components/ProductFilters";
 import { ProductPagination } from "@/features/products/components/ProductPagination";
 import { ProductTableCard } from "@/features/products/components/ProductTable";
+import { CATEGORY_LOOKUP_FILTERS } from "@/features/products/constants/category-select-filters";
 import { useProductFilters } from "@/features/products/hooks/use-product-filters";
 import { useProducts } from "@/features/products/hooks/use-products";
 import type { Product } from "@/features/products/types/product";
-import { getCategoryFilterOptions, getTotalPages } from "@/features/products/utils/product-list";
+import {
+  getCategoryFilterOptions,
+  getTotalPages,
+  withCategoryNames,
+} from "@/features/products/utils/product-list";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function ProductsPage() {
@@ -29,26 +35,29 @@ export function ProductsPage() {
     setLimit,
     setStatus,
     setCategoryId,
-    setMinStock,
-    setMaxStock,
     resetFilters,
     hasActiveFilters,
   } = useProductFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useProducts(filters);
+  const { data: categoriesData } = useCategories(CATEGORY_LOOKUP_FILTERS);
   const { hasPermission } = usePermissions();
   const t = useTranslations("products");
   const [isCreateOpen, setIsCreateOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [deletingProduct, setDeletingProduct] = useState<Product | null>(null);
 
-  const products = data?.data ?? [];
+  const categories = useMemo(() => categoriesData?.data ?? [], [categoriesData?.data]);
+  const products = useMemo(
+    () => withCategoryNames(data?.data ?? [], categories),
+    [data?.data, categories],
+  );
   const total = data?.total ?? 0;
   const page = data?.page ?? filters.page;
   const limit = data?.limit ?? filters.limit;
   const totalPages = getTotalPages(total, limit, data?.totalPages);
 
-  const categoryOptions = useMemo(() => getCategoryFilterOptions(products), [products]);
+  const categoryOptions = useMemo(() => getCategoryFilterOptions(categories), [categories]);
 
   return (
     <div className="flex flex-col gap-6">
@@ -96,16 +105,12 @@ export function ProductsPage() {
         search={searchInput}
         status={filters.status}
         categoryId={filters.categoryId}
-        minStock={filters.minStock}
-        maxStock={filters.maxStock}
         categories={categoryOptions}
         hasActiveFilters={hasActiveFilters}
         isFetching={isFetching}
         onSearchChange={setSearchInput}
         onStatusChange={setStatus}
         onCategoryChange={setCategoryId}
-        onMinStockChange={setMinStock}
-        onMaxStockChange={setMaxStock}
         onReset={resetFilters}
       />
 

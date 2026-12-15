@@ -1,59 +1,36 @@
 import { API_PATHS } from "@/constants/api-paths";
 import type { TenantMembership, TenantRole } from "@/features/tenant/types/tenant";
-import { TENANT_ROLES } from "@/features/tenant/types/tenant";
 import { apiClient } from "@/services/api/api-client";
+import { unwrapApiData } from "@/services/api/api-response";
 
-type ApiTenant = {
-  id: string;
-  name: string;
-  slug?: string;
-};
-
-type ApiTenantMembership = {
-  tenant?: ApiTenant;
-  tenantId?: string;
-  tenantName?: string;
-  role?: string;
-};
-
-function isTenantRole(value: string): value is TenantRole {
-  return (TENANT_ROLES as readonly string[]).includes(value);
-}
-
-function mapMembership(raw: ApiTenantMembership): TenantMembership | null {
-  const tenantId = raw.tenant?.id ?? raw.tenantId;
-  const tenantName = raw.tenant?.name ?? raw.tenantName;
-
-  if (!tenantId || !tenantName) return null;
-
-  const role = raw.role && isTenantRole(raw.role) ? raw.role : "MEMBER";
-  const slug = raw.tenant?.slug ?? tenantId;
-
-  return {
-    tenant: {
-      id: tenantId,
-      name: tenantName,
-      slug,
-    },
-    role,
-  };
+/**
+ * Papel do usuário no backend (ADMIN, MANAGER, USER) traduzido para o papel de
+ * vínculo com a empresa usado na interface. Os dois conjuntos ainda divergem;
+ * a unificação depende do contrato via OpenAPI (T-07).
+ */
+function toTenantRole(userRole?: string): TenantRole {
+  return userRole === "ADMIN" ? "ADMIN" : "MEMBER";
 }
 
 /**
- * Lista empresas do usuário autenticado (integração futura com backend Multi-Tenant).
+ * Empresa do usuário autenticado como lista de vínculos.
+ *
+ * O backend é de empresa única por usuário: a empresa vem do JWT e não existe
+ * rota de vínculos. Por isso a lista tem sempre um item. Erros não são
+ * engolidos: ficam no estado de erro da query.
  */
-export async function fetchTenantMemberships(): Promise<TenantMembership[]> {
-  try {
-    const { data } = await apiClient.get<ApiTenantMembership[] | { data: ApiTenantMembership[] }>(
-      API_PATHS.tenants.memberships,
-    );
+export async function fetchCompanyMemberships(userRole?: string): Promise<TenantMembership[]> {
+  const { data } = await apiClient.get<unknown>(API_PATHS.companies.me);
+  const company = unwrapApiData(data);
 
-    const items = Array.isArray(data) ? data : (data?.data ?? []);
-
-    return items
-      .map((item) => mapMembership(item))
-      .filter((item): item is TenantMembership => item !== null);
-  } catch {
-    return [];
+  if (!company || typeof company.id !== "string" || typeof company.name !== "string") {
+    throw new Error("Resposta inválida de /companies/me.");
   }
+
+  return [
+    {
+      tenant: { id: company.id, name: company.name, slug: company.id },
+      role: toTenantRole(userRole),
+    },
+  ];
 }

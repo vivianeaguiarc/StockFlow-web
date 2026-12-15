@@ -1,6 +1,11 @@
 import { z } from "zod";
 
-import type { Category, CategoryStatus } from "@/features/categories/types/category";
+import type {
+  Category,
+  CategoryStatus,
+  CreateCategoryDTO,
+  UpdateCategoryDTO,
+} from "@/features/categories/types/category";
 
 export const categoryStatusSchema = z.enum(["active", "inactive"] satisfies [
   CategoryStatus,
@@ -33,10 +38,18 @@ export function categoryToFormValues(category: Category): CategoryFormValues {
   };
 }
 
-export function formValuesToCreatePayload(values: CategoryFormValues) {
+export function formValuesToCreatePayload(values: CategoryFormValues): CreateCategoryDTO {
   return {
     name: values.name,
     description: values.description?.trim() || undefined,
+  };
+}
+
+export function formValuesToUpdatePayload(values: CategoryFormValues): UpdateCategoryDTO {
+  return {
+    name: values.name,
+    // Envia mesmo vazia, para que apagar a descrição no formulário tenha efeito.
+    description: values.description?.trim() ?? "",
     status: values.status,
   };
 }

@@ -1,3 +1,4 @@
+import { applyDemoCollection, type DemoStore } from "@/demo/demo-store";
 import { resolveDemoLocale } from "@/demo/locale";
 import {
   DEMO_MOVEMENT_CREATORS,
@@ -12,7 +13,7 @@ import type {
 import type { StockMovementFilters } from "@/features/inventory/types/stock-movement-filters";
 import type { AppLocale } from "@/i18n/config";
 
-import { normalizeSearch, paginate } from "./paginate";
+import { paginate } from "./paginate";
 
 type MovementSeed = {
   id: string;
@@ -342,13 +343,23 @@ function toMovement(
   };
 }
 
-export function buildDemoStockMovements(locale: AppLocale, tenantId?: string): StockMovement[] {
-  const products = buildDemoProducts(locale, tenantId);
+export function buildDemoStockMovements(
+  locale: AppLocale,
+  tenantId?: string,
+  store?: DemoStore,
+): StockMovement[] {
+  const products = buildDemoProducts(locale, tenantId, store);
   const productIds = new Set(products.map((item) => item.id));
 
-  return MOVEMENT_SEEDS.filter((seed) => productIds.has(seed.productId)).map((seed) =>
+  const seeded = MOVEMENT_SEEDS.filter((seed) => productIds.has(seed.productId)).map((seed) =>
     toMovement(seed, locale, products),
   );
+
+  // Movimentações criadas na sessão mostram o nome atual do produto, como o histórico da API.
+  return applyDemoCollection(seeded, store?.movements, tenantId, (movement) => {
+    const product = products.find((item) => item.id === movement.productId);
+    return { ...movement, productName: product?.name, productSku: product?.sku };
+  });
 }
 
 /** @deprecated Use buildDemoStockMovements(locale) */
@@ -358,18 +369,9 @@ export function filterDemoStockMovements(
   filters: StockMovementFilters | undefined,
   locale: AppLocale,
   tenantId?: string,
+  store?: DemoStore,
 ): StockMovement[] {
-  let items = buildDemoStockMovements(locale, tenantId);
-
-  if (filters?.search) {
-    const search = normalizeSearch(filters.search);
-    items = items.filter(
-      (movement) =>
-        movement.productName?.toLowerCase().includes(search) ||
-        movement.productSku?.toLowerCase().includes(search) ||
-        movement.reason?.toLowerCase().includes(search),
-    );
-  }
+  let items = buildDemoStockMovements(locale, tenantId, store);
 
   if (filters?.movementType) {
     items = items.filter((movement) => movement.movementType === filters.movementType);
@@ -386,9 +388,10 @@ export function getDemoStockMovements(
   filters?: StockMovementFilters,
   locale?: string,
   tenantId?: string,
+  store?: DemoStore,
 ): StockMovementListResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoStockMovements(filters, resolvedLocale, tenantId);
+  const filtered = filterDemoStockMovements(filters, resolvedLocale, tenantId, store);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 

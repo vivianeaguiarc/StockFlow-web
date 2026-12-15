@@ -113,28 +113,6 @@ export function useProductFilters(options: UseProductFiltersOptions = {}) {
     [replaceFilters, urlFilters],
   );
 
-  const setMinStock = useCallback(
-    (minStock?: number) => {
-      replaceFilters({
-        ...urlFilters,
-        minStock: minStock === undefined || Number.isNaN(minStock) ? undefined : minStock,
-        page: 1,
-      });
-    },
-    [replaceFilters, urlFilters],
-  );
-
-  const setMaxStock = useCallback(
-    (maxStock?: number) => {
-      replaceFilters({
-        ...urlFilters,
-        maxStock: maxStock === undefined || Number.isNaN(maxStock) ? undefined : maxStock,
-        page: 1,
-      });
-    },
-    [replaceFilters, urlFilters],
-  );
-
   const resetFilters = useCallback(() => {
     setSearchInput("");
     replaceFilters(createDefaultProductFilters());
@@ -150,8 +128,6 @@ export function useProductFilters(options: UseProductFiltersOptions = {}) {
     setLimit,
     setStatus,
     setCategoryId,
-    setMinStock,
-    setMaxStock,
     resetFilters,
     hasActiveFilters,
   };

@@ -4,10 +4,9 @@ import { useTranslations } from "next-intl";
 
 import { Button, Input, Label } from "@/components/ui";
 import type { ProductStatus } from "@/features/products/types/product";
+import { PRODUCT_FILTER_STATUSES } from "@/features/products/types/product-filters";
 import type { CategoryFilterOption } from "@/features/products/utils/product-list";
 import { cn } from "@/utils/cn";
-
-const PRODUCT_STATUSES: ProductStatus[] = ["active", "inactive", "low_stock", "out_of_stock"];
 
 const selectClassName = cn(
   "flex h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-foreground shadow-sm",
@@ -20,16 +19,12 @@ export type ProductFiltersProps = {
   search: string;
   status?: ProductStatus;
   categoryId?: string;
-  minStock?: number;
-  maxStock?: number;
   categories?: CategoryFilterOption[];
   hasActiveFilters?: boolean;
   isFetching?: boolean;
   onSearchChange: (value: string) => void;
   onStatusChange: (status?: ProductStatus) => void;
   onCategoryChange: (categoryId?: string) => void;
-  onMinStockChange: (value?: number) => void;
-  onMaxStockChange: (value?: number) => void;
   onReset: () => void;
 };
 
@@ -46,28 +41,16 @@ function SearchIcon() {
   );
 }
 
-function parseStockInput(value: string): number | undefined {
-  if (!value.trim()) return undefined;
-
-  const parsed = Number.parseInt(value, 10);
-
-  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
-}
-
 export function ProductFilters({
   search,
   status,
   categoryId,
-  minStock,
-  maxStock,
   categories = [],
   hasActiveFilters = false,
   isFetching = false,
   onSearchChange,
   onStatusChange,
   onCategoryChange,
-  onMinStockChange,
-  onMaxStockChange,
   onReset,
 }: ProductFiltersProps) {
   const t = useTranslations("products");
@@ -117,7 +100,7 @@ export function ProductFilters({
             disabled={isFetching}
           >
             <option value="">{tTable("allStatuses")}</option>
-            {PRODUCT_STATUSES.map((value) => (
+            {PRODUCT_FILTER_STATUSES.map((value) => (
               <option key={value} value={value}>
                 {t(`status.${value}`)}
               </option>
@@ -144,36 +127,6 @@ export function ProductFilters({
             </select>
           </div>
         ) : null}
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="product-min-stock">{tTable("minStock")}</Label>
-          <Input
-            id="product-min-stock"
-            type="number"
-            min={0}
-            step={1}
-            inputMode="numeric"
-            value={minStock ?? ""}
-            onChange={(event) => onMinStockChange(parseStockInput(event.target.value))}
-            placeholder={tTable("from")}
-            disabled={isFetching}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="product-max-stock">{tTable("maxStock")}</Label>
-          <Input
-            id="product-max-stock"
-            type="number"
-            min={0}
-            step={1}
-            inputMode="numeric"
-            value={maxStock ?? ""}
-            onChange={(event) => onMaxStockChange(parseStockInput(event.target.value))}
-            placeholder={tTable("to")}
-            disabled={isFetching}
-          />
-        </div>
       </div>
     </section>
   );

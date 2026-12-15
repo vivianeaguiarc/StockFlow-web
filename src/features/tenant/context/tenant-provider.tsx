@@ -2,15 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PropsWithChildren } from "react";
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { getDemoTenantMemberships } from "@/demo/tenants";
 import { auditKeys } from "@/features/audit/constants/query-keys";
@@ -20,14 +12,13 @@ import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { stockMovementKeys } from "@/features/inventory/constants/query-keys";
 import { dispatchNotificationsChange } from "@/features/notifications/services/notifications-storage";
 import { productKeys } from "@/features/products/constants/query-keys";
-import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
-import { fetchTenantMemberships } from "@/features/tenant/services/tenant-service";
+import { fetchCompanyMemberships } from "@/features/tenant/services/tenant-service";
 import { getActiveTenantId, setActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import type { Tenant, TenantMembership } from "@/features/tenant/types/tenant";
 
 export const tenantKeys = {
   all: ["tenant"] as const,
-  memberships: () => [...tenantKeys.all, "memberships"] as const,
+  memberships: (userId: string | null) => [...tenantKeys.all, "memberships", userId] as const,
 };
 
 export type TenantContextValue = {
@@ -56,7 +47,9 @@ function resolveActiveTenantId(
 
 export function TenantProvider({ children }: PropsWithChildren) {
   const queryClient = useQueryClient();
-  const { isAuthenticated, isLoading: isSessionLoading, isDemoMode } = useSession();
+  const { user, isAuthenticated, isLoading: isSessionLoading, isDemoMode } = useSession();
+  const userId = user?.id ?? null;
+  const userRole = user?.role;
   // A preferência salva é lida uma única vez, na montagem. Depois disso, o tenant
   // desta aba só muda por ação do usuário nela (setActiveTenant), nunca por
   // escrita de outra aba no localStorage.
@@ -75,8 +68,9 @@ export function TenantProvider({ children }: PropsWithChildren) {
   const demoMemberships = useMemo(() => getDemoTenantMemberships(), []);
 
   const { data: apiMemberships = [], isLoading: isApiLoading } = useQuery({
-    queryKey: tenantKeys.memberships(),
-    queryFn: fetchTenantMemberships,
+    // A chave inclui o usuário para nunca reaproveitar a empresa de outra sessão.
+    queryKey: tenantKeys.memberships(userId),
+    queryFn: () => fetchCompanyMemberships(userRole),
     enabled: isAuthenticated && !isDemoMode,
     staleTime: 5 * 60_000,
   });
@@ -87,14 +81,6 @@ export function TenantProvider({ children }: PropsWithChildren) {
     if (!isAuthenticated) return null;
     return resolveActiveTenantId(memberships, preferredTenantId);
   }, [isAuthenticated, memberships, preferredTenantId]);
-
-  // Fonte única do X-Tenant-Id: o tenant ativo desta renderização. Layout effects
-  // rodam antes dos efeitos passivos em que o React Query dispara as buscas, então
-  // as queries com a chave do novo tenant já saem com o cabeçalho correto.
-  useLayoutEffect(() => {
-    setRequestTenantId(activeTenantId);
-    return () => setRequestTenantId(null);
-  }, [activeTenantId]);
 
   // Persistência apenas como preferência para o próximo carregamento.
   useEffect(() => {

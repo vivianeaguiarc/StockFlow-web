@@ -6,7 +6,6 @@ import {
 } from "axios";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
 import { ACTIVE_TENANT_STORAGE_KEY } from "@/features/tenant/services/tenant-storage";
 import { apiClient } from "@/services/api/api-client";
 import type { NormalizedApiError } from "@/services/api/api-error";
@@ -52,7 +51,6 @@ async function captureRejection(promise: Promise<unknown>): Promise<NormalizedAp
 describe("apiClient", () => {
   beforeEach(() => {
     lastConfig = null;
-    setRequestTenantId(null);
   });
 
   it("define timeout de 15s e headers JSON padrão", () => {
@@ -62,11 +60,10 @@ describe("apiClient", () => {
   });
 
   describe("interceptor de requisição", () => {
-    it("não envia Authorization nem X-Tenant-Id sem sessão", async () => {
+    it("não envia Authorization sem sessão", async () => {
       await apiClient.get("/v1/products", { adapter: okAdapter() });
 
       expect(lastConfig?.headers.get("Authorization")).toBeUndefined();
-      expect(lastConfig?.headers.get("X-Tenant-Id")).toBeUndefined();
     });
 
     it("envia o access token como Bearer", async () => {
@@ -77,23 +74,13 @@ describe("apiClient", () => {
       expect(lastConfig?.headers.get("Authorization")).toBe("Bearer abc.def.ghi");
     });
 
-    it("envia o tenant da aba (contexto de requisição) como X-Tenant-Id", async () => {
-      setRequestTenantId("tenant-a");
-
-      await apiClient.get("/v1/products", { adapter: okAdapter() });
-
-      expect(lastConfig?.headers.get("X-Tenant-Id")).toBe("tenant-a");
-    });
-
-    it("ignora mudanças de tenant feitas por outra aba no localStorage (achado S1 corrigido)", async () => {
-      setRequestTenantId("tenant-a");
+    it("não envia X-Tenant-Id: o backend resolve a empresa pelo JWT (T-05)", async () => {
+      setTokens({ accessToken: "abc.def.ghi", refreshToken: "r" });
       window.localStorage.setItem(ACTIVE_TENANT_STORAGE_KEY, "tenant-a");
 
-      // Outra aba troca o tenant salvo: esta aba continua no tenant que está exibindo.
-      window.localStorage.setItem(ACTIVE_TENANT_STORAGE_KEY, "tenant-b");
       await apiClient.get("/v1/products", { adapter: okAdapter() });
 
-      expect(lastConfig?.headers.get("X-Tenant-Id")).toBe("tenant-a");
+      expect(lastConfig?.headers.get("X-Tenant-Id")).toBeUndefined();
     });
   });
 

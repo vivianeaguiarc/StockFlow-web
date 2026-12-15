@@ -4,12 +4,12 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { showApiError, showSuccess, TOAST_MESSAGES } from "@/components/feedback/toast";
 import { categoryKeys } from "@/features/categories/constants/query-keys";
-import { categoryService } from "@/features/categories/services/category-service";
 import type { CategoryResponse, UpdateCategoryDTO } from "@/features/categories/types/category";
 import { getCategoryErrorMessage } from "@/features/categories/utils/category-error";
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import type { NormalizedApiError } from "@/services/api";
+import { useRepositories } from "@/services/repositories";
 
 type UpdateCategoryVariables = {
   id: string;
@@ -18,9 +18,10 @@ type UpdateCategoryVariables = {
 
 export function useUpdateCategory() {
   const queryClient = useQueryClient();
+  const { categories } = useRepositories();
 
   return useMutation<CategoryResponse, NormalizedApiError, UpdateCategoryVariables>({
-    mutationFn: ({ id, payload }) => categoryService.update(id, payload),
+    mutationFn: ({ id, payload }) => categories.update(id, payload),
     onSuccess: (category, { id }) => {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.all });
       void queryClient.invalidateQueries({ queryKey: categoryKeys.detail(id) });

@@ -179,19 +179,24 @@ Também suporta: `access_token`, `refresh_token`, `fullName`, `role`, envelope `
 
 ### Dashboard
 
-| Operação                 | Método | Path                               |
-| ------------------------ | ------ | ---------------------------------- |
-| Resumo                   | `GET`  | `/v1/dashboard/summary`            |
-| Baixo estoque\*          | `GET`  | `/v1/dashboard/low-stock-products` |
-| Movimentações recentes\* | `GET`  | `/v1/dashboard/recent-movements`   |
+| Uso no dashboard                      | Método | Path                               | Perfis               |
+| ------------------------------------- | ------ | ---------------------------------- | -------------------- |
+| Alertas e contagem de baixo estoque   | `GET`  | `/v1/dashboard/low-stock-products` | ADMIN, MANAGER, USER |
+| Catálogo (páginas de 100, até 10)     | `GET`  | `/v1/products`                     | ADMIN, MANAGER, USER |
+| Nomes e total de categorias           | `GET`  | `/v1/categories?limit=100`         | ADMIN, MANAGER, USER |
+| Atividades recentes, gráficos e total | `GET`  | `/v1/stock-movements?limit=100`    | ADMIN, MANAGER, USER |
 
-\* Disponíveis na API; frontend ainda agrega via produtos/movimentações para gráficos.
+**Não usados:** `/v1/dashboard/summary`, `/v1/dashboard/stock` e `/v1/dashboard/recent-movements`
+exigem ADMIN ou MANAGER. O perfil Operador (USER no backend) também vê o dashboard, e os
+totais que o `summary` traria já vêm das listagens acima, que todos os perfis acessam.
 
 **Estratégia:**
 
-1. Tenta `GET /v1/dashboard/summary`
-2. Busca produtos, categorias e movimentações para gráficos e fallback
-3. Mescla métricas dedicadas + gráficos locais
+1. As quatro leituras acontecem em paralelo; qualquer falha vira estado de erro na tela
+   (sem métricas zeradas silenciosas).
+2. O catálogo é lido em páginas de 100 (máximo de `limit` na API). Acima de 1.000 produtos
+   os gráficos usam uma amostra e o valor estimado de estoque não é exibido.
+3. Respostas de baixo estoque são validadas com zod contra `DashboardLowStockProduct`.
 
 **Arquivo:** `src/features/dashboard/services/dashboard-service.ts`
 
@@ -299,7 +304,7 @@ npm run dev
 | Produtos CRUD              | ✅          | Dados + permissões JWT                   |
 | Categorias CRUD            | ✅          | Idem                                     |
 | Movimentações              | ✅          | Idem                                     |
-| Dashboard                  | ✅          | Endpoint summary + listagens             |
+| Dashboard                  | ✅          | Baixo estoque dedicado + listagens       |
 | Refresh token automático   | ❌          | `POST /v1/auth/refresh` não implementado |
 | Cadastro (`/register`)     | ❌          | Tela não criada                          |
 | Relatórios / Configurações | Placeholder | Rotas futuras                            |

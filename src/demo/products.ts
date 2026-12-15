@@ -1,10 +1,12 @@
 import { buildDemoCategories } from "@/demo/categories";
+import { applyDemoCollection, type DemoStore } from "@/demo/demo-store";
 import { filterByTenant } from "@/demo/filter-by-tenant";
 import { resolveDemoLocale } from "@/demo/locale";
 import { getDemoProductName } from "@/demo/messages";
 import { DEMO_TENANT_IDS } from "@/demo/tenants";
 import type { Product, ProductListResponse } from "@/features/products/types/product";
 import type { ProductFilters } from "@/features/products/types/product-filters";
+import { deriveProductStatus } from "@/features/products/utils/product-status";
 import type { AppLocale } from "@/i18n/config";
 
 import { normalizeSearch, paginate } from "./paginate";
@@ -307,62 +309,84 @@ function resolveProductStatus(seed: DemoProductSeed): Product["status"] {
   return "active";
 }
 
-export function buildDemoProducts(locale: AppLocale, tenantId?: string): Product[] {
+export function buildDemoProducts(
+  locale: AppLocale,
+  tenantId?: string,
+  store?: DemoStore,
+): Product[] {
   const seeds = tenantId ? filterByTenant(PRODUCT_SEEDS, tenantId) : PRODUCT_SEEDS;
-  const categoryNameById = Object.fromEntries(
-    buildDemoCategories(locale, tenantId).map((category) => [category.id, category.name]),
+  const categoryNameById: Record<string, string> = Object.fromEntries(
+    buildDemoCategories(locale, tenantId, store).map((category) => [category.id, category.name]),
   );
 
-  return seeds.map((seed) => ({
-    id: seed.id,
-    name: getDemoProductName(seed.id, locale),
-    sku: seed.sku,
-    description: seed.description,
-    category: categoryNameById[seed.categoryId] ?? "—",
-    categoryId: seed.categoryId,
-    quantity: seed.quantity,
-    minQuantity: seed.minQuantity,
-    price: seed.price,
-    status: resolveProductStatus(seed),
-    createdAt: "2025-12-01T12:00:00.000Z",
-    updatedAt: "2026-06-01T09:30:00.000Z",
+  const seeded = seeds.map(
+    (seed): Product => ({
+      id: seed.id,
+      name: getDemoProductName(seed.id, locale),
+      sku: seed.sku,
+      description: seed.description,
+      category: categoryNameById[seed.categoryId] ?? "—",
+      categoryId: seed.categoryId,
+      quantity: seed.quantity,
+      minQuantity: seed.minQuantity,
+      price: seed.price,
+      status: resolveProductStatus(seed),
+      createdAt: "2025-12-01T12:00:00.000Z",
+      updatedAt: "2026-06-01T09:30:00.000Z",
+    }),
+  );
+
+  // Itens alterados na sessão: status e nome da categoria são recalculados
+  // como a API faria (o status deriva de active, quantity e minimumStock).
+  return applyDemoCollection(seeded, store?.products, tenantId, (product) => ({
+    ...product,
+    category: product.categoryId ? categoryNameById[product.categoryId] : undefined,
+    status: deriveProductStatus({
+      active: product.status !== "inactive",
+      quantity: product.quantity,
+      minimumStock: product.minQuantity ?? 0,
+    }),
   }));
 }
 
 /** @deprecated Use buildDemoProducts(locale) */
 export const DEMO_PRODUCTS: Product[] = buildDemoProducts("pt-BR", DEMO_TENANT_IDS.stockflow);
 
+/** Mesma semântica dos filtros `active` e `lowStock` da API (ver `buildProductQueryParams`). */
+function matchesDemoStatusFilter(product: Product, status: Product["status"]): boolean {
+  switch (status) {
+    case "active":
+      return product.status !== "inactive";
+    case "inactive":
+      return product.status === "inactive";
+    case "low_stock":
+      return product.status === "low_stock" || product.status === "out_of_stock";
+    case "out_of_stock":
+      return product.status === "out_of_stock";
+  }
+}
+
 export function filterDemoProducts(
   filters: ProductFilters | undefined,
   locale: AppLocale,
   tenantId?: string,
+  store?: DemoStore,
 ): Product[] {
-  let items = buildDemoProducts(locale, tenantId);
+  let items = buildDemoProducts(locale, tenantId, store);
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
-    items = items.filter(
-      (product) =>
-        product.name.toLowerCase().includes(search) ||
-        product.sku.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search),
-    );
+    // Como a API: busca só pelo nome.
+    items = items.filter((product) => product.name.toLowerCase().includes(search));
   }
 
   if (filters?.status) {
-    items = items.filter((product) => product.status === filters.status);
+    const { status } = filters;
+    items = items.filter((product) => matchesDemoStatusFilter(product, status));
   }
 
   if (filters?.categoryId?.trim()) {
     items = items.filter((product) => product.categoryId === filters.categoryId?.trim());
-  }
-
-  if (filters?.minStock !== undefined) {
-    items = items.filter((product) => product.quantity >= filters.minStock!);
-  }
-
-  if (filters?.maxStock !== undefined) {
-    items = items.filter((product) => product.quantity <= filters.maxStock!);
   }
 
   return items;
@@ -372,9 +396,10 @@ export function getDemoProducts(
   filters?: ProductFilters,
   locale?: string,
   tenantId?: string,
+  store?: DemoStore,
 ): ProductListResponse {
   const resolvedLocale = resolveDemoLocale(locale);
-  const filtered = filterDemoProducts(filters, resolvedLocale, tenantId);
+  const filtered = filterDemoProducts(filters, resolvedLocale, tenantId, store);
   const page = filters?.page ?? 1;
   const limit = filters?.limit ?? 10;
 
@@ -385,7 +410,8 @@ export function getDemoProductById(
   id: string,
   locale?: string,
   tenantId?: string,
+  store?: DemoStore,
 ): Product | undefined {
   const resolvedLocale = resolveDemoLocale(locale);
-  return buildDemoProducts(resolvedLocale, tenantId).find((product) => product.id === id);
+  return buildDemoProducts(resolvedLocale, tenantId, store).find((product) => product.id === id);
 }

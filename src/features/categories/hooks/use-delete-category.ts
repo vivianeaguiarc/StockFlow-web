@@ -4,17 +4,18 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { showApiError, showSuccess, TOAST_MESSAGES } from "@/components/feedback/toast";
 import { categoryKeys } from "@/features/categories/constants/query-keys";
-import { categoryService } from "@/features/categories/services/category-service";
 import { getCategoryErrorMessage } from "@/features/categories/utils/category-error";
 import { dashboardKeys } from "@/features/dashboard/constants/query-keys";
 import { recordNotificationEvent } from "@/features/notifications/utils/notification-events";
 import type { NormalizedApiError } from "@/services/api";
+import { useRepositories } from "@/services/repositories";
 
 export function useDeleteCategory() {
   const queryClient = useQueryClient();
+  const { categories } = useRepositories();
 
   return useMutation<void, NormalizedApiError, string>({
-    mutationFn: (id) => categoryService.delete(id),
+    mutationFn: (id) => categories.delete(id),
     onSuccess: (_, id) => {
       void queryClient.invalidateQueries({ queryKey: categoryKeys.all });
       void queryClient.invalidateQueries({ queryKey: categoryKeys.detail(id) });

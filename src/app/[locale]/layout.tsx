@@ -15,6 +15,7 @@ import { TenantProvider } from "@/features/tenant/context/tenant-provider";
 import { routing } from "@/i18n/routing";
 import { SentryUserSync } from "@/lib/sentry/SentryUserSync";
 import { AuthProvider } from "@/providers/auth-provider";
+import { DataRepositoriesProvider } from "@/providers/data-repositories-provider";
 import { DemoRoleProvider } from "@/providers/demo-role-provider";
 import { EnvConfigProvider } from "@/providers/env-config-provider";
 import { ReactQueryProvider } from "@/providers/react-query-provider";
@@ -54,13 +55,15 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
               <SentryUserSync />
               <RealtimeProvider>
                 <TenantProvider>
-                  <NotificationScopeSync />
-                  <DemoRoleProvider>
-                    <AppErrorBoundary>{children}</AppErrorBoundary>
-                    <CookieConsentBanner />
-                    <ToastProvider />
-                    <ServiceWorkerRegistration />
-                  </DemoRoleProvider>
+                  <DataRepositoriesProvider>
+                    <NotificationScopeSync />
+                    <DemoRoleProvider>
+                      <AppErrorBoundary>{children}</AppErrorBoundary>
+                      <CookieConsentBanner />
+                      <ToastProvider />
+                      <ServiceWorkerRegistration />
+                    </DemoRoleProvider>
+                  </DataRepositoriesProvider>
                 </TenantProvider>
               </RealtimeProvider>
             </AuthProvider>

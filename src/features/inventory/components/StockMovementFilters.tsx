@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 
-import { Button, Input, Label } from "@/components/ui";
+import { Button, Label } from "@/components/ui";
 import type { StockMovementType } from "@/features/inventory/types/stock-movement";
 import { cn } from "@/utils/cn";
 
@@ -15,35 +15,26 @@ const selectClassName = cn(
   "hover:border-muted-foreground/30",
 );
 
+export type ProductFilterOption = { id: string; label: string };
+
 export type StockMovementFiltersProps = {
-  search: string;
+  productId?: string;
+  products: ProductFilterOption[];
   movementType?: StockMovementType;
   hasActiveFilters?: boolean;
   isFetching?: boolean;
-  onSearchChange: (value: string) => void;
+  onProductChange: (productId?: string) => void;
   onMovementTypeChange: (movementType?: StockMovementType) => void;
   onReset: () => void;
 };
 
-function SearchIcon() {
-  return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM16.5 16.5L21 21"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function StockMovementFilters({
-  search,
+  productId,
+  products,
   movementType,
   hasActiveFilters = false,
   isFetching = false,
-  onSearchChange,
+  onProductChange,
   onMovementTypeChange,
   onReset,
 }: StockMovementFiltersProps) {
@@ -70,16 +61,22 @@ export function StockMovementFilters({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
-          <Label htmlFor="stock-movement-search">{tTable("search")}</Label>
-          <Input
-            id="stock-movement-search"
-            value={search}
-            onChange={(event) => onSearchChange(event.target.value)}
-            placeholder={t("searchPlaceholder")}
-            aria-label={t("searchAria")}
-            leftIcon={<SearchIcon />}
+          {/* A API não tem busca textual no histórico: o filtro é por produto. */}
+          <Label htmlFor="stock-movement-product-filter">{t("productFilter")}</Label>
+          <select
+            id="stock-movement-product-filter"
+            value={productId ?? ""}
+            onChange={(event) => onProductChange(event.target.value || undefined)}
+            className={selectClassName}
             disabled={isFetching}
-          />
+          >
+            <option value="">{t("allProducts")}</option>
+            {products.map((product) => (
+              <option key={product.id} value={product.id}>
+                {product.label}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="flex flex-col gap-2">

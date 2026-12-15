@@ -2,9 +2,10 @@
 
 import { useTranslations } from "next-intl";
 
-import { Button, Input, Label } from "@/components/ui";
+import { Button, Label } from "@/components/ui";
 import { AUDIT_ACTION_VALUES, AUDIT_ENTITY_VALUES } from "@/features/audit/constants/audit-labels";
-import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
+import type { AuditAction } from "@/features/audit/types/audit";
+import type { AuditFilters as AuditFilterValues } from "@/features/audit/types/audit-filters";
 import { cn } from "@/utils/cn";
 
 const selectClassName = cn(
@@ -15,47 +16,22 @@ const selectClassName = cn(
 );
 
 export type AuditFiltersProps = {
-  user: string;
   action?: AuditAction;
-  entity?: AuditEntity;
-  startDate?: string;
-  endDate?: string;
+  entity?: AuditFilterValues["entity"];
   hasActiveFilters?: boolean;
   isFetching?: boolean;
-  onUserChange: (value: string) => void;
   onActionChange: (action?: AuditAction) => void;
-  onEntityChange: (entity?: AuditEntity) => void;
-  onStartDateChange: (value?: string) => void;
-  onEndDateChange: (value?: string) => void;
+  onEntityChange: (entity?: AuditFilterValues["entity"]) => void;
   onReset: () => void;
 };
 
-function SearchIcon() {
-  return (
-    <svg className="size-4" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM16.5 16.5L21 21"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-      />
-    </svg>
-  );
-}
-
 export function AuditFilters({
-  user,
   action,
   entity,
-  startDate,
-  endDate,
   hasActiveFilters = false,
   isFetching = false,
-  onUserChange,
   onActionChange,
   onEntityChange,
-  onStartDateChange,
-  onEndDateChange,
   onReset,
 }: AuditFiltersProps) {
   const t = useTranslations("audit");
@@ -79,7 +55,7 @@ export function AuditFilters({
         ) : null}
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-2">
           <Label htmlFor="audit-action-filter">{tTable("action")}</Label>
           <select
@@ -106,7 +82,11 @@ export function AuditFilters({
             id="audit-entity-filter"
             value={entity ?? ""}
             onChange={(event) =>
-              onEntityChange(event.target.value ? (event.target.value as AuditEntity) : undefined)
+              onEntityChange(
+                event.target.value
+                  ? (event.target.value as AuditFilterValues["entity"])
+                  : undefined,
+              )
             }
             className={selectClassName}
             disabled={isFetching}
@@ -118,41 +98,6 @@ export function AuditFilters({
               </option>
             ))}
           </select>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-user-filter">{tTable("user")}</Label>
-          <Input
-            id="audit-user-filter"
-            value={user}
-            onChange={(event) => onUserChange(event.target.value)}
-            placeholder={t("userPlaceholder")}
-            aria-label={t("userAria")}
-            leftIcon={<SearchIcon />}
-            disabled={isFetching}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-start-date">{tTable("startDate")}</Label>
-          <Input
-            id="audit-start-date"
-            type="date"
-            value={startDate ?? ""}
-            onChange={(event) => onStartDateChange(event.target.value || undefined)}
-            disabled={isFetching}
-          />
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="audit-end-date">{tTable("endDate")}</Label>
-          <Input
-            id="audit-end-date"
-            type="date"
-            value={endDate ?? ""}
-            onChange={(event) => onEndDateChange(event.target.value || undefined)}
-            disabled={isFetching}
-          />
         </div>
       </div>
     </section>

@@ -18,7 +18,7 @@ import { useUpdateCategory } from "@/features/categories/hooks/use-update-catego
 import {
   type CategoryFormValues,
   categoryToFormValues,
-  formValuesToCreatePayload,
+  formValuesToUpdatePayload,
 } from "@/features/categories/schemas/category-schema";
 import type { Category } from "@/features/categories/types/category";
 import { getCategoryErrorMessage } from "@/features/categories/utils/category-error";
@@ -53,7 +53,7 @@ export function EditCategoryDialog({ category, open, onOpenChange }: EditCategor
     mutate(
       {
         id: category.id,
-        payload: formValuesToCreatePayload(values),
+        payload: formValuesToUpdatePayload(values),
       },
       {
         onSuccess: () => {
