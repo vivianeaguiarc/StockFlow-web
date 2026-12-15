@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { API_PATHS } from "@/constants/api-paths";
-import { auditService } from "@/features/audit/services/audit-service";
+import { auditService, buildAuditQueryParams } from "@/features/audit/services/audit-service";
+import { parseAuditFiltersFromSearchParams } from "@/features/audit/types/audit-filters";
 import { apiClient } from "@/services/api/api-client";
 import type { components } from "@/types/api/stockflow-api";
 
@@ -17,7 +18,7 @@ const LOG: Schemas["AuditLog"] = {
   companyId: "company-1",
   userId: "user-1",
   action: "UPDATE_PRODUCT",
-  entity: "products",
+  entity: "Product",
   entityId: "product-1",
   metadata: null,
   oldValue: null,
@@ -49,7 +50,7 @@ describe("auditService (contrato)", () => {
   it("consulta /v1/audit/logs, a rota do contrato (achado A9)", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: RESPONSE });
 
-    await auditService.findAll({ page: 1, limit: 10 } as never);
+    await auditService.findAll({ page: 1, limit: 10 });
 
     expect(API_PATHS.audit.logs).toBe("/v1/audit/logs");
     expect(apiClient.get).toHaveBeenCalledWith("/v1/audit/logs", expect.anything());
@@ -58,7 +59,7 @@ describe("auditService (contrato)", () => {
   it("interpreta a resposta paginada do contrato", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: RESPONSE });
 
-    const result = await auditService.findAll({ page: 1, limit: 10 } as never);
+    const result = await auditService.findAll({ page: 1, limit: 10 });
 
     expect(result.total).toBe(37);
     expect(result.totalPages).toBe(4);
@@ -66,11 +67,75 @@ describe("auditService (contrato)", () => {
     expect(result.data[0]).toMatchObject({ id: "log-1", entity: "PRODUCT" });
   });
 
-  it("mostra ações compostas do backend como OTHER (comportamento atual — divergência de contrato, T-07d)", async () => {
+  it("mantém a ação do contrato, inclusive as compostas", async () => {
     vi.mocked(apiClient.get).mockResolvedValue({ data: RESPONSE });
 
-    const result = await auditService.findAll({ page: 1, limit: 10 } as never);
+    const result = await auditService.findAll({ page: 1, limit: 10 });
 
-    expect(result.data[0]?.action).toBe("OTHER");
+    expect(result.data[0]?.action).toBe("UPDATE_PRODUCT");
+  });
+
+  it("traduz a entidade gravada pelo backend e usa OTHER para a desconhecida", async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: {
+        ...RESPONSE,
+        data: [
+          { ...LOG, id: "a", entity: "StockMovement", action: "STOCK_ENTRY" },
+          { ...LOG, id: "b", entity: "Supplier", action: "CREATE" },
+          { ...LOG, id: "c", entity: "Warehouse", action: "CREATE" },
+        ],
+      },
+    });
+
+    const result = await auditService.findAll({ page: 1, limit: 10 });
+
+    expect(result.data.map((log) => log.entity)).toEqual([
+      "INVENTORY_MOVEMENT",
+      "SUPPLIER",
+      "OTHER",
+    ]);
+  });
+
+  it("falha de forma explícita com ação fora do contrato", async () => {
+    vi.mocked(apiClient.get).mockResolvedValue({
+      data: { ...RESPONSE, data: [{ ...LOG, action: "READ" }] },
+    });
+
+    await expect(auditService.findAll({ page: 1, limit: 10 })).rejects.toThrow(
+      /Log de auditoria fora do contrato da API/,
+    );
+  });
+});
+
+describe("buildAuditQueryParams", () => {
+  it("pagina com pageSize e envia ação e entidade no formato do contrato", () => {
+    expect(
+      buildAuditQueryParams({
+        page: 2,
+        limit: 20,
+        action: "STOCK_EXIT",
+        entity: "INVENTORY_MOVEMENT",
+      }),
+    ).toEqual({ page: 2, pageSize: 20, action: "STOCK_EXIT", entity: "StockMovement" });
+  });
+});
+
+describe("filtros de auditoria na URL", () => {
+  it("descarta valores que a API recusaria (400) e filtros que ela não tem", () => {
+    const filters = parseAuditFiltersFromSearchParams(
+      new URLSearchParams(
+        "action=READ&entity=AUTH&user=ana&startDate=2026-01-01&endDate=2026-02-01",
+      ),
+    );
+
+    expect(filters).toEqual({ page: 1, limit: 10 });
+  });
+
+  it("aceita ações compostas do contrato", () => {
+    const filters = parseAuditFiltersFromSearchParams(
+      new URLSearchParams("action=create_product&entity=product"),
+    );
+
+    expect(filters).toMatchObject({ action: "CREATE_PRODUCT", entity: "PRODUCT" });
   });
 });

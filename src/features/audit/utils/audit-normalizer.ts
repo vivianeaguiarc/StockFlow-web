@@ -1,180 +1,105 @@
-import type { AuditAction, AuditEntity, AuditLog } from "@/features/audit/types/audit";
+import { z } from "zod";
 
-const VALID_ACTIONS = new Set<AuditAction>([
+import type { AuditAction, AuditEntity, AuditLog } from "@/features/audit/types/audit";
+import type { components } from "@/types/api/stockflow-api";
+
+type ApiAuditLog = components["schemas"]["AuditLog"];
+
+/**
+ * Nome da entidade gravado pelo backend para cada entidade da interface. O
+ * filtro do backend compara sem diferenciar maiúsculas, mas enviamos o nome
+ * exato para não depender disso.
+ */
+export const AUDIT_ENTITY_TO_API: Record<Exclude<AuditEntity, "OTHER">, string> = {
+  PRODUCT: "Product",
+  CATEGORY: "Category",
+  INVENTORY_MOVEMENT: "StockMovement",
+  USER: "User",
+  COMPANY: "Company",
+  SUPPLIER: "Supplier",
+};
+
+const ENTITY_FROM_API = new Map<string, AuditEntity>(
+  Object.entries(AUDIT_ENTITY_TO_API).map(([entity, apiName]) => [
+    apiName.toLowerCase(),
+    entity as AuditEntity,
+  ]),
+);
+
+/** O contrato define `entity` como texto livre: valor desconhecido é exibido como "Outro". */
+function toAuditEntity(value: string): AuditEntity {
+  return ENTITY_FROM_API.get(value.trim().toLowerCase()) ?? "OTHER";
+}
+
+const API_ACTIONS = [
   "CREATE",
   "UPDATE",
   "DELETE",
+  "CREATE_USER",
+  "UPDATE_USER",
+  "DELETE_USER",
+  "CREATE_PRODUCT",
+  "UPDATE_PRODUCT",
+  "DELETE_PRODUCT",
+  "CREATE_STOCK_MOVEMENT",
+  "CREATE_COMPANY",
+  "UPDATE_COMPANY",
+  "DELETE_COMPANY",
   "LOGIN",
   "LOGOUT",
-  "READ",
-  "EXPORT",
-  "OTHER",
-]);
+  "REFRESH",
+  "REFRESH_TOKEN",
+  "STOCK_ENTRY",
+  "STOCK_EXIT",
+  "STOCK_ADJUSTMENT",
+] as const satisfies readonly AuditAction[];
 
-const VALID_ENTITIES = new Set<AuditEntity>([
-  "PRODUCT",
-  "CATEGORY",
-  "INVENTORY_MOVEMENT",
-  "USER",
-  "AUTH",
-  "COMPANY",
-  "OTHER",
-]);
+// Garante que a lista acima cobre todo o enum do spec (e nada além dele).
+type MissingActions = Exclude<AuditAction, (typeof API_ACTIONS)[number]>;
+const assertAllActions: MissingActions extends never ? true : MissingActions = true;
+void assertAllActions;
 
-const ACTION_ALIASES: Record<string, AuditAction> = {
-  create: "CREATE",
-  created: "CREATE",
-  insert: "CREATE",
-  update: "UPDATE",
-  updated: "UPDATE",
-  patch: "UPDATE",
-  delete: "DELETE",
-  deleted: "DELETE",
-  remove: "DELETE",
-  login: "LOGIN",
-  logout: "LOGOUT",
-  read: "READ",
-  get: "READ",
-  export: "EXPORT",
-};
+const jsonObject = z.record(z.string(), z.unknown());
 
-const ENTITY_ALIASES: Record<string, AuditEntity> = {
-  product: "PRODUCT",
-  products: "PRODUCT",
-  category: "CATEGORY",
-  categories: "CATEGORY",
-  inventory_movement: "INVENTORY_MOVEMENT",
-  inventorymovement: "INVENTORY_MOVEMENT",
-  stock_movement: "INVENTORY_MOVEMENT",
-  movement: "INVENTORY_MOVEMENT",
-  user: "USER",
-  users: "USER",
-  auth: "AUTH",
-  authentication: "AUTH",
-  company: "COMPANY",
-  companies: "COMPANY",
-};
-
-function normalizeAuditAction(value: unknown): AuditAction {
-  if (typeof value !== "string" || !value.trim()) return "OTHER";
-
-  const normalized = value
-    .trim()
-    .toUpperCase()
-    .replace(/[\s-]+/g, "_");
-
-  if (VALID_ACTIONS.has(normalized as AuditAction)) {
-    return normalized as AuditAction;
-  }
-
-  const alias = ACTION_ALIASES[value.trim().toLowerCase()];
-
-  return alias ?? "OTHER";
-}
-
-function normalizeAuditEntity(value: unknown): AuditEntity {
-  if (typeof value !== "string" || !value.trim()) return "OTHER";
-
-  const normalized = value
-    .trim()
-    .toUpperCase()
-    .replace(/[\s-]+/g, "_");
-
-  if (VALID_ENTITIES.has(normalized as AuditEntity)) {
-    return normalized as AuditEntity;
-  }
-
-  const alias =
-    ENTITY_ALIASES[
-      value
-        .trim()
-        .toLowerCase()
-        .replace(/[\s-]+/g, "_")
-    ];
-
-  return alias ?? "OTHER";
-}
-
-function normalizeMetadata(value: unknown): Record<string, unknown> | undefined {
-  if (!value) return undefined;
-
-  if (typeof value === "object" && !Array.isArray(value)) {
-    return value as Record<string, unknown>;
-  }
-
-  if (typeof value === "string") {
-    try {
-      const parsed = JSON.parse(value) as unknown;
-
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        return parsed as Record<string, unknown>;
-      }
-    } catch {
-      return { raw: value };
-    }
-  }
-
-  return undefined;
-}
+/**
+ * Validação da resposta: campo fora do contrato falha de forma explícita.
+ * `metadata`/`oldValue`/`newValue` ficam fora do `satisfies` porque o gerador
+ * os tipa como `Record<string, never>`, que não representa JSON arbitrário.
+ */
+const apiAuditLogSchema = z.object({
+  id: z.string().min(1),
+  companyId: z.string().optional(),
+  userId: z.string().nullish(),
+  action: z.enum(API_ACTIONS),
+  entity: z.string(),
+  entityId: z.string().nullish(),
+  metadata: jsonObject.nullish(),
+  oldValue: jsonObject.nullish(),
+  newValue: jsonObject.nullish(),
+  ipAddress: z.string().nullish(),
+  userAgent: z.string().nullish(),
+  createdAt: z.string().min(1),
+}) satisfies z.ZodType<Omit<ApiAuditLog, "metadata" | "oldValue" | "newValue">>;
 
 export function normalizeAuditLog(data: unknown): AuditLog {
-  if (!data || typeof data !== "object") {
-    throw new Error("Formato de log de auditoria inválido retornado pela API.");
+  const result = apiAuditLogSchema.safeParse(data);
+
+  if (!result.success) {
+    throw new Error(`Log de auditoria fora do contrato da API: ${z.prettifyError(result.error)}`);
   }
 
-  const raw = data as Record<string, unknown>;
-
-  const id = raw.id ?? raw.auditLogId ?? raw.logId;
-
-  if (typeof id !== "string" && typeof id !== "number") {
-    throw new Error("Log de auditoria sem identificador válido.");
-  }
-
-  const createdAt =
-    (typeof raw.createdAt === "string" && raw.createdAt) ||
-    (typeof raw.created_at === "string" && raw.created_at) ||
-    (typeof raw.timestamp === "string" && raw.timestamp);
-
-  if (!createdAt) {
-    throw new Error("Log de auditoria sem data de criação.");
-  }
-
-  const userName =
-    (typeof raw.userName === "string" && raw.userName.trim()) ||
-    (typeof raw.user_name === "string" && raw.user_name.trim()) ||
-    (typeof raw.username === "string" && raw.username.trim()) ||
-    undefined;
-
-  const entityIdRaw = raw.entityId ?? raw.entity_id ?? raw.resourceId ?? raw.resource_id;
-  const userIdRaw = raw.userId ?? raw.user_id;
-  const companyIdRaw = raw.companyId ?? raw.company_id;
+  const log = result.data;
 
   return {
-    id: String(id),
-    action: normalizeAuditAction(raw.action ?? raw.operation ?? raw.event),
-    entity: normalizeAuditEntity(raw.entity ?? raw.entityType ?? raw.resource ?? raw.target),
-    entityId:
-      typeof entityIdRaw === "string" || typeof entityIdRaw === "number"
-        ? String(entityIdRaw)
-        : undefined,
-    userId:
-      typeof userIdRaw === "string" || typeof userIdRaw === "number"
-        ? String(userIdRaw)
-        : undefined,
-    userName,
-    companyId:
-      typeof companyIdRaw === "string" || typeof companyIdRaw === "number"
-        ? String(companyIdRaw)
-        : undefined,
-    metadata: normalizeMetadata(raw.metadata ?? raw.meta ?? raw.details ?? raw.payload),
-    ipAddress:
-      (typeof raw.ipAddress === "string" && raw.ipAddress) ||
-      (typeof raw.ip_address === "string" && raw.ip_address) ||
-      undefined,
-    userAgent:
-      (typeof raw.userAgent === "string" && raw.userAgent) ||
-      (typeof raw.user_agent === "string" && raw.user_agent) ||
-      undefined,
-    createdAt,
+    id: log.id,
+    action: log.action,
+    entity: toAuditEntity(log.entity),
+    entityId: log.entityId ?? undefined,
+    userId: log.userId ?? undefined,
+    companyId: log.companyId,
+    metadata: log.metadata ?? undefined,
+    ipAddress: log.ipAddress ?? undefined,
+    userAgent: log.userAgent ?? undefined,
+    createdAt: log.createdAt,
   };
 }
