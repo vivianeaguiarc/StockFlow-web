@@ -19,16 +19,9 @@ import {
   type LoginFormValues,
 } from "@/features/auth/schemas/login-schema";
 import { getLoginErrorMessage } from "@/features/auth/utils/login-error";
+import { resolvePostLoginPath } from "@/features/auth/utils/redirect-path";
 import { useRouter } from "@/i18n/routing";
 import { useIsDemoAuthEnabled } from "@/providers/env-config-provider";
-
-function resolveRedirectPath(redirect: string | null): string {
-  if (!redirect || !redirect.startsWith("/") || redirect.startsWith("//")) {
-    return "/dashboard";
-  }
-
-  return redirect;
-}
 
 export function LoginForm() {
   const router = useRouter();
@@ -67,7 +60,7 @@ export function LoginForm() {
 
     mutate(values, {
       onSuccess: () => {
-        router.replace(resolveRedirectPath(searchParams.get("redirect")));
+        router.replace(resolvePostLoginPath(searchParams.get("redirect")));
       },
     });
   };
@@ -78,7 +71,7 @@ export function LoginForm() {
       enterDemoMode();
     });
     showInfo(TOAST_MESSAGES.auth.demoEntered);
-    router.replace(resolveRedirectPath(searchParams.get("redirect")));
+    router.replace(resolvePostLoginPath(searchParams.get("redirect")));
   };
 
   return (

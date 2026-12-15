@@ -74,17 +74,18 @@ describe("session-cleanup", () => {
       redirectToLogin();
 
       expect(assign).toHaveBeenCalledWith(
-        `/en-US/login?redirect=${encodeURIComponent("/en-US/products?page=2")}`,
+        `/en-US/login?redirect=${encodeURIComponent("/products?page=2")}`,
       );
     });
 
-    it("o parâmetro redirect inclui o prefixo de locale (comportamento atual — achado A4)", () => {
+    it("o parâmetro redirect vai sem o prefixo de idioma (achado A4 corrigido)", () => {
       stubLocation("/pt-BR/inventory");
 
       redirectToLogin();
 
       const target = new URL(assign.mock.calls[0][0] as string, "http://localhost");
-      expect(target.searchParams.get("redirect")).toBe("/pt-BR/inventory");
+      expect(target.pathname).toBe("/pt-BR/login");
+      expect(target.searchParams.get("redirect")).toBe("/inventory");
     });
 
     it("usa o locale padrão quando o path não tem locale conhecido", () => {
