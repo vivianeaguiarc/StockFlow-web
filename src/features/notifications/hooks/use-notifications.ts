@@ -1,8 +1,8 @@
 "use client";
 
-import { useLocale } from "next-intl";
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
+import { useNotificationScope } from "@/features/notifications/hooks/use-notification-scope";
 import {
   getNotifications,
   getUnreadCount,
@@ -12,25 +12,15 @@ import {
 } from "@/features/notifications/services/notification-service";
 import { subscribeNotifications } from "@/features/notifications/services/notifications-storage";
 import type { Notification } from "@/features/notifications/types/notification";
-import { useTenant } from "@/features/tenant/hooks/use-tenant";
-
-function isDemoAuthEnabledFromEnv(): boolean {
-  return process.env.NEXT_PUBLIC_ENABLE_DEMO_AUTH === "true";
-}
 
 export function useNotifications() {
-  const locale = useLocale();
-  const isDemoAuthEnabled = isDemoAuthEnabledFromEnv();
-  const { activeTenantId } = useTenant();
+  const scope = useNotificationScope();
 
-  const getSnapshot = useCallback(
-    (): Notification[] => getNotifications(isDemoAuthEnabled, locale, activeTenantId),
-    [activeTenantId, isDemoAuthEnabled, locale],
-  );
+  const getSnapshot = useCallback((): Notification[] => getNotifications(scope), [scope]);
 
   useEffect(() => {
-    persistDemoNotificationsIfNeeded(isDemoAuthEnabled, locale, activeTenantId);
-  }, [activeTenantId, isDemoAuthEnabled, locale]);
+    persistDemoNotificationsIfNeeded(scope);
+  }, [scope]);
 
   const getServerSnapshot = useCallback((): Notification[] => [], []);
 
@@ -44,14 +34,14 @@ export function useNotifications() {
 
   const markAsRead = useCallback(
     (id: string) => {
-      markNotificationAsRead(id, isDemoAuthEnabled, locale, activeTenantId);
+      markNotificationAsRead(id, scope);
     },
-    [activeTenantId, isDemoAuthEnabled, locale],
+    [scope],
   );
 
   const markAllAsRead = useCallback(() => {
-    markAllNotificationsAsRead(isDemoAuthEnabled, locale, activeTenantId);
-  }, [activeTenantId, isDemoAuthEnabled, locale]);
+    markAllNotificationsAsRead(scope);
+  }, [scope]);
 
   return {
     notifications,

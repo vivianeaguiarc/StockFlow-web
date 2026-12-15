@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DEMO_SESSION_STORAGE_KEY } from "@/features/auth/constants/demo-auth";
-import { NOTIFICATIONS_STORAGE_KEY } from "@/features/notifications/constants/notifications";
+import { NOTIFICATIONS_LEGACY_STORAGE_KEY } from "@/features/notifications/constants/notifications";
+import {
+  getNotificationScope,
+  setNotificationScope,
+} from "@/features/notifications/services/notification-scope";
 import {
   getRequestTenantId,
   setRequestTenantId,
@@ -23,6 +27,11 @@ function stubLocation(pathname: string, search = "") {
 function seedSession() {
   setTokens({ accessToken: "access", refreshToken: "refresh" });
   window.localStorage.setItem(ACTIVE_TENANT_STORAGE_KEY, "tenant-a");
+}
+
+function storedKeys(): string[] {
+  const storage = window.localStorage;
+  return Array.from({ length: storage.length }, (_, index) => storage.key(index) ?? "");
 }
 
 describe("session-cleanup", () => {
@@ -49,12 +58,18 @@ describe("session-cleanup", () => {
       expect(getRequestTenantId()).toBeNull();
     });
 
-    it("mantém notificações após logout (comportamento atual — achado S2)", () => {
-      window.localStorage.setItem(NOTIFICATIONS_STORAGE_KEY, "[]");
+    it("apaga as notificações de todos os escopos e preserva outros dados (achado S2 corrigido)", () => {
+      window.localStorage.setItem(NOTIFICATIONS_LEGACY_STORAGE_KEY, "[]");
+      window.localStorage.setItem("stockflow_notifications_user_u1_tenant-a", "[]");
+      window.localStorage.setItem("stockflow_notifications_demo_pt-BR_tenant-a", "[]");
+      window.localStorage.setItem("stockflow_theme", "dark");
+      setNotificationScope({ userId: "u1", tenantId: "tenant-a", locale: "pt-BR", isDemo: false });
 
       clearSession();
 
-      expect(window.localStorage.getItem(NOTIFICATIONS_STORAGE_KEY)).toBe("[]");
+      expect(storedKeys().filter((key) => key.startsWith("stockflow_notifications"))).toEqual([]);
+      expect(window.localStorage.getItem("stockflow_theme")).toBe("dark");
+      expect(getNotificationScope()).toBeNull();
     });
   });
 

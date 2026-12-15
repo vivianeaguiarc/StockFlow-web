@@ -1,3 +1,5 @@
+import { setNotificationScope } from "@/features/notifications/services/notification-scope";
+import { clearStoredNotifications } from "@/features/notifications/services/notifications-storage";
 import { setRequestTenantId } from "@/features/tenant/services/tenant-request-context";
 import { clearActiveTenantId } from "@/features/tenant/services/tenant-storage";
 import { type AppLocale, defaultLocale, locales } from "@/i18n/config";
@@ -34,13 +36,16 @@ function isAuthLoginRequest(url?: string): boolean {
 }
 
 /**
- * Limpa credenciais locais. Chamado no logout e em respostas 401 de sessão expirada.
+ * Limpa credenciais e dados locais da sessão (tokens, tenant e notificações).
+ * Chamado no logout e em respostas 401 de sessão expirada.
  */
 export function clearSession(): void {
   clearTokens();
   clearDemoSession();
   clearActiveTenantId();
   setRequestTenantId(null);
+  setNotificationScope(null);
+  clearStoredNotifications();
 }
 
 /**
