@@ -332,6 +332,20 @@ export function buildDemoProducts(locale: AppLocale, tenantId?: string): Product
 /** @deprecated Use buildDemoProducts(locale) */
 export const DEMO_PRODUCTS: Product[] = buildDemoProducts("pt-BR", DEMO_TENANT_IDS.stockflow);
 
+/** Mesma semântica dos filtros `active` e `lowStock` da API (ver `buildProductQueryParams`). */
+function matchesDemoStatusFilter(product: Product, status: Product["status"]): boolean {
+  switch (status) {
+    case "active":
+      return product.status !== "inactive";
+    case "inactive":
+      return product.status === "inactive";
+    case "low_stock":
+      return product.status === "low_stock" || product.status === "out_of_stock";
+    case "out_of_stock":
+      return product.status === "out_of_stock";
+  }
+}
+
 export function filterDemoProducts(
   filters: ProductFilters | undefined,
   locale: AppLocale,
@@ -341,28 +355,17 @@ export function filterDemoProducts(
 
   if (filters?.search) {
     const search = normalizeSearch(filters.search);
-    items = items.filter(
-      (product) =>
-        product.name.toLowerCase().includes(search) ||
-        product.sku.toLowerCase().includes(search) ||
-        product.category.toLowerCase().includes(search),
-    );
+    // Como a API: busca só pelo nome.
+    items = items.filter((product) => product.name.toLowerCase().includes(search));
   }
 
   if (filters?.status) {
-    items = items.filter((product) => product.status === filters.status);
+    const { status } = filters;
+    items = items.filter((product) => matchesDemoStatusFilter(product, status));
   }
 
   if (filters?.categoryId?.trim()) {
     items = items.filter((product) => product.categoryId === filters.categoryId?.trim());
-  }
-
-  if (filters?.minStock !== undefined) {
-    items = items.filter((product) => product.quantity >= filters.minStock!);
-  }
-
-  if (filters?.maxStock !== undefined) {
-    items = items.filter((product) => product.quantity <= filters.maxStock!);
   }
 
   return items;

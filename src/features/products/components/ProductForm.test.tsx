@@ -58,6 +58,7 @@ describe("ProductForm", () => {
     await user.type(screen.getByLabelText(/nome/i), "Notebook Pro");
     await user.type(screen.getByLabelText(/sku/i), "NB-001");
     await user.selectOptions(screen.getByLabelText(/categoria/i), "cat-1");
+    await user.type(screen.getByLabelText(/preço/i), "10");
     await user.click(screen.getByRole("button", { name: "Enviar" }));
 
     await waitFor(() => {
@@ -70,5 +71,45 @@ describe("ProductForm", () => {
         expect.anything(),
       );
     });
+  });
+
+  it("recusa preço zero, como o backend", async () => {
+    const user = userEvent.setup();
+
+    renderWithProviders(
+      <>
+        <ProductForm formId="product-form" onSubmit={vi.fn()} />
+        <button type="submit" form="product-form">
+          Enviar
+        </button>
+      </>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Enviar" }));
+
+    expect(await screen.findByText("Preço deve ser maior que zero")).toBeInTheDocument();
+  });
+
+  it("oferece só os status que o backend persiste", () => {
+    renderWithProviders(<ProductForm formId="product-form" onSubmit={vi.fn()} />);
+
+    const options = Array.from((screen.getByLabelText(/status/i) as HTMLSelectElement).options).map(
+      (option) => option.value,
+    );
+
+    expect(options).toEqual(["active", "inactive"]);
+  });
+
+  it("bloqueia a quantidade na edição", () => {
+    renderWithProviders(<ProductForm formId="product-form" mode="edit" onSubmit={vi.fn()} />);
+
+    expect(screen.getByLabelText(/quantidade/i)).toBeDisabled();
+    expect(screen.getByText(/registre uma movimentação/i)).toBeInTheDocument();
+  });
+
+  it("libera a quantidade na criação", () => {
+    renderWithProviders(<ProductForm formId="product-form" onSubmit={vi.fn()} />);
+
+    expect(screen.getByLabelText(/quantidade/i)).toBeEnabled();
   });
 });

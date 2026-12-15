@@ -12,14 +12,13 @@ import {
   type ProductFormValues,
   productSchema,
 } from "@/features/products/schemas/product-schema";
-import type { ProductStatus } from "@/features/products/types/product";
+import type { ProductEditableStatus } from "@/features/products/types/product";
 import { cn } from "@/utils/cn";
 
-const statusOptions: { value: ProductStatus; label: string }[] = [
+/** "Estoque baixo" e "Sem estoque" não são escolhas: derivam da quantidade. */
+const statusOptions: { value: ProductEditableStatus; label: string }[] = [
   { value: "active", label: "Ativo" },
   { value: "inactive", label: "Inativo" },
-  { value: "low_stock", label: "Estoque baixo" },
-  { value: "out_of_stock", label: "Sem estoque" },
 ];
 
 const fieldClassName = cn(
@@ -37,6 +36,11 @@ export type ProductFormProps = {
   formId: string;
   initialData?: Partial<ProductFormValues>;
   selectedCategoryLabel?: string;
+  /**
+   * Na edição a quantidade fica bloqueada: o backend não aceita alterá-la por
+   * aqui, só por movimentação de estoque.
+   */
+  mode?: "create" | "edit";
   isSubmitting?: boolean;
   onSubmit: (values: ProductFormValues) => void;
 };
@@ -59,9 +63,12 @@ export function ProductForm({
   formId,
   initialData,
   selectedCategoryLabel,
+  mode = "create",
   isSubmitting = false,
   onSubmit,
 }: ProductFormProps) {
+  const isEditing = mode === "edit";
+
   const {
     register,
     control,
@@ -213,10 +220,21 @@ export function ProductForm({
             step={1}
             inputMode="numeric"
             hasError={Boolean(errors.quantity)}
-            disabled={isSubmitting}
-            aria-describedby={errors.quantity ? `${formId}-quantity-error` : undefined}
+            disabled={isSubmitting || isEditing}
+            aria-describedby={
+              isEditing
+                ? `${formId}-quantity-hint`
+                : errors.quantity
+                  ? `${formId}-quantity-error`
+                  : undefined
+            }
             {...register("quantity", { valueAsNumber: true })}
           />
+          {isEditing ? (
+            <p id={`${formId}-quantity-hint`} className="text-xs text-muted-foreground">
+              Para alterar o estoque, registre uma movimentação.
+            </p>
+          ) : null}
           <FieldError id={`${formId}-quantity-error`} message={errors.quantity?.message} />
         </div>
 
@@ -245,7 +263,7 @@ export function ProductForm({
           <Input
             id={`${formId}-price`}
             type="number"
-            min={0}
+            min={0.01}
             step="0.01"
             inputMode="decimal"
             placeholder="0,00"

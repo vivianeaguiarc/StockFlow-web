@@ -5,18 +5,32 @@ export type CategoryFilterOption = {
   label: string;
 };
 
-export function getCategoryFilterOptions(products: Product[]): CategoryFilterOption[] {
-  const options = new Map<string, string>();
+type CategoryReference = { id: string; name: string };
 
-  for (const product of products) {
-    if (!product.categoryId?.trim()) continue;
-
-    options.set(product.categoryId, product.category?.trim() || product.categoryId);
-  }
-
-  return Array.from(options.entries())
-    .map(([id, label]) => ({ id, label }))
+/**
+ * Opções do filtro de categoria a partir da lista de categorias da empresa,
+ * e não dos produtos da página atual (que só mostraria as categorias visíveis).
+ */
+export function getCategoryFilterOptions(categories: CategoryReference[]): CategoryFilterOption[] {
+  return categories
+    .map((category) => ({ id: category.id, label: category.name }))
     .sort((a, b) => a.label.localeCompare(b.label, "pt-BR"));
+}
+
+/**
+ * O contrato de produto traz só `categoryId`. O nome vem da lista de
+ * categorias; sem correspondência, o produto fica sem `category` e a tela
+ * mostra "—".
+ */
+export function withCategoryNames(products: Product[], categories: CategoryReference[]): Product[] {
+  if (categories.length === 0) return products;
+
+  const nameById = new Map(categories.map((category) => [category.id, category.name]));
+
+  return products.map((product) => {
+    const name = product.categoryId ? nameById.get(product.categoryId) : undefined;
+    return name ? { ...product, category: name } : product;
+  });
 }
 
 export function getProductPageRange(page: number, limit: number, total: number) {

@@ -63,6 +63,7 @@ describe("product mutation hooks", () => {
       quantity: 5,
       minQuantity: 1,
       price: 100,
+      status: "active",
     });
 
     expect(productService.create).toHaveBeenCalled();
@@ -110,6 +111,7 @@ describe("product mutation hooks", () => {
         quantity: 5,
         minQuantity: 1,
         price: 100,
+        status: "active",
       }),
     ).rejects.toBeTruthy();
 
