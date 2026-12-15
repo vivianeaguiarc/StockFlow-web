@@ -29,7 +29,7 @@ Use antes de cada deploy em **Production** na Vercel ou ao publicar uma release 
   - `NEXT_PUBLIC_API_URL=https://stockflow-api-l4x4.onrender.com/api`
   - `NEXT_PUBLIC_ENABLE_DEMO_AUTH` (`true` para demo / `false` para JWT exclusivo)
   - `NEXT_PUBLIC_SENTRY_DSN` (opcional — observabilidade)
-- [ ] **Headers de segurança** — CSP e OWASP aplicados (`src/constants/security-headers.ts`)
+- [ ] **Headers de segurança** — CSP com nonce (`src/proxy.ts`) e headers OWASP (`src/constants/security-headers.ts`)
 - [ ] **Prontidão para produção** — [`production-readiness.md`](./production-readiness.md) revisado
 - [ ] **Nenhuma credencial** no repositório
 - [ ] **CORS no backend** — aplicar [`backend-cors.md`](./backend-cors.md) no repositório API (Render)
