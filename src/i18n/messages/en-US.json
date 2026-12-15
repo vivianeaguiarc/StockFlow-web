@@ -344,7 +344,7 @@
     "exporting": "Exporting...",
     "exportingAria": "Exporting",
     "menuAria": "Export options",
-    "noData": "No data available to export on the current page.",
+    "noData": "No data to export with the current filters.",
     "error": "Could not export data. Please try again.",
     "success": {
       "csv": "CSV file generated successfully.",
@@ -357,7 +357,8 @@
       "pdf": "Export PDF"
     },
     "notificationTitle": "Export completed",
-    "notificationDescription": "{title} exported as {format}."
+    "notificationDescription": "{title} exported as {format}.",
+    "truncated": "Exported {exported} of {total} records: the limit per export is 1,000. Narrow the filters to export the rest."
   },
   "profile": {
     "eyebrow": "Administration",

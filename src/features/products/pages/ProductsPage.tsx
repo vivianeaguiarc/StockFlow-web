@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { Button } from "@/components/ui";
 import { Can } from "@/features/auth/components/Can";
 import { usePermissions } from "@/features/auth/hooks/use-permissions";
 import { useCategories } from "@/features/categories/hooks/use-categories";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildProductsExportSheet } from "@/features/export/utils/map-products-export";
 import { CreateProductDialog } from "@/features/products/components/CreateProductDialog";
 import { DeleteProductDialog } from "@/features/products/components/DeleteProductDialog";
@@ -25,6 +26,7 @@ import {
   withCategoryNames,
 } from "@/features/products/utils/product-list";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useRepositories } from "@/services/repositories";
 
 export function ProductsPage() {
   const {
@@ -59,6 +61,14 @@ export function ProductsPage() {
 
   const categoryOptions = useMemo(() => getCategoryFilterOptions(categories), [categories]);
 
+  const { products: productRepository } = useRepositories();
+  const loadExportSheet = useCallback(async () => {
+    const { items, total } = await fetchAllPages((page, limit) =>
+      productRepository.findAll({ ...filters, page, limit }),
+    );
+    return { sheet: buildProductsExportSheet(withCategoryNames(items, categories)), total };
+  }, [categories, filters, productRepository]);
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-4 border-b border-border/70 pb-6 lg:flex-row lg:items-end lg:justify-between">
@@ -75,10 +85,7 @@ export function ProductsPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <Can permission="reports:export">
-            <ExportMenu
-              sheet={buildProductsExportSheet(products)}
-              disabled={isLoading || isFetching}
-            />
+            <ExportMenu loadSheet={loadExportSheet} disabled={isLoading || isFetching} />
           </Can>
 
           <Can permission="products:create">

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 import { AuditDetailsDialog } from "@/features/audit/components/AuditDetailsDialog";
 import { AuditFilters } from "@/features/audit/components/AuditFilters";
@@ -13,8 +13,10 @@ import type { AuditLog } from "@/features/audit/types/audit";
 import { getAuditTotalPages } from "@/features/audit/utils/audit-format";
 import { Can } from "@/features/auth/components/Can";
 import { ExportMenu } from "@/features/export/components/ExportMenu";
+import { fetchAllPages } from "@/features/export/utils/fetch-all-pages";
 import { buildAuditExportSheet } from "@/features/export/utils/map-audit-export";
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
+import { useRepositories } from "@/services/repositories";
 
 export function AuditPage() {
   const { filters, setPage, setLimit, setAction, setEntity, resetFilters, hasActiveFilters } =
@@ -25,6 +27,14 @@ export function AuditPage() {
   const [selectedLog, setSelectedLog] = useState<AuditLog | null>(null);
 
   const logs = data?.data ?? [];
+
+  const { audit: auditRepository } = useRepositories();
+  const loadExportSheet = useCallback(async () => {
+    const { items, total } = await fetchAllPages((page, limit) =>
+      auditRepository.findAll({ ...filters, page, limit }),
+    );
+    return { sheet: buildAuditExportSheet(items), total };
+  }, [auditRepository, filters]);
   const total = data?.total ?? 0;
   const page = data?.page ?? filters.page;
   const limit = data?.limit ?? filters.limit;
@@ -45,7 +55,7 @@ export function AuditPage() {
         </div>
 
         <Can permission="reports:export">
-          <ExportMenu sheet={buildAuditExportSheet(logs)} disabled={isLoading || isFetching} />
+          <ExportMenu loadSheet={loadExportSheet} disabled={isLoading || isFetching} />
         </Can>
       </header>
 
