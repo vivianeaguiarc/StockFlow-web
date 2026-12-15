@@ -16,7 +16,8 @@ const STORAGE_KEYS = {
  * Evolução recomendada:
  * - Migrar para cookies `HttpOnly`, `Secure` e `SameSite=Strict/Lax`.
  * - Manter access token apenas em memória quando possível.
- * - Implementar refresh token rotation no backend.
+ *
+ * A renovação (com rotação no backend) fica em `token-refresh.ts`.
  *
  * Regras deste módulo:
  * - Nunca registrar tokens em `console.log` ou ferramentas de analytics.

@@ -209,7 +209,13 @@ Login → tokens em localStorage → apiClient interceptor → Authorization: Be
 ```
 
 - **Request:** `src/services/api/api-client.ts` — adiciona Bearer
-- **Response 401:** limpa sessão e redireciona para `/login` (exceto login e modo demo)
+- **Response 401:** tenta renovar a sessão com `POST /v1/auth/refresh` e repete a requisição
+  uma vez com o access token novo. Se o refresh falhar (ou a nova tentativa também der 401),
+  limpa a sessão e redireciona para `/login`. Rotas `/v1/auth/*` e o modo demo não renovam.
+- **Rotação:** o backend revoga o refresh token a cada uso. Chamadas simultâneas compartilham
+  uma única requisição de refresh (`src/services/auth/token-refresh.ts`); se outra aba
+  rotacionou primeiro, a aba usa o par que a outra gravou no `localStorage`.
+- **Logout:** `POST /v1/auth/logout` com `{ refreshToken }` no corpo, para o backend revogá-lo.
 - **AuthGuard:** mantido em todas as rotas `(private)`
 
 ---
@@ -298,16 +304,16 @@ npm run dev
 
 ## Status da integração
 
-| Módulo                     | Integrado   | Depende do backend                       |
-| -------------------------- | ----------- | ---------------------------------------- |
-| Login / logout / sessão    | ✅          | Credenciais válidas                      |
-| Produtos CRUD              | ✅          | Dados + permissões JWT                   |
-| Categorias CRUD            | ✅          | Idem                                     |
-| Movimentações              | ✅          | Idem                                     |
-| Dashboard                  | ✅          | Baixo estoque dedicado + listagens       |
-| Refresh token automático   | ❌          | `POST /v1/auth/refresh` não implementado |
-| Cadastro (`/register`)     | ❌          | Tela não criada                          |
-| Relatórios / Configurações | Placeholder | Rotas futuras                            |
+| Módulo                     | Integrado   | Depende do backend                     |
+| -------------------------- | ----------- | -------------------------------------- |
+| Login / logout / sessão    | ✅          | Credenciais válidas                    |
+| Produtos CRUD              | ✅          | Dados + permissões JWT                 |
+| Categorias CRUD            | ✅          | Idem                                   |
+| Movimentações              | ✅          | Idem                                   |
+| Dashboard                  | ✅          | Baixo estoque dedicado + listagens     |
+| Refresh token automático   | ✅          | Rotação + uma tentativa por requisição |
+| Cadastro (`/register`)     | ❌          | Tela não criada                        |
+| Relatórios / Configurações | Placeholder | Rotas futuras                          |
 
 ---
 

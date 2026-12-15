@@ -1,7 +1,9 @@
 import { AUTH_API_PATHS } from "@/features/auth/constants/auth-api";
 import { apiClient } from "@/services/api";
 import { unwrapApiData } from "@/services/api/api-response";
+import { getRefreshToken } from "@/services/auth/token-storage";
 import type { AuthTokens, AuthUser, LoginRequest, LoginResponse } from "@/types";
+import type { components } from "@/types/api/stockflow-api";
 
 /**
  * Serviço de autenticação (apenas comunicação com a API).
@@ -14,9 +16,18 @@ export const authService = {
     return normalizeLoginResponse(data);
   },
 
+  /**
+   * Revoga o refresh token no backend (`POST /v1/auth/logout` exige o token no
+   * corpo; sem ele a API responde 422 e o token seguiria válido por 7 dias).
+   */
   async logout(): Promise<void> {
+    const refreshToken = getRefreshToken();
+    if (!refreshToken) return;
+
+    const body: components["schemas"]["RefreshTokenRequest"] = { refreshToken };
+
     try {
-      await apiClient.post(AUTH_API_PATHS.logout);
+      await apiClient.post(AUTH_API_PATHS.logout, body);
     } catch {
       // logout do lado do cliente deve limpar sessão mesmo se o backend falhar.
     }

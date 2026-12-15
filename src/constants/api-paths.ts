@@ -25,6 +25,7 @@ export const API_PATHS = {
   auth: {
     login: "/v1/auth/login",
     logout: "/v1/auth/logout",
+    refresh: "/v1/auth/refresh",
     register: "/v1/auth/register",
     me: "/v1/me",
   },
