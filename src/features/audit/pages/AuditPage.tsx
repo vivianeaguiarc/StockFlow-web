@@ -17,19 +17,8 @@ import { buildAuditExportSheet } from "@/features/export/utils/map-audit-export"
 import { ActiveTenantBadge } from "@/features/tenant/components/ActiveTenantBadge";
 
 export function AuditPage() {
-  const {
-    filters,
-    userInput,
-    setUserInput,
-    setPage,
-    setLimit,
-    setAction,
-    setEntity,
-    setStartDate,
-    setEndDate,
-    resetFilters,
-    hasActiveFilters,
-  } = useAuditFilters();
+  const { filters, setPage, setLimit, setAction, setEntity, resetFilters, hasActiveFilters } =
+    useAuditFilters();
 
   const { data, isLoading, isFetching, isError, error, refetch } = useAuditLogs(filters);
   const t = useTranslations("audit");
@@ -61,18 +50,12 @@ export function AuditPage() {
       </header>
 
       <AuditFilters
-        user={userInput}
         action={filters.action}
         entity={filters.entity}
-        startDate={filters.startDate}
-        endDate={filters.endDate}
         hasActiveFilters={hasActiveFilters}
         isFetching={isFetching}
-        onUserChange={setUserInput}
         onActionChange={setAction}
         onEntityChange={setEntity}
-        onStartDateChange={setStartDate}
-        onEndDateChange={setEndDate}
         onReset={resetFilters}
       />
 

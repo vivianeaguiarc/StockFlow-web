@@ -34,24 +34,34 @@ export function getAuditUserLabel(log: AuditLog): string {
   return "Sistema";
 }
 
-export function getAuditActionBadgeVariant(
-  action: AuditLog["action"],
-): "success" | "warning" | "danger" | "info" | "secondary" | "default" {
-  switch (action) {
-    case "CREATE":
-      return "success";
-    case "UPDATE":
-      return "info";
-    case "DELETE":
-      return "danger";
-    case "LOGIN":
-    case "LOGOUT":
-      return "secondary";
-    case "EXPORT":
-      return "warning";
-    default:
-      return "default";
-  }
+type AuditBadgeVariant = "success" | "warning" | "danger" | "info" | "secondary" | "default";
+
+/** Exaustivo sobre as ações do contrato: criação verde, alteração azul, remoção vermelha. */
+const ACTION_BADGE_VARIANT: Record<AuditLog["action"], AuditBadgeVariant> = {
+  CREATE: "success",
+  CREATE_PRODUCT: "success",
+  CREATE_USER: "success",
+  CREATE_COMPANY: "success",
+  CREATE_STOCK_MOVEMENT: "success",
+  STOCK_ENTRY: "success",
+  UPDATE: "info",
+  UPDATE_PRODUCT: "info",
+  UPDATE_USER: "info",
+  UPDATE_COMPANY: "info",
+  STOCK_ADJUSTMENT: "warning",
+  DELETE: "danger",
+  DELETE_PRODUCT: "danger",
+  DELETE_USER: "danger",
+  DELETE_COMPANY: "danger",
+  STOCK_EXIT: "danger",
+  LOGIN: "secondary",
+  LOGOUT: "secondary",
+  REFRESH: "secondary",
+  REFRESH_TOKEN: "secondary",
+};
+
+export function getAuditActionBadgeVariant(action: AuditLog["action"]): AuditBadgeVariant {
+  return ACTION_BADGE_VARIANT[action];
 }
 
 export function getAuditPageRange(page: number, limit: number, total: number) {

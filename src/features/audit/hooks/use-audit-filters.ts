@@ -1,9 +1,9 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo } from "react";
 
-import type { AuditAction, AuditEntity } from "@/features/audit/types/audit";
+import type { AuditAction } from "@/features/audit/types/audit";
 import {
   type AuditFilters,
   auditFiltersToSearchParams,
@@ -11,7 +11,6 @@ import {
   hasActiveAuditFilters,
   parseAuditFiltersFromSearchParams,
 } from "@/features/audit/types/audit-filters";
-import { useDebounce } from "@/hooks/use-debounce";
 import { usePathname, useRouter } from "@/i18n/routing";
 
 type UseAuditFiltersOptions = {
@@ -30,43 +29,7 @@ export function useAuditFilters(options: UseAuditFiltersOptions = {}) {
     [searchParams, syncWithUrl],
   );
 
-  const urlUser = urlFilters.user ?? "";
-  const [userInput, setUserInput] = useState(urlUser);
-  const [prevUrlUser, setPrevUrlUser] = useState(urlUser);
-
-  if (urlUser !== prevUrlUser) {
-    setPrevUrlUser(urlUser);
-    setUserInput(urlUser);
-  }
-
-  const debouncedUser = useDebounce(userInput, 300);
-
-  useEffect(() => {
-    if (!syncWithUrl) return;
-
-    const nextUser = debouncedUser.trim();
-    const currentUser = searchParams.get("user") ?? "";
-
-    if (nextUser === currentUser) return;
-
-    const nextFilters: AuditFilters = {
-      ...parseAuditFiltersFromSearchParams(searchParams),
-      user: nextUser || undefined,
-      page: 1,
-    };
-
-    const params = auditFiltersToSearchParams(nextFilters);
-    const query = params.toString();
-    router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
-  }, [debouncedUser, pathname, router, searchParams, syncWithUrl]);
-
-  const filters = useMemo<AuditFilters>(
-    () => ({
-      ...urlFilters,
-      user: debouncedUser.trim() || undefined,
-    }),
-    [urlFilters, debouncedUser],
-  );
+  const filters = urlFilters;
 
   const replaceFilters = useCallback(
     (next: AuditFilters) => {
@@ -101,28 +64,13 @@ export function useAuditFilters(options: UseAuditFiltersOptions = {}) {
   );
 
   const setEntity = useCallback(
-    (entity?: AuditEntity) => {
+    (entity?: AuditFilters["entity"]) => {
       replaceFilters({ ...urlFilters, entity, page: 1 });
     },
     [replaceFilters, urlFilters],
   );
 
-  const setStartDate = useCallback(
-    (startDate?: string) => {
-      replaceFilters({ ...urlFilters, startDate: startDate || undefined, page: 1 });
-    },
-    [replaceFilters, urlFilters],
-  );
-
-  const setEndDate = useCallback(
-    (endDate?: string) => {
-      replaceFilters({ ...urlFilters, endDate: endDate || undefined, page: 1 });
-    },
-    [replaceFilters, urlFilters],
-  );
-
   const resetFilters = useCallback(() => {
-    setUserInput("");
     replaceFilters(createDefaultAuditFilters());
   }, [replaceFilters]);
 
@@ -130,14 +78,10 @@ export function useAuditFilters(options: UseAuditFiltersOptions = {}) {
 
   return {
     filters,
-    userInput,
-    setUserInput,
     setPage,
     setLimit,
     setAction,
     setEntity,
-    setStartDate,
-    setEndDate,
     resetFilters,
     hasActiveFilters,
   };
