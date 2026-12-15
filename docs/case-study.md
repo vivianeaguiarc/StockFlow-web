@@ -271,7 +271,6 @@ Funcionalidades e melhorias planejadas (não bloqueiam o case atual):
 | Item                   | Descrição                                                   |
 | ---------------------- | ----------------------------------------------------------- |
 | HttpOnly cookies       | Migrar tokens de `localStorage` (requer suporte no backend) |
-| CSP com nonces         | Política mais restritiva quando o Next.js permitir          |
 | Source maps no CI      | Stacks Sentry legíveis via `SENTRY_AUTH_TOKEN` nos secrets  |
 | WebSockets em produção | Estoque em tempo real (infra parcial já existe no frontend) |
 | Perfil completo        | Edição de dados e alteração de senha na UI                  |

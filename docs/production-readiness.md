@@ -10,28 +10,28 @@ Checklist de prontidão para divulgação pública do frontend. Use junto com [`
 
 ## Segurança
 
-| Item                                        | Status | Notas                                                                     |
-| ------------------------------------------- | ------ | ------------------------------------------------------------------------- |
-| `.env.local` ignorado pelo Git              | ✅     | `.gitignore`: `.env*` com exceção `.env.example`                          |
-| `.env.example` atualizado                   | ✅     | Documenta `NEXT_PUBLIC_*` vs variáveis server-only                        |
-| Secrets fora do bundle                      | ✅     | `SENTRY_AUTH_TOKEN` apenas CI; DSN é público por design                   |
-| Sem `console.log` em produção (`src/`)      | ✅     | Apenas `dev-log.ts` (dev-only)                                            |
-| Sem log de tokens/senhas/payloads sensíveis | ✅     | Sentry `sanitize-event.ts` redige campos sensíveis                        |
-| Sem `dangerouslySetInnerHTML`               | ✅     | Registro usa `t.rich()` do next-intl                                      |
-| Erros sanitizados na UI                     | ✅     | `SafeErrorMessage`, `getSafeErrorMessage`                                 |
-| Formulários validados com Zod               | ✅     | Login, produtos, categorias, movimentações                                |
-| Logout limpa sessão local                   | ✅     | `clearSession()` remove tokens e marcador demo                            |
-| 401 encerra sessão e redireciona            | ✅     | `handleUnauthorizedSession` + redirect com locale                         |
-| Headers OWASP (Next.js)                     | ✅     | X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, CSP básica |
-| AuthGuard em rotas privadas                 | ✅     | `(private)` layout                                                        |
-| RBAC visual na UI                           | ✅     | Oculta ações por perfil                                                   |
-| CORS documentado para o backend             | ✅     | [`backend-cors.md`](./backend-cors.md) — aplicar no repositório API       |
+| Item                                        | Status | Notas                                                                        |
+| ------------------------------------------- | ------ | ---------------------------------------------------------------------------- |
+| `.env.local` ignorado pelo Git              | ✅     | `.gitignore`: `.env*` com exceção `.env.example`                             |
+| `.env.example` atualizado                   | ✅     | Documenta `NEXT_PUBLIC_*` vs variáveis server-only                           |
+| Secrets fora do bundle                      | ✅     | `SENTRY_AUTH_TOKEN` apenas CI; DSN é público por design                      |
+| Sem `console.log` em produção (`src/`)      | ✅     | Apenas `dev-log.ts` (dev-only)                                               |
+| Sem log de tokens/senhas/payloads sensíveis | ✅     | Sentry `sanitize-event.ts` redige campos sensíveis                           |
+| Sem `dangerouslySetInnerHTML`               | ✅     | Registro usa `t.rich()` do next-intl                                         |
+| Erros sanitizados na UI                     | ✅     | `SafeErrorMessage`, `getSafeErrorMessage`                                    |
+| Formulários validados com Zod               | ✅     | Login, produtos, categorias, movimentações                                   |
+| Logout limpa sessão local                   | ✅     | `clearSession()` remove tokens e marcador demo                               |
+| 401 encerra sessão e redireciona            | ✅     | `handleUnauthorizedSession` + redirect com locale                            |
+| Headers OWASP (Next.js)                     | ✅     | X-Frame-Options, nosniff, Referrer-Policy, Permissions-Policy, CSP com nonce |
+| AuthGuard em rotas privadas                 | ✅     | `(private)` layout                                                           |
+| RBAC visual na UI                           | ✅     | Oculta ações por perfil                                                      |
+| CORS documentado para o backend             | ✅     | [`backend-cors.md`](./backend-cors.md) — aplicar no repositório API          |
 
 ### Headers de segurança
 
 Configurados em `src/constants/security-headers.ts` e aplicados via `next.config.ts` em `/:path*`.
 
-A CSP permite `unsafe-inline` / `unsafe-eval` em scripts (requisito do Next.js em runtime). `connect-src` inclui API (`NEXT_PUBLIC_API_URL`), ingest Sentry e WebSocket.
+A CSP é montada por requisição em `src/proxy.ts`: `script-src` aceita só scripts com o nonce da resposta (`'strict-dynamic'` cobre os chunks carregados por eles), sem `unsafe-inline` e sem `unsafe-eval` em produção. `style-src` mantém `unsafe-inline` (atributos `style` não aceitam nonce). `connect-src` inclui API (`NEXT_PUBLIC_API_URL`), ingest Sentry e WebSocket.
 
 ---
 
@@ -135,14 +135,13 @@ Nenhum bloqueador identificado para divulgação do frontend, desde que:
 
 ### Future Improvements
 
-| Item                         | Descrição                                                                    |
-| ---------------------------- | ---------------------------------------------------------------------------- |
-| **HttpOnly cookies**         | Migrar tokens de `localStorage` quando o backend suportar cookie-based auth  |
-| **CSP com nonces**           | Remover `unsafe-eval` / restringir `unsafe-inline` quando o Next.js permitir |
-| **WebSockets em tempo real** | Atualizações live de estoque (infra parcial em `src/services/realtime/`)     |
-| **Perfil completo**          | Edição de dados e alteração de senha na UI                                   |
-| **Rate limiting / WAF**      | Camada edge se o tráfego público exigir                                      |
-| **E2E no CI**                | Rodar Playwright no GitHub Actions contra Preview URL                        |
+| Item                         | Descrição                                                                   |
+| ---------------------------- | --------------------------------------------------------------------------- |
+| **HttpOnly cookies**         | Migrar tokens de `localStorage` quando o backend suportar cookie-based auth |
+| **WebSockets em tempo real** | Atualizações live de estoque (infra parcial em `src/services/realtime/`)    |
+| **Perfil completo**          | Edição de dados e alteração de senha na UI                                  |
+| **Rate limiting / WAF**      | Camada edge se o tráfego público exigir                                     |
+| **E2E no CI**                | Rodar Playwright no GitHub Actions contra Preview URL                       |
 
 ---
 

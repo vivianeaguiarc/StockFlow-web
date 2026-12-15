@@ -325,7 +325,6 @@ Guia de deploy: [`docs/storybook-deployment.md`](docs/storybook-deployment.md)
 Melhorias futuras reais — funcionalidades já entregues (i18n, PWA, dark mode, multi-tenant visual, dashboard executivo, Storybook online) foram removidas desta lista.
 
 - [ ] Migração de tokens para **HttpOnly cookies** (requer suporte no backend)
-- [ ] **CSP mais restritiva** com nonces
 - [ ] **WebSocket real** no backend (frontend já preparado com Socket.IO)
 - [ ] Módulo de **Relatórios** (rota ainda em _coming soon_)
 - [ ] **Configurações** completas (perfil e alteração de senha na UI)
